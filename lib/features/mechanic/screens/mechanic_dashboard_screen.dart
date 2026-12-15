@@ -3,16 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/mechanic.dart';
+import '../../../core/models/request_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/mechanic_providers.dart';
+import '../../../core/services/request_providers.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/result.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../../core/widgets/verification_widgets.dart';
 import '../../auth/widgets/auth_scaffold.dart' show ErrorCard;
 import '../../roles/widgets/role_switch_sheet.dart';
 import '../widgets/document_status_list.dart';
+import '../widgets/incoming_request_card.dart';
 
 /// `/m/dashboard`: Mechanic mode home. Until the admin approves the
 /// application it shows the review status (pending, needs changes, suspended).
@@ -401,23 +405,124 @@ class _OnlineCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        GlassCard(
-          child: Row(
-            children: [
-              const Icon(
-                Icons.notifications_active_rounded,
-                color: AtgColors.azure,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'New requests appear here. Swipe to accept the one you want.',
-                  style: AtgText.body(size: 13),
+        _Incoming(online: mechanic.isOnline),
+      ],
+    );
+  }
+}
+
+/// The active job (if any) and the requests waiting for an answer.
+class _Incoming extends ConsumerStatefulWidget {
+  const _Incoming({required this.online});
+
+  final bool online;
+
+  @override
+  ConsumerState<_Incoming> createState() => _IncomingState();
+}
+
+class _IncomingState extends ConsumerState<_Incoming> {
+  String? _busyId;
+  String? _error;
+
+  Future<void> _accept(RequestCandidate offer) async {
+    setState(() {
+      _busyId = offer.requestId;
+      _error = null;
+    });
+    final result = await ref
+        .read(requestRepositoryProvider)
+        .accept(offer.requestId);
+    if (!mounted) return;
+    setState(() {
+      _busyId = null;
+      _error = result.failureOrNull?.message;
+    });
+    if (result is Ok) {
+      context.push(AppRoutes.mechanicRequest(offer.requestId));
+    }
+  }
+
+  Future<void> _skip(RequestCandidate offer) async {
+    setState(() {
+      _busyId = offer.requestId;
+      _error = null;
+    });
+    final result = await ref
+        .read(requestRepositoryProvider)
+        .decline(offer.requestId);
+    if (!mounted) return;
+    setState(() {
+      _busyId = null;
+      _error = result.failureOrNull?.message;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final job = ref.watch(activeJobProvider).value;
+    final cards = widget.online
+        ? (ref.watch(incomingCardsProvider).value ?? const <RequestCandidate>[])
+        : const <RequestCandidate>[];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (job != null) ...[
+          GlassCard(
+            onTap: () => context.push(AppRoutes.mechanicRequest(job.id)),
+            semanticLabel: 'Open your active job',
+            child: Row(
+              children: [
+                const Icon(Icons.build_circle_rounded, color: AtgColors.ok),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'You have an active job: ${job.problem.label}',
+                    style: AtgText.title(size: 15),
+                  ),
                 ),
-              ),
-            ],
+                const Icon(Icons.chevron_right_rounded, color: AtgColors.mute),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 14),
+        ],
+        if (_error != null) ...[
+          ErrorCard(message: _error!),
+          const SizedBox(height: 14),
+        ],
+        if (cards.isEmpty)
+          GlassCard(
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.notifications_active_rounded,
+                  color: AtgColors.azure,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.online
+                        ? 'New requests appear here. Swipe to accept the one '
+                              'you want.'
+                        : 'Go online to receive nearby requests.',
+                    style: AtgText.body(size: 13),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final offer in cards) ...[
+            IncomingRequestCard(
+              card: offer.card,
+              busy: _busyId == offer.requestId,
+              onAccept: () => _accept(offer),
+              onSkip: () => _skip(offer),
+            ),
+            const SizedBox(height: 14),
+          ],
       ],
     );
   }

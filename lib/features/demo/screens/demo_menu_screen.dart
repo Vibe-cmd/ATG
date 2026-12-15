@@ -9,6 +9,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/services/backend_service.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/providers.dart';
+import '../../../core/services/request_providers.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/glass_scope.dart';
@@ -28,6 +29,9 @@ class DemoMenuScreen extends ConsumerStatefulWidget {
 
 class _DemoMenuScreenState extends ConsumerState<DemoMenuScreen> {
   bool _pinging = false;
+  bool _botBusy = false;
+  String? _botText;
+  bool _botOk = false;
   String? _pingText;
   bool _pingOk = false;
 
@@ -46,6 +50,32 @@ class _DemoMenuScreenState extends ConsumerState<DemoMenuScreen> {
       _pingText = result.when(
         ok: (p) =>
             'Connected. ping() answered in ${p.latency.inMilliseconds} ms.',
+        err: (f) => f.message,
+      );
+    });
+  }
+
+  /// A simulated mechanic accepts the open request (`demo_bot_act`).
+  Future<void> _botAccepts() async {
+    final open = ref.read(activeRequestProvider).value;
+    if (open == null || !open.isSearching) {
+      setState(() {
+        _botOk = false;
+        _botText = 'No request is searching. Send an SOS from Home first.';
+      });
+      return;
+    }
+    setState(() {
+      _botBusy = true;
+      _botText = null;
+    });
+    final result = await ref.read(requestRepositoryProvider).botAccept(open.id);
+    if (!mounted) return;
+    setState(() {
+      _botBusy = false;
+      _botOk = result.failureOrNull == null;
+      _botText = result.when(
+        ok: (_) => 'A demo mechanic accepted your request.',
         err: (f) => f.message,
       );
     });
@@ -205,6 +235,54 @@ class _DemoMenuScreenState extends ConsumerState<DemoMenuScreen> {
                       value: reduce,
                       onChanged: ref.read(reduceEffectsProvider.notifier).set,
                     ),
+                  ],
+                ),
+              ),
+              const _Section('Requests'),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Widen the search after',
+                      style: AtgText.title(size: 16),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final seconds in const [90, 20, 10])
+                          QuickReplyChip(
+                            label: '$seconds s',
+                            selected:
+                                ref.watch(escalationIntervalProvider) ==
+                                Duration(seconds: seconds),
+                            onTap: () => ref
+                                .read(escalationIntervalProvider.notifier)
+                                .set(Duration(seconds: seconds)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    GlassPill(
+                      label: _botBusy ? 'Accepting…' : 'Bot accepts',
+                      icon: Icons.smart_toy_rounded,
+                      onTap: _botBusy || !signedIn ? null : _botAccepts,
+                    ),
+                    if (_botText != null) ...[
+                      const SizedBox(height: 10),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _botText!,
+                          style: AtgText.body(
+                            size: 13,
+                            color: _botOk ? AtgColors.ok : AtgColors.red,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

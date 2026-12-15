@@ -18,5 +18,12 @@ Add a row the moment something is simulated, cut or fragile. The Limitations and
 | L-012 | 2 | Profile photo (`avatars` bucket) | Cut | Bucket and policies exist | No upload screen yet; avatars show initials | Add a photo picker on the profile screen |
 | L-013 | 2 | Map pin placement | Heuristic | Tap to move, area chips | The pin is not draggable (D-022) | Draggable marker |
 | L-014 | 2 | Area name on Home | Heuristic | Nearest of the listed Pune localities (14 in `pune_areas.dart`) by straight-line distance, "Outside Pune" beyond 20 km | Not reverse geocoding; a point on a locality boundary shows the nearer centre | Places API behind `PlacesService` (Phase 5) |
+| L-015 | 3 | Nearby mechanics | Simulated | 14 seeded mechanics with fixed positions, online, flagged `is_simulated`; real mechanics appear alongside them when approved and online | The seeded mechanics never move or answer on their own; their phones are `+91 90000 000NN` | Real mechanics with live positions from a background location service |
+| L-016 | 3 | "Bot accepts" | Simulated | `demo_bot_act` accepts as a simulated candidate of the presenter's own request | Not a real mechanic; refuses real mechanics and other people's requests | Remove the bot in production |
+| L-017 | 3 | ETA | Heuristic | Demo profile: straight line at 25 km/h, shown with "~". Live profile: OSRM public demo server, falling back to the straight line | The public OSRM server has no guarantee and may be blocked; ETAs on the candidate card are always straight line | Self-hosted routing or a paid routing API behind `RoutingService` |
+| L-018 | 3 | Price estimate | Heuristic | Fixed demo ranges per problem (bikes 60%) | Not market data | Price list from real workshops |
+| L-019 | 3 | Request engine tests on the hosted project | Fragile | SQL tests and the parallel accept test pass on local PostgreSQL engines (PGlite, then PostgreSQL 17) | The hosted result is recorded only after the human runs 0005, 0006, the seed and both tests | Run them on the hosted project and record it (TC-P3-014) |
+| L-020 | 3 | Escalation timer | Heuristic | Runs in the client app; restarts if the screen is reopened | If the client closes the app, nothing widens the search until they return | A scheduled server job or a database timer |
+| L-021 | 3 | Mechanic's incoming card | Cut | Approximate data, no map backdrop | Mockup C shows a map behind the card; Phase 3 shows the approximate area as text | Mini map of the approximate area |
 
 Types: Simulated, Cut, Fragile, Heuristic.

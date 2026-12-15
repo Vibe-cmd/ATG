@@ -1,0 +1,14 @@
+%% Mechanic ranking (DESIGN.md section 6). Implemented twice and kept equal by golden values:
+%% Dart rankMechanics (lib/features/mechanics/domain/ranking.dart) and SQL _eligible_mechanics (0005_nearby.sql).
+flowchart TD
+  A[Client position, radius R, optional problem] --> B[Take mechanics: approved, online, with a position]
+  B --> C[d = haversine distance, R earth = 6371.0088 km]
+  C --> D{d <= R?}
+  D -- no --> X[Not listed]
+  D -- yes --> E[proximity = max 0, 1 - d / R]
+  E --> F[rating = rating_avg / 5, or 0.7 when jobs_count = 0]
+  F --> G[speciality = 1 if the problem matches the mechanic, else 0]
+  G --> H[response = 1 - min avg answer seconds, 120 / 120 over the last 20 answered cards, 0.5 with no history]
+  H --> I[score = 0.45 proximity + 0.25 rating + 0.20 speciality + 0.10 response, rounded to 4 places]
+  I --> J[Sort by score descending, then distance ascending]
+  J --> K[Map pins and list; broadcast sends cards to the top 10 matching mechanics]

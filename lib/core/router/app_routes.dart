@@ -22,6 +22,11 @@ abstract final class AppRoutes {
   // Client
   static const home = '/home';
   static const garage = '/garage';
+  static const nearbyMechanics = '/map/mechanics';
+  static const newRequest = '/request/new';
+
+  /// The searching, accepted and live-job screen of one request.
+  static String request(String id) => '/request/$id';
 
   /// `id` is a vehicle id, or `new` for the add form.
   static String vehicle(String id) => '/garage/vehicle/$id';
@@ -30,6 +35,9 @@ abstract final class AppRoutes {
   static const mechanicDashboard = '/m/dashboard';
   static const mechanicOnboarding = '/m/onboarding';
   static const mechanicProfile = '/m/profile';
+
+  /// A mechanic's view of one request: the offer card, then the unlocked job.
+  static String mechanicRequest(String id) => '/m/request/$id';
 
   // Admin
   static const adminQueue = '/a/queue';
@@ -53,9 +61,6 @@ class FutureRoute {
 
 /// Routes whose screens arrive in later phases.
 const futureRoutes = <FutureRoute>[
-  FutureRoute('/map/mechanics', 'Nearby mechanics', 3),
-  FutureRoute('/request/new', 'New request', 3),
-  FutureRoute('/request/:id', 'Live job', 4),
   FutureRoute('/fuel/stations', 'Fuel stations', 5),
   FutureRoute('/fuel/delivery', 'Fuel delivery', 5),
   FutureRoute('/emergency', 'Emergency', 5),
@@ -63,7 +68,6 @@ const futureRoutes = <FutureRoute>[
   FutureRoute('/history', 'History', 4),
   FutureRoute('/history/:id', 'Job details', 4),
   FutureRoute('/settings/crash', 'Crash detection', 6),
-  FutureRoute('/m/request/:id', 'Incoming request', 3),
   FutureRoute('/m/job/:id', 'Active job', 4),
   FutureRoute('/m/history', 'Mechanic history', 4),
   FutureRoute('/a/analytics', 'Analytics', 6),

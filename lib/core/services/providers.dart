@@ -49,7 +49,10 @@ final locationServiceProvider = Provider<LocationService>((ref) {
 final routingServiceProvider = Provider<RoutingService>((ref) {
   return switch (ref.watch(simProfileProvider)) {
     SimProfile.demo => const StraightLineRoutingService(),
-    SimProfile.live => OsrmRoutingService(),
+    SimProfile.live => FallbackRoutingService(
+      OsrmRoutingService(),
+      const StraightLineRoutingService(),
+    ),
   };
 });
 

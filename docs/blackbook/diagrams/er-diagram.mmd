@@ -6,6 +6,7 @@ erDiagram
   MECHANIC_PROFILES ||--o{ SERVICE_REQUESTS : serves
   VEHICLES ||--o{ SERVICE_REQUESTS : "used in"
   SERVICE_REQUESTS ||--o{ REQUEST_CANDIDATES : notifies
+  SERVICE_REQUESTS ||--o| REQUEST_START_CODES : "has one after accept"
   MECHANIC_PROFILES ||--o{ REQUEST_CANDIDATES : receives
   SERVICE_REQUESTS ||--o{ MESSAGES : has
   SERVICE_REQUESTS ||--o{ QUOTES : has
@@ -62,13 +63,26 @@ erDiagram
     uuid vehicle_id FK
     uuid mechanic_id FK
     text kind
+    text problem
     text status
+    numeric client_lat "exact, never in a candidate card"
+    numeric client_lng
+    numeric search_radius_km
+    int escalation_level "0, 1, 2"
+    int est_min
+    int est_max
+  }
+  REQUEST_START_CODES {
+    uuid request_id PK
+    text code "four digits, readable by the client only"
   }
   REQUEST_CANDIDATES {
     uuid request_id PK
     uuid mechanic_id PK
     numeric distance_km
-    text response
+    numeric score
+    jsonb card "approximate data only"
+    text response "pending, accepted, declined, expired"
   }
   MESSAGES {
     uuid id PK

@@ -1,0 +1,16 @@
+%% Data flow diagram, level 0 (context): ATG as one process.
+flowchart LR
+  Client([Client])
+  Mechanic([Mechanic])
+  Admin([Admin])
+  Map[(OpenStreetMap tiles)]
+  Route[(OSRM routing)]
+  ATG((ATG: request and response system))
+  Client -- "SOS or booking, location, vehicle, problem" --> ATG
+  ATG -- "nearby mechanics, estimate, accepted mechanic, status" --> Client
+  ATG -- "approximate request card, unlocked client details after accept" --> Mechanic
+  Mechanic -- "online switch, accept or decline, job steps" --> ATG
+  Admin -- "document and verification decisions" --> ATG
+  ATG -- "verification queue" --> Admin
+  Map -- "map tiles" --> ATG
+  Route -- "route and ETA (live profile only)" --> ATG

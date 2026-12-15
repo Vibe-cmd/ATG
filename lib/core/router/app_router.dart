@@ -17,10 +17,15 @@ import '../../features/home/screens/home_screen.dart';
 import '../../features/inbox/screens/inbox_screen.dart';
 import '../../features/map/screens/live_map_screen.dart';
 import '../../features/map/screens/map_spike_screen.dart';
+import '../../features/mechanics/screens/nearby_mechanics_screen.dart';
 import '../../features/mechanic/screens/mechanic_dashboard_screen.dart';
 import '../../features/mechanic/screens/mechanic_profile_screen.dart';
+import '../../features/mechanic/screens/mechanic_request_screen.dart';
 import '../../features/mechanic/screens/onboarding_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../features/requests/screens/request_builder_screen.dart';
+import '../../features/requests/screens/request_screen.dart';
+import '../models/request_models.dart';
 import '../services/session_providers.dart';
 import '../widgets/coming_soon_screen.dart';
 import 'app_routes.dart';
@@ -87,6 +92,34 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/garage/vehicle/:id',
         builder: (_, state) =>
             VehicleScreen(vehicleId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.nearbyMechanics,
+        builder: (_, state) => NearbyMechanicsScreen(
+          problem: Problem.tryParse(state.uri.queryParameters['problem']),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.newRequest,
+        builder: (_, state) {
+          final q = state.uri.queryParameters;
+          return RequestBuilderScreen(
+            sos: q['sos'] == '1',
+            mechanicId: q['mechanic'],
+            mechanicName: q['name'],
+            problem: Problem.tryParse(q['problem']),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/request/:id',
+        builder: (_, state) =>
+            RequestScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/m/request/:id',
+        builder: (_, state) =>
+            MechanicRequestScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.mechanicDashboard,

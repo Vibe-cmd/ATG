@@ -1,0 +1,37 @@
+%% Data flow diagram, level 1: the request engine of Phase 3.
+flowchart TD
+  Client([Client])
+  Mechanic([Mechanic])
+  P1((1 Find nearby mechanics))
+  P2((2 Create request and offer to candidates))
+  P3((3 Accept the request))
+  P4((4 Escalate when nobody answers))
+  P5((5 Unlock details))
+  D1[(D1 mechanic_profiles)]
+  D2[(D2 service_requests)]
+  D3[(D3 request_candidates)]
+  D4[(D4 request_start_codes)]
+  D5[(D5 profiles and vehicles)]
+  Client -- "location, radius, problem" --> P1
+  D1 -- "approved, online, located mechanics" --> P1
+  P1 -- "ranked list with distance and score" --> Client
+  Client -- "kind, problem, vehicle, estimate" --> P2
+  P2 -- "new request" --> D2
+  D1 --> P2
+  P2 -- "cards (approximate data)" --> D3
+  D3 -- "pending card" --> Mechanic
+  Mechanic -- "accept" --> P3
+  P3 -- "lock row, status accepted, mechanic" --> D2
+  P3 -- "other cards expire" --> D3
+  P3 -- "four-digit code" --> D4
+  D4 -- "start code (client only)" --> Client
+  Client -- "timer fires" --> P4
+  P4 -- "level, radius" --> D2
+  P4 -- "more candidates" --> D3
+  P4 -- "tow or helpline offer" --> Client
+  Client -- "request id" --> P5
+  Mechanic -- "request id" --> P5
+  D2 --> P5
+  D5 --> P5
+  P5 -- "mechanic details" --> Client
+  P5 -- "client name, phone, registration, exact pin" --> Mechanic

@@ -10,20 +10,22 @@ class PuneArea {
   final LatLng point;
 }
 
-/// Approximate area centres from `DESIGN.md` section 6. They are verified on
-/// the map in Phase 3 and corrected there if any lands in the wrong place.
+/// Area centres from `DESIGN.md` section 6, checked against OpenStreetMap in
+/// Phase 3 (each point reverse-geocoded to its own locality). Three were moved:
+/// Wakad (the first guess fell in Tathawade), Kothrud (in Erandwane) and
+/// Hadapsar (on a Magarpatta back road, 1.9 km from Hadapsar proper).
 const puneAreas = <PuneArea>[
   PuneArea('Baner', LatLng(18.5590, 73.7868)),
   PuneArea('Shivajinagar', LatLng(18.5308, 73.8474)),
-  PuneArea('Kothrud', LatLng(18.5074, 73.8077)),
+  PuneArea('Kothrud', LatLng(18.5073, 73.8057)),
   PuneArea('Aundh', LatLng(18.5580, 73.8075)),
   PuneArea('Viman Nagar', LatLng(18.5679, 73.9143)),
   PuneArea('Kharadi', LatLng(18.5515, 73.9348)),
-  PuneArea('Hadapsar', LatLng(18.5089, 73.9259)),
+  PuneArea('Hadapsar', LatLng(18.4995, 73.9405)),
   PuneArea('Swargate', LatLng(18.5018, 73.8636)),
   PuneArea('Katraj', LatLng(18.4575, 73.8677)),
   PuneArea('Hinjewadi', LatLng(18.5912, 73.7389)),
-  PuneArea('Wakad', LatLng(18.5978, 73.7600)),
+  PuneArea('Wakad', LatLng(18.5924, 73.7616)),
   PuneArea('Pimpri', LatLng(18.6279, 73.8009)),
   PuneArea('Koregaon Park', LatLng(18.5362, 73.8940)),
   PuneArea('Deccan', LatLng(18.5167, 73.8400)),

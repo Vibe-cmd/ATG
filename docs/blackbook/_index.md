@@ -21,4 +21,6 @@ Updated in Phase 7b. Tracks which chapters are drafted and where their facts com
 | Phase | File | Status |
 |---|---|---|
 | 1 | `phase-notes/PHASE-01.md` | Draft (on-phone checks open) |
-| 2 to 7 | `phase-notes/PHASE-XX.md` | Not started |
+| 2 | `phase-notes/PHASE-02.md` | Final |
+| 3 | `phase-notes/PHASE-03.md` | Draft (hosted SQL run and phone checks open) |
+| 4 to 7 | `phase-notes/PHASE-XX.md` | Not started |

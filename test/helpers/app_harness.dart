@@ -3,12 +3,14 @@ import 'package:atg/core/config/app_config.dart';
 import 'package:atg/core/services/garage_providers.dart';
 import 'package:atg/core/services/mechanic_providers.dart';
 import 'package:atg/core/services/providers.dart';
+import 'package:atg/core/services/request_providers.dart';
 import 'package:atg/core/services/session_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_requests.dart';
 import 'fakes.dart';
 
 /// Builds the whole app on top of a [FakeBackend], so screens, router and
@@ -20,6 +22,10 @@ class AppHarness {
   final FakeBackend backend;
   final void Function(FakeProfileRepository repo)? profileRepoSetup;
   late final profileRepo = FakeProfileRepository(backend);
+
+  /// The mechanics the nearby map and the request fakes know about.
+  late final nearbyRepo = FakeNearbyRepository(sampleMechanics());
+  late final requestRepo = FakeRequestRepository(backend, nearbyRepo.mechanics);
 
   List<Override> get overrides => [
     appConfigProvider.overrideWithValue(
@@ -39,6 +45,8 @@ class AppHarness {
     ),
     adminRepositoryProvider.overrideWithValue(FakeAdminRepository(backend)),
     documentImageSourceProvider.overrideWithValue(FakeImageSource()),
+    nearbyRepositoryProvider.overrideWithValue(nearbyRepo),
+    requestRepositoryProvider.overrideWithValue(requestRepo),
   ];
 
   Future<void> pump(WidgetTester tester) async {

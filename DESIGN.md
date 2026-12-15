@@ -207,7 +207,7 @@ sequenceDiagram
   DB->>DB: insert request, build request_candidates (ranked)
   DB-->>M: realtime: new candidate card (approximate data only)
   M->>DB: rpc accept_request(id)
-  DB->>DB: atomic update where mechanic_id is null, set start_otp, expire other candidates
+  DB->>DB: lock the request row, atomic update where status is searching, write the start code (its own table), expire other candidates
   DB-->>C: realtime: status accepted
   DB-->>M: realtime: exact location unlocked
   loop every 2 s while en route
@@ -226,7 +226,7 @@ Timer runs in the client app and calls `escalate_request`. Defaults: 90 s, radiu
 ### Smart ranking
 `score = 0.45 * proximity + 0.25 * rating + 0.20 * speciality_match + 0.10 * response_speed`, each normalised to 0 to 1, where `proximity = max(0, 1 - distance / radius)`. Implemented as a pure Dart function `rankMechanics` (unit tested) and mirrored in `nearby_mechanics`. Weights are constants in one file.
 
-### Data model (Supabase Postgres, 18 tables)
+### Data model (Supabase Postgres, 19 tables)
 Enums: `role_t` (client, mechanic, admin), `verification_t` (pending, approved, rejected, suspended), `vehicle_kind_t` (car, suv, bike, ev), `fuel_t` (petrol, diesel, cng, ev, hybrid), `request_kind_t` (sos, booking, fuel_delivery), `problem_t` (flat_tyre, dead_battery, wont_start, engine_trouble, out_of_fuel, accident, lockout, towing, warning_light, other), `request_status_t` (searching, accepted, en_route, arrived, in_service, completed, cancelled, expired), `candidate_resp_t` (pending, accepted, declined, expired), `quote_status_t` (proposed, accepted, rejected), `pay_method_t` (upi, card, cash), `doc_type_t` (trade_cert, govt_id, selfie, workshop_licence), `review_status_t` (pending, approved, rejected), `emergency_kind_t` (ambulance, police, fire, highway_helpline, towing, crash), `source_t` (manual, crash_detect), `crash_outcome_t` (cancelled, sos_sent, test), `sms_kind_t` (otp, alert, receipt, info), `crash_preset_t` (low, medium, high, custom, demo).
 
 | Table | Key columns | Relations |
@@ -235,8 +235,9 @@ Enums: `role_t` (client, mechanic, admin), `verification_t` (pending, approved, 
 | `vehicles` | id, owner_id, kind, make, model, year, fuel, reg_number, color, is_default, insurance_expiry, puc_expiry, service_due_date | owner_id to profiles. One default per owner |
 | `mechanic_profiles` | user_id, workshop_name, address, area, experience_years, specialities `text[]`, vehicle_kinds, service_radius_km, verification, reject_reason, is_online, lat, lng, last_seen, rating_avg, jobs_count, offers_fuel_delivery, is_simulated, photo_url | user_id to profiles |
 | `mechanic_documents` | id, mechanic_id, doc_type, file_path, review_status, reviewed_by, reviewed_at, note | mechanic_id to mechanic_profiles |
-| `service_requests` | id, client_id, vehicle_id, mechanic_id (null until accept), kind, problem, description, triage_note jsonb, photo_path, voice_path, client_lat, client_lng, address_text, status, search_radius_km, escalation_level, start_otp, est_min, est_max, fuel_type, fuel_litres, fuel_amount, created_at, accepted_at, arrived_at, started_at, completed_at, cancelled_reason | links client, vehicle, mechanic |
-| `request_candidates` | request_id, mechanic_id (composite key), distance_km, score, card jsonb, notified_at, response, responded_at | card holds only approximate data |
+| `service_requests` | id, client_id, vehicle_id, mechanic_id (null until accept), kind, problem, description, triage_note jsonb, photo_path, voice_path, client_lat, client_lng, address_text, status, search_radius_km, escalation_level, est_min, est_max, fuel_type, fuel_litres, fuel_amount, created_at, accepted_at, arrived_at, started_at, completed_at, cancelled_reason | links client, vehicle, mechanic |
+| `request_candidates` | request_id, mechanic_id (composite key), distance_km, score, card jsonb, notified_at, response, responded_at | card holds only approximate data: first name, vehicle make, model and fuel (no registration), distance rounded to 0.1 km, position rounded to 0.01 degree, locality text, estimate, triage chips |
+| `request_start_codes` | request_id (primary key), code (four digits), created_at | Added in Phase 3 (D-029). The start code is not a column of `service_requests` because the assigned mechanic can read that row and Realtime streams whole rows; only the client may read this table, nobody writes it directly. `accept_request` creates the code; `verify_start_otp` (Phase 4) checks it |
 | `messages` | id, request_id, sender_id, body, kind, sent_at, read_at | request_id to service_requests |
 | `quotes` | id, request_id, mechanic_id, items jsonb, total, status, created_at | request_id |
 | `payments` | id, request_id, payer_id, method, amount, status, receipt_no, paid_at | request_id |
@@ -251,17 +252,18 @@ Enums: `role_t` (client, mechanic, admin), `verification_t` (pending, approved, 
 | `admin_actions` | id, admin_id, action, target_type, target_id, note, created_at | audit log |
 
 ### RPC functions (all rules live here)
-`nearby_mechanics`, `create_request`, `accept_request`, `decline_request`, `escalate_request`, `set_request_status`, `verify_start_otp`, `propose_quote`, `respond_quote`, `pay_request`, `cancel_request`, `submit_review`, `admin_review_document`, `admin_set_verification`, `admin_stats`, `demo_bot_act` (acts only on requests whose mechanic has `is_simulated = true`), `demo_seed`, `demo_reset` (admin only).
+`nearby_mechanics`, `create_request`, `accept_request`, `decline_request`, `escalate_request`, `set_request_status`, `request_counterpart` (the other party's name, phone, vehicle with registration and exact pin; refuses until a mechanic has accepted and then answers only the client and the assigned mechanic), `verify_start_otp`, `propose_quote`, `respond_quote`, `pay_request`, `cancel_request`, `submit_review`, `admin_review_document`, `admin_set_verification`, `admin_stats`, `demo_bot_act` (acts only on requests whose mechanic has `is_simulated = true`), `demo_seed`, `demo_reset` (admin only).
 
 ### Row level security (RLS on every table)
 | Table | Who can read | Who can write |
 |---|---|---|
 | `profiles` | self; admin; the other party of an active request (name, photo only via a view) | self |
-| `vehicles` | owner; assigned mechanic of an active request (Phase 3) | owner: insert and update on listed columns only; `is_default` changes through `set_default_vehicle` |
+| `vehicles` | owner only. The assigned mechanic gets the vehicle and registration through `request_counterpart`, not through a policy (D-028) | owner: insert and update on listed columns only; `is_default` changes through `set_default_vehicle` |
 | `mechanic_profiles` | owner and admin in Phase 2. Public fields of approved, online rows are exposed by `nearby_mechanics` in Phase 3, not by a table policy (D-020) | no direct write grant: `submit_mechanic_application`, `set_mechanic_online` (owner) and `admin_set_verification` (admin) |
 | `mechanic_documents` | owner; admin | no direct write grant: `submit_mechanic_document` (owner) and `admin_review_document` (admin) |
-| `service_requests` | client; assigned mechanic; admin. Candidates read `request_candidates.card` instead | via RPC only |
+| `service_requests` | client; assigned mechanic; admin. Candidates read `request_candidates.card` instead and can never read this row or the exact location | via RPC only |
 | `request_candidates` | the mechanic named in the row; client of the request | via RPC only |
+| `request_start_codes` | the client of the request only (not the mechanic) | nobody directly; `accept_request` inserts |
 | `messages` | client and assigned mechanic | the same, while the request is active |
 | `quotes`, `payments`, `reviews` | parties of the request; admin | via RPC only |
 | `emergency_events`, `crash_*`, `sms_outbox` | owner; admin | owner |
@@ -301,7 +303,7 @@ Hidden panel (`/demo`, long-press the logo). Sections:
 Two-device mode works because both devices use the same Supabase project. Bot mode covers one device.
 
 ### Seed data (Pune, `supabase/seed/pune_seed.sql`)
-Approximate area centres (verify in Phase 3): Shivajinagar 18.5308, 73.8474; Kothrud 18.5074, 73.8077; Baner 18.5590, 73.7868; Aundh 18.5580, 73.8075; Viman Nagar 18.5679, 73.9143; Kharadi 18.5515, 73.9348; Hadapsar 18.5089, 73.9259; Swargate 18.5018, 73.8636; Katraj 18.4575, 73.8677; Hinjewadi 18.5912, 73.7389; Wakad 18.5978, 73.7600; Pimpri 18.6279, 73.8009; Koregaon Park 18.5362, 73.8940; Deccan 18.5167, 73.8400. About 14 simulated mechanics across these, three of them with `offers_fuel_delivery`. Mockup characters: client Aarav with Swift MH12 AB 4521, mechanics Rahul Patil (Shivaji Nagar Garage), Imran S., Suresh K. All fictional. About 150 historical completed requests over 30 days for analytics. Three demo accounts (`demo_client`, `demo_mechanic`, `demo_admin`) and one demo presenter account that holds all three roles.
+Area centres, checked against OpenStreetMap in Phase 3 (Nominatim reverse geocode of each point, then of each mechanic point): Shivajinagar 18.5308, 73.8474; Kothrud 18.5073, 73.8057 (was 18.5074, 73.8077, which is in Erandwane); Baner 18.5590, 73.7868; Aundh 18.5580, 73.8075; Viman Nagar 18.5679, 73.9143; Kharadi 18.5515, 73.9348; Hadapsar 18.4995, 73.9405 (was 18.5089, 73.9259, a Magarpatta back road 1.9 km from Hadapsar); Swargate 18.5018, 73.8636; Katraj 18.4575, 73.8677; Hinjewadi 18.5912, 73.7389; Wakad 18.5924, 73.7616 (was 18.5978, 73.7600, which is in Tathawade); Pimpri 18.6279, 73.8009; Koregaon Park 18.5362, 73.8940; Deccan 18.5167, 73.8400. The file has 14 simulated mechanics across these, three of them with `offers_fuel_delivery` (Suresh Kale, Farhan Sayyed, Omkar Kulkarni). Mockup characters: client Aarav Kulkarni with Swift MH12 AB 4521, mechanics Rahul Patil (Shivaji Nagar Garage, placed in Aundh next to Baner Road so he is about 1.9 km from the demo position), Imran Shaikh (Baner) and Suresh Kale (Wakad). Mechanic phones are `+91 90000 000NN`, ids are fixed so the seed can run twice. All fictional. About 150 historical completed requests over 30 days for analytics. Three demo accounts (`demo_client`, `demo_mechanic`, `demo_admin`) and one demo presenter account that holds all three roles.
 
 ### Interfaces (screen to data)
 - Home: `profiles`, default `vehicles`, `LocationService`, chatbot flows.

@@ -16,3 +16,9 @@ List each screenshot when its screen is built. The human captures it (see `BLACK
 | S-P2-04 | 2 | Mechanic onboarding wizard (documents step) | Mechanic registration | 5 | `screenshots/S-P2-04.png` | To capture |
 | S-P2-05 | 2 | Admin verification queue with a pending application | Admin queue | 5 | `screenshots/S-P2-05.png` | To capture |
 | S-P2-06 | 2 | Approved mechanic dashboard with the online switch | Approved mechanic | 5 | `screenshots/S-P2-06.png` | To capture |
+| S-P3-01 | 3 | Nearby mechanics map with avatar pins, "N verified nearby" pill and speciality chips | Nearby mechanics | 5 | `screenshots/S-P3-01.png` | To capture |
+| S-P3-02 | 3 | Popup card of the selected mechanic (Arrives, Rating, Experience, masked phone, Send request) | Mechanic card | 5 | `screenshots/S-P3-02.png` | To capture |
+| S-P3-03 | 3 | Request builder with the estimate | Request builder | 5 | `screenshots/S-P3-03.png` | To capture |
+| S-P3-04 | 3 | Searching screen with radar and the widening countdown | SOS searching | 5 | `screenshots/S-P3-04.png` | To capture |
+| S-P3-05 | 3 | Mechanic dashboard with the incoming request card (mockup C) | Mechanic incoming request | 5 | `screenshots/S-P3-05.png` | To capture |
+| S-P3-06 | 3 | Client screen after accept (mechanic details, timeline) | Request accepted | 5 | `screenshots/S-P3-06.png` | To capture |

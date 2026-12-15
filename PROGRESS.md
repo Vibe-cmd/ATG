@@ -3,18 +3,18 @@
 > Single source of truth for project state. Every session reads this first and updates it before ending. Keep entries short and factual.
 
 ## Current state
-- **Current phase:** Phase 2 — Client home, garage and mechanic verification
-- **Phase status:** Done. The human reported on 2026-12-15 that migrations 0003 and 0004 are applied and the Phase 2 hand tests are complete (no per-test results were recorded).
-- **Next action:** Start Phase 3 (nearby mechanics and request engine) with the Phase 3 prompt from `BUILD_PLAN.md`.
-- **Blockers:** none. The repo has no git remote yet, so nothing is pushed.
-- **Last updated:** 2026-12-15
+- **Current phase:** Phase 3 — Nearby mechanics and request engine
+- **Phase status:** Built and verified locally (238 Dart tests, 24 SQL checks on local PostgreSQL engines, parallel accept test, analyze and format clean). **Not yet run on the hosted project or on the phone.** The phase is complete once the human has applied 0005, 0006 and the seed, run both SQL tests and done the hand tests below.
+- **Next action:** Human: apply `0005_nearby.sql`, `0006_requests.sql`, run `tests/0005_nearby.test.sql` and `tests/0006_requests.test.sql`, then `seed/pune_seed.sql` (steps in `supabase/README.md`); do the hand tests; capture S-P3-01 to S-P3-06. Then start Phase 4 (live job, chat and billing) with the Phase 4 prompt from `BUILD_PLAN.md`.
+- **Blockers:** the app screens for Phase 3 fail calmly until 0005 and 0006 are applied (the map says "We could not load nearby mechanics", SOS shows an error card with Try again). The repo has no git remote, so nothing is pushed.
+- **Last updated:** 2026-12-16
 
 ## Phase tracker
 | Phase | Name | Size | Status | Started | Done | Tag |
 |---|---|---|---|---|---|---|
 | 1 | Foundation, auth and roles | L | Done | 2026-12-15 | 2026-12-15 | `phase-1-done` |
 | 2 | Client home, garage and mechanic verification | L | Done | 2026-12-15 | 2026-12-15 | `phase-2-done` |
-| 3 | Nearby mechanics and request engine | L | Not started | | | |
+| 3 | Nearby mechanics and request engine | L | Built, hosted run and hand tests pending | 2026-12-16 | | `phase-3-done` (local tag) |
 | 4 | Live job, chat and billing | L | Not started | | | |
 | 5 | Chatbot, emergency, fuel and media | L | Not started | | | |
 | 6 | Crash detection and Demo Director | L | Not started | | | |
@@ -23,7 +23,42 @@
 Status values: Not started, In progress, Blocked, Done.
 
 ## Current phase checklist
-Phase 2 tasks from `BUILD_PLAN.md`.
+Phase 3 tasks from `BUILD_PLAN.md`.
+
+- [x] 1. `0005_nearby.sql` and `supabase/seed/pune_seed.sql` (14 mechanics, 3 with fuel delivery, the mockup characters). Coordinates checked against OpenStreetMap; three area centres changed (see below)
+- [x] 2. `rankMechanics` (unit tested against the SQL numbers) and the nearby mechanics screen (mockup B plus speciality chips, masked phone, Call through `DialerService`, ETA with straight-line fallback)
+- [x] 3. `0006_requests.sql`: tables and RPCs. SQL tests were written first and failed first
+- [x] 4. `price_estimator.dart` and the request builder; the SOS hold goes straight to broadcast
+- [x] 5. Searching screen: radar, 90 s countdown, widening, tow and helpline offer
+- [x] 6. Mechanic dashboard incoming card (mockup C), swipe to accept, details unlock after accept; "Bot accepts" in `/demo`
+- [x] Tests: ranking golden values equal the SQL; 55 new Dart tests; 24 SQL checks; 7 mutations killed; parallel accept on PostgreSQL 17
+- [x] Blackbook: `PHASE-03.md`, registers (D-026 to D-038, R-019 to R-023, TC-P3-001 to 015, L-015 to L-021, S-P3-01 to 06), five new diagram sources and the ER diagram
+- [x] `DESIGN.md` updated (19 tables, `request_start_codes`, `request_counterpart`, verified seed coordinates)
+- [ ] Apply 0005, 0006 and the seed on the hosted project; run both SQL tests (human)
+- [ ] Done-when on the phone with the real backend (human)
+- [ ] Screenshots S-P3-01 to S-P3-06 (human or adb)
+- [x] Commit `P3:` and tag `phase-3-done` (local; the tag marks the code, the two open boxes above are the human's)
+
+### Seed coordinates changed (asked for in the Phase 3 prompt)
+Each seed point was reverse-geocoded on OpenStreetMap (Nominatim). Three area centres were in the wrong place and are changed in `lib/core/data/pune_areas.dart`, `supabase/seed/pune_seed.sql` and `DESIGN.md`:
+
+| Area | Was | Now | Why |
+|---|---|---|---|
+| Kothrud | 18.5074, 73.8077 | 18.5073, 73.8057 | Old point is in Erandwane |
+| Hadapsar | 18.5089, 73.9259 | 18.4995, 73.9405 | Old point is on a Magarpatta back road, 1.9 km from Hadapsar |
+| Wakad | 18.5978, 73.7600 | 18.5924, 73.7616 | Old point is in Tathawade |
+
+The other eleven centres were right and are unchanged. Of the mechanic points, the mockup character "Rahul Patil, Shivaji Nagar Garage" is placed in Aundh (18.5612, 73.8045), not in Shivajinagar: Shivajinagar is 7.1 km from Baner Road, outside the first 5 km search radius, and the mockup story needs him about 6 minutes away. Imran Shaikh is in Baner (18.5640, 73.7660) and Suresh Kale in Wakad (18.5924, 73.7616).
+
+### Hand tests for the human (after applying 0005, 0006 and the seed)
+Use two phones or one phone plus the Demo menu. Demo profile, position Baner Road.
+1. Map: Home, Mechanic dock tile. Expect "3 verified nearby" (Rahul, Imran, Suresh), a popup card for the best match with Arrives, Rating, Experience, a masked phone (`+91 90•••• 0001`) and "Send request to Rahul". Tap Call: the fake call sheet appears, nothing is dialled. Tap chips (Dead battery, Accident): the pins and count change. Pick Katraj in the Demo menu and reopen: fewer or no mechanics, with "Search wider".
+2. Booking: Send request to Rahul, pick Flat tyre: estimate reads ₹200–500. Send. Searching screen shows "Sent to 1 verified mechanic".
+3. SOS: Home, hold SOS 1.5 s. Searching screen at once, "Sent to N verified mechanics". Cancel request ends it; Back to home.
+4. Bot: SOS again, then Demo menu, Bot accepts. Back on the request screen: "A mechanic is on it", the mechanic's name, workshop, rating, masked phone, timeline.
+5. Two phones: phone B signs in as an approved mechanic, leaves the simulated position at Baner Road (going online saves that position) and switches Online. Phone A, also at Baner Road, sends an SOS. A card appears on B within about 2 s showing first name, car, distance, ETA, quote and likely cause, but no surname, registration or phone. Swipe to accept: B sees the registration, exact pin and phone; A sees accepted. If several seeded mechanics are near, they get the card too; whoever swipes first wins and the others' cards disappear.
+6. Escalation: Demo menu, set "Widen the search after" to 10 s, send an SOS and wait. After 10 s: "Searching wider" with a 10 km radius; after another 10 s: "No one has answered yet" with "Call highway helpline 1033" (demo call sheet). The request stays open until you cancel.
+7. OSRM blocked: in the Demo profile the nearby map already uses the straight-line guess, so ETAs read "~N min" and the screen never errors. To check the live fallback, switch to the Live profile (the Demo menu warns that calls then become real; do not tap Call or the helpline) with the phone offline: ETAs still appear with "~".
 
 - [x] 1. `0003_vehicles.sql` and garage (list, add, edit, delete, default, expiry chips)
 - [x] 2. Home matching mockup A (differences listed in `docs/blackbook/phase-notes/PHASE-02.md` section 5)
@@ -55,8 +90,9 @@ Fill in during Phase 1 and keep current.
 - Demo phone model and Android version: Samsung SM-S936B, Android 17, 1080x2340
 - Emulator image: an emulator (`emulator-5554`) is available; not used yet
 - Supabase project name and region (no keys here): "ATG", Frankfurt (eu-central-1). Config lives in the ignored `env/dev.json`
-- Migrations applied up to: 0004 (reported by the human)
-- Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker
+- Migrations applied up to: 0004 (reported by the human). 0005 and 0006 are written and tested locally, not yet applied
+- SQL tools: `tools/sql_local/README.md` (PGlite and embedded PostgreSQL 17 in a scratch folder, set `ATG_SQL_TOOLS`)
+- Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker; Phase 3 added none (OSRM uses `dart:io`)
 - Build notes: use `flutter build apk --profile --dart-define-from-file=env/dev.json` for honest frame timings; `android/gradle.properties` has `kotlin.incremental=false`
 - Auth settings: "Confirm email" is off (verified: `mailer_autoconfirm` true). Supabase rejects `example.com` test emails
 - A throwaway test account (Priya Test) exists in the project; delete it when no longer needed
@@ -79,6 +115,13 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-15 | 2 | Map "drag the pin" is tap-to-move plus area chips | No built-in draggable marker (D-022) | Pending human review |
 | 2026-12-15 | 2 | Added `geolocator` and `image_picker` | Live location and document pickers; vetted on pub.dev (R-015, R-016) | Pending human review |
 | 2026-12-15 | 2 | Migrations were not applied by me | Storage policies are on the "ask before" list (D-024) | Per `CLAUDE.md` |
+| 2026-12-16 | 3 | Start code lives in `request_start_codes`, not `service_requests.start_otp`; 19 tables, not 18 | The assigned mechanic can read the request row and Realtime streams whole rows (D-029) | Pending human review |
+| 2026-12-16 | 3 | Details unlock through `request_counterpart`; no new RLS policy on `profiles` or `vehicles` | A row policy would expose every column (D-028) | Pending human review |
+| 2026-12-16 | 3 | Three seed area centres moved; Rahul placed in Aundh | OpenStreetMap check; the mockup story needs him near Baner Road (D-033) | Asked for by the human |
+| 2026-12-16 | 3 | Migrations 0005, 0006 and the seed were not applied by me | Same rule as D-024; the human runs them | Per `CLAUDE.md` |
+| 2026-12-16 | 3 | `tools/sql_local/` added (Node scripts, no project dependency) | The accept race needs real parallel connections; the engines are installed in a scratch folder (D-036) | Pending human review |
+| 2026-12-16 | 3 | The mechanic card shows no map and hides the registration that mockup C shows; the nearby map puts the area pill on its own row | DESIGN.md section 2 privacy rule; a 360 px width (L-021) | Per DESIGN.md |
+| 2026-12-16 | 3 | Three files import `ErrorCard` and `YouAreHere` from other features | Phase 2 precedent (D-038) | Pending human review |
 
 ## Issues and fixes
 | Date | Phase | Issue | Fix or status |
@@ -91,6 +134,9 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-15 | 2 | Registration screen showed a full-screen error card with no Back button when the tables were missing | Fixed in code (Back pill, card sized to content); not re-run on the phone |
 | 2026-12-15 | 2 | OpenStreetMap credit hidden behind the map card | Fixed (card lifted); not re-run on the phone |
 | 2026-12-15 | 2 | Chips overflowed on the mechanic dashboard | Fixed (`Wrap`), widget test |
+| 2026-12-16 | 3 | Top pill row on the nearby map and the status chips on the request screen overflowed on a 360 px width | Found by the widget tests; fixed (rows and `Wrap`) |
+| 2026-12-16 | 3 | SQL: a mechanic with no history got response speed 1.0 | Fixed (`case when count(*) = 0`); regression check in 0006 test 14 |
+| 2026-12-16 | 3 | Parallel test hung: the winner's transaction stayed open while losers waited | Fixed in `accept_race.mjs` (each connection finishes at once); stray PostgreSQL processes from crashed runs were stopped by PID |
 | 2026-12-15 | 1 | While testing I sent sign-up requests to `atg.p1.check@gmail.com`; a confirmation email may have been attempted | No leftover rows (checked). Use obviously fake addresses from now on |
 
 ## Deferred items
@@ -103,7 +149,11 @@ Things consciously pushed back (Later list, polish leftovers).
 | Server-side OTP check | 1 | Simulated scope (L-004) | Later, optional |
 | Integration tests (`integration_test/`) | 1 | Fake-backend flow tests cover Phases 1 and 2 | Phase 7 |
 | Avatar upload screen (`avatars` bucket is ready) | 2 | Not needed for the demo flow (L-012) | Phase 7 polish |
-| Public read of approved mechanics | 2 | Arrives with `nearby_mechanics` (D-020) | Phase 3 |
+| Public read of approved mechanics | 2 | Done in Phase 3 through `nearby_mechanics`, no table policy (D-020, D-028) | Done |
+| Mini map behind the mechanic's incoming card | 3 | Mockup C has a map; the card shows the area as text (L-021) | Phase 7 polish |
+| Move `ErrorCard` and `YouAreHere` to `lib/core/widgets` | 3 | Three files import them from other features (D-038) | Phase 7 |
+| Status buttons for the mechanic (en route, arrived) and the start code screen | 3 | `set_request_status` is built and tested; the screens belong to Phase 4 | Phase 4 |
+| `expired` request status | 3 | Unused; request stays open until the client cancels (D-032) | Optional |
 | Draggable map pin | 2 | Tap-to-move is enough (D-022) | Optional |
 | Re-check the three Phase 2 layout fixes on the phone | 2 | Found on the phone, fixed after the last build | Next device session |
 
@@ -112,6 +162,7 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 
 | Date | Phase | Summary | Next |
 |---|---|---|---|
+| 2026-12-16 | 3 | Built the whole phase. SQL tests first (they failed first), then 0005 and 0006 (24 checks pass, 7 mutations caught, six-way parallel accept on PostgreSQL 17 gives one winner and fails without the row lock). Seed of 14 mechanics with coordinates checked on OpenStreetMap (three area centres moved). Nearby map, request builder, SOS, searching with escalation, mechanic incoming card, unlock after accept, demo bot and timer. 238 Dart tests pass (55 new), analyze and format clean. Not applied or run on the hosted project, not run on the phone | Human applies 0005, 0006 and the seed, runs the tests and hand tests; then Phase 4 |
 | 2026-12-15 | 2 | Built the whole phase: migrations 0003 and 0004 with SQL tests (18 checks pass on a local PostgreSQL engine, mutation-checked), vehicles and garage, Home per mockup A, live map, mechanic wizard and status screens, admin queue and detail, official logo and launcher icon, profile links. 183 Dart tests pass, analyze and format clean. Debug build checked on the phone against the hosted project before the migrations: Home and map render, missing-table screens fail calmly; found and fixed three layout bugs. Not applied or run on the hosted project: migrations 0003 and 0004 | Human applies the migrations and runs the hand tests; then Phase 3 |
 | 2026-12-15 | 1 | Built the whole phase: theme and glass kit, gallery, config and services, router, migrations 0001 and 0002 applied and SQL-tested, auth, inbox, profile, roles, map spike, demo menu. 117 tests pass, analyze and format clean. Profile APK installed on the demo phone; welcome and sign-up render correctly. Then, with "Confirm email" off and the phone unlocked: real sign-up, wrong code, real code, restart and `ping()` all pass on the phone; fixed a missed-Realtime-event bug in the inbox and a `GlassCard` width bug; measured the map (blur kept). Screenshots captured; phase note final. 118 tests pass | Start Phase 2 |
 | 2026-12-15 | Planning | Feature map, DESIGN.md, CLAUDE.md, BUILD_PLAN.md, PROGRESS.md and blackbook kit created | Start Phase 1 |

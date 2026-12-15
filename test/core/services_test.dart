@@ -84,12 +84,8 @@ void main() {
       () {
         final c = containerFor(SimProfile.live);
         expect(c.read(locationServiceProvider), isA<LiveLocationService>());
-        expect(
-          () => c
-              .read(routingServiceProvider)
-              .route(const LatLng(0, 0), const LatLng(1, 1)),
-          throwsUnimplementedError,
-        );
+        // Routing is built in Phase 3: OSRM with a straight-line fallback.
+        expect(c.read(routingServiceProvider), isA<FallbackRoutingService>());
         expect(
           () => c
               .read(placesServiceProvider)

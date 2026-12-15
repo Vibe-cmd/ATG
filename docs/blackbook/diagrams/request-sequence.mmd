@@ -1,0 +1,23 @@
+%% Request, accept and unlock (Phase 3). RPC names are the real ones in 0006_requests.sql.
+sequenceDiagram
+  participant C as Client app
+  participant DB as Supabase (RPC, RLS, Realtime)
+  participant M as Mechanic app (candidate)
+  participant M2 as Another candidate
+  C->>DB: rpc create_request(kind, problem, lat, lng, vehicle, estimate)
+  DB->>DB: insert service_requests (status searching)
+  DB->>DB: rank mechanics within 5 km, insert top 10 into request_candidates with card jsonb
+  DB-->>M: realtime: new card (first name, vehicle, 0.1 km distance, 0.01 degree pin, estimate)
+  DB-->>M2: realtime: new card
+  C-->>C: searching screen, radar, countdown
+  M->>DB: rpc accept_request(request_id)
+  M2->>DB: rpc accept_request(request_id) at the same instant
+  DB->>DB: select ... for update on the request row, first caller wins
+  DB->>DB: status accepted, mechanic_id set, code written to request_start_codes, other cards expire
+  DB-->>M: ok
+  DB-->>M2: "Another mechanic has already accepted this request."
+  DB-->>C: realtime: status accepted
+  C->>DB: rpc request_counterpart(request_id)
+  DB-->>C: mechanic name, phone, workshop, rating
+  M->>DB: rpc request_counterpart(request_id)
+  DB-->>M: client name, phone, vehicle with registration, exact pin

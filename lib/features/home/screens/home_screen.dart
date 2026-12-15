@@ -89,7 +89,8 @@ class HomeScreen extends ConsumerWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: SosButton(
-                              onTriggered: () => context.push('/request/new'),
+                              onTriggered: () =>
+                                  context.push('${AppRoutes.newRequest}?sos=1'),
                             ),
                           ),
                         ),
@@ -106,7 +107,8 @@ class HomeScreen extends ConsumerWidget {
                             DockTile(
                               icon: Icons.build_rounded,
                               label: 'Mechanic',
-                              onTap: () => context.push('/map/mechanics'),
+                              onTap: () =>
+                                  context.push(AppRoutes.nearbyMechanics),
                             ),
                             DockTile(
                               icon: Icons.local_hospital_rounded,
