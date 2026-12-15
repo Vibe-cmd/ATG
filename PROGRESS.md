@@ -4,16 +4,16 @@
 
 ## Current state
 - **Current phase:** Phase 2 — Client home, garage and mechanic verification
-- **Phase status:** Built, tested and committed (2026-12-15), **waiting on the human**: the hosted project does not have migrations 0003 and 0004 yet, so the done-when checks have not been run on the phone with the real backend.
-- **Next action:** Human applies 0003 and 0004, runs both SQL tests, makes their account admin, then runs the hand tests below. After that, start Phase 3 (nearby mechanics and request engine) with the Phase 3 prompt from `BUILD_PLAN.md`.
-- **Blockers:** migrations 0003 and 0004 not applied to the hosted project (human step).
+- **Phase status:** Done. The human reported on 2026-12-15 that migrations 0003 and 0004 are applied and the Phase 2 hand tests are complete (no per-test results were recorded).
+- **Next action:** Start Phase 3 (nearby mechanics and request engine) with the Phase 3 prompt from `BUILD_PLAN.md`.
+- **Blockers:** none. The repo has no git remote yet, so nothing is pushed.
 - **Last updated:** 2026-12-15
 
 ## Phase tracker
 | Phase | Name | Size | Status | Started | Done | Tag |
 |---|---|---|---|---|---|---|
 | 1 | Foundation, auth and roles | L | Done | 2026-12-15 | 2026-12-15 | `phase-1-done` |
-| 2 | Client home, garage and mechanic verification | L | Built; hosted checks pending | 2026-12-15 | | `phase-2-done` |
+| 2 | Client home, garage and mechanic verification | L | Done | 2026-12-15 | 2026-12-15 | `phase-2-done` |
 | 3 | Nearby mechanics and request engine | L | Not started | | | |
 | 4 | Live job, chat and billing | L | Not started | | | |
 | 5 | Chatbot, emergency, fuel and media | L | Not started | | | |
@@ -34,8 +34,8 @@ Phase 2 tasks from `BUILD_PLAN.md`.
 - [x] Official logo from `requirements/ATG-logo.png` (extra request)
 - [x] Tests: 183 Dart tests pass; SQL tests pass on a local PostgreSQL engine (18 checks, mutation-checked); analyze and format clean
 - [x] Blackbook: phase note (draft), registers, ER fragment, verification activity diagram
-- [ ] Apply migrations 0003 and 0004 on the hosted project and run both SQL tests (human)
-- [ ] Done-when on the phone with the real backend (human, list below)
+- [x] Apply migrations 0003 and 0004 on the hosted project and run both SQL tests (human, reported done)
+- [x] Done-when on the phone with the real backend (human, reported done)
 - [ ] Screenshots S-P2-01 to S-P2-06 (human or adb)
 - [x] Commit `P2:` and tag `phase-2-done`
 
@@ -55,7 +55,7 @@ Fill in during Phase 1 and keep current.
 - Demo phone model and Android version: Samsung SM-S936B, Android 17, 1080x2340
 - Emulator image: an emulator (`emulator-5554`) is available; not used yet
 - Supabase project name and region (no keys here): "ATG", Frankfurt (eu-central-1). Config lives in the ignored `env/dev.json`
-- Migrations applied up to: 0002 (0003 and 0004 written and tested locally, not yet applied)
+- Migrations applied up to: 0004 (reported by the human)
 - Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker
 - Build notes: use `flutter build apk --profile --dart-define-from-file=env/dev.json` for honest frame timings; `android/gradle.properties` has `kotlin.incremental=false`
 - Auth settings: "Confirm email" is off (verified: `mailer_autoconfirm` true). Supabase rejects `example.com` test emails

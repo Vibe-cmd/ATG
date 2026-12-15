@@ -1,7 +1,7 @@
 ---
 phase: 2
 name: Client home, garage and mechanic verification
-status: draft          # becomes final after the human applies the migrations and the hand tests pass
+status: final
 dates: 2026-12-15 to 2026-12-15
 maps_to_chapters: [3, 4, 5]
 ---
@@ -80,9 +80,9 @@ D-017 amber token; D-018 official logo; D-019 writes only through RPCs; D-020 no
 | TC-P2-001 to 008 | Expiry, vehicle and mechanic models, live location with a fake plugin, area text, validators, failure mapper, sample images, route guard | Pass |
 | TC-P2-009 to 012 | Garage, Home area text, mechanic registration and admin verification flows on a fake backend | Pass |
 | TC-P2-013 to 015 | `0003` (7 checks) and `0004` (11 checks) on a local PostgreSQL engine; mutation checks show the tests fail when privacy is broken | Pass (local) |
-| TC-P2-016 | The same SQL tests on the hosted project | Not run (human step) |
+| TC-P2-016 | The same SQL tests on the hosted project | Pass (reported by the human) |
 | TC-P2-017 | Phone check before the migrations were applied | Partial, two layout bugs found |
-| TC-P2-018 | Done-when on the phone with the real backend | Not run |
+| TC-P2-018 | Done-when on the phone with the real backend | Pass (reported by the human) |
 
 Summary when written: 183 Dart tests pass (up from 118; 65 added in Phase 2) and `flutter analyze` and `dart format` are clean; 18 SQL checks pass locally; no integration tests yet (Phase 7).
 
