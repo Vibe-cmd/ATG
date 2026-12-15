@@ -1,0 +1,29 @@
+# Secrets
+env/dev.json
+
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+.packages
+pubspec.lock.bak
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Backups and recordings (keep outside the repo)
+*.mp4
+
+# Supabase CLI
+supabase/.temp/

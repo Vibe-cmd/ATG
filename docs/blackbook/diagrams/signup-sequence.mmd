@@ -1,0 +1,33 @@
+%% Sign-up, simulated OTP and first login (Phase 1).
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant App as Flutter app
+  participant Auth as Supabase Auth
+  participant DB as Postgres (RLS)
+  participant RT as Realtime
+
+  U->>App: Fill name, email, mobile, password
+  App->>App: Validate (name, email, 8+ chars, +91 mobile)
+  App->>Auth: signUp(email, password, data: full_name, phone)
+  Auth->>DB: insert auth.users
+  DB->>DB: trigger handle_new_user creates profiles row (role client)
+  Auth-->>App: session (Confirm email must be off)
+  App->>DB: select own profile
+  DB-->>App: profile (phone_verified = false)
+  Note over App: Route guard holds the user on /otp
+  App->>App: OtpService.send creates a 6-digit code, 5 minute expiry
+  App->>DB: insert sms_outbox (to_user_id = self, kind otp)
+  DB-->>RT: change on sms_outbox
+  RT-->>App: new SMS row (toast and inbox badge)
+  App-->>U: Toast shows the code
+  U->>App: Enter the code
+  alt wrong code
+    App-->>U: Rejected, attempts counted (lock after 5)
+  else right code
+    App->>DB: update profile phone_verified = true
+    App-->>U: Home screen for the active role
+  end
+  U->>App: Restart the app
+  App->>Auth: restore stored session
+  App->>DB: select own profile, route straight to Home

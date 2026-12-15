@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ATG — 3 Glass Haven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--az:#1b84fc;--az2:#78acfc;--navy:#0b2a55;--ink:#1f2f4a;--mute:#6b7e99;--glass:rgba(255,255,255,.62);--gb:rgba(255,255,255,.85);--ok:#22b07d;--red:#ef5b6b}
+html,body{width:1920px;height:1000px;overflow:hidden;font-family:"Plus Jakarta Sans","Segoe UI",sans-serif;color:var(--navy)}
+.board{width:1920px;height:1000px;display:flex;padding:60px 80px;gap:70px;position:relative;overflow:hidden;
+ background:radial-gradient(700px 500px at 8% 8%,#cfe3ff,transparent 65%),radial-gradient(800px 600px at 95% 90%,#e3d8ff,transparent 65%),radial-gradient(600px 400px at 60% 0%,#d6f1ff,transparent 65%),#f3f7ff}
+.meta{width:360px;display:flex;flex-direction:column;gap:24px;position:relative;z-index:2}
+.no{font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--az)}
+h1{font-size:64px;line-height:1;font-weight:800;letter-spacing:-2.5px}h1 em{font-style:normal;background:linear-gradient(90deg,#1b84fc,#8a6bff);-webkit-background-clip:text;color:transparent}
+.lede{font-size:17px;line-height:1.55;color:var(--mute);font-weight:500}
+.cap{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.sw{display:flex;gap:10px}.sw i{width:50px;height:50px;border-radius:50%;display:block;border:3px solid #fff;box-shadow:0 6px 16px rgba(27,132,252,.18)}
+.type{font-size:34px;font-weight:800;letter-spacing:-1.2px}.type small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:4px}
+ul.rules{list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;font-weight:600;color:var(--ink)}ul.rules li{display:flex;gap:10px}ul.rules li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--az);margin-top:8px;flex:none}
+.ref{margin-top:auto;font-size:12px;color:var(--mute);line-height:1.6;font-weight:600}
+.phones{display:flex;gap:46px;position:relative;z-index:2}
+.cap2{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 14px 8px}
+.frame{width:390px;height:812px;border-radius:54px;background:#101826;padding:10px;box-shadow:0 30px 70px rgba(27,60,120,.28),0 0 0 2px #cfd9ea}
+.scr{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#eaf3ff}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:108px;height:30px;border-radius:20px;background:#000;z-index:9}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:8px 30px 0;font-size:15px;font-weight:700;z-index:8}
+.bg{position:absolute;inset:0}
+.orb{position:absolute;border-radius:50%;filter:blur(40px)}
+.gl{background:var(--glass);border:1.5px solid var(--gb);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 10px 30px rgba(27,80,160,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.abs{position:absolute}
+.hi small{font-size:13px;color:var(--mute);font-weight:600}.hi b{display:block;font-size:26px;letter-spacing:-.9px;font-weight:800;margin-top:2px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#8ec5ff,#b69cff);display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid #fff;box-shadow:0 6px 16px rgba(27,132,252,.25)}
+.vh{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:24px}
+.vh .ic{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#1b84fc,#78acfc);display:grid;place-items:center;color:#fff}.vh .ic svg{width:22px;height:22px}
+.vh b{font-size:15px;display:block;letter-spacing:-.3px}.vh small{font-size:12px;color:var(--mute);font-weight:600}.vh .ok{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ok);background:rgba(34,176,125,.12);padding:6px 10px;border-radius:99px;white-space:nowrap}
+.sosw{position:absolute;left:50%;top:222px;transform:translateX(-50%);width:250px;height:250px;display:grid;place-items:center}
+.sosw .r{position:absolute;border-radius:50%;border:1.5px solid rgba(27,132,252,.25);background:radial-gradient(circle,rgba(27,132,252,.06),rgba(27,132,252,.0) 70%)}
+.sosw .core{position:relative;width:164px;height:164px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff8a96,#ef5b6b 55%,#d93a50);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 20px 50px rgba(239,91,107,.45),inset 0 3px 8px rgba(255,255,255,.55),inset 0 -10px 20px rgba(160,20,40,.25)}
+.sosw .core b{font-size:44px;letter-spacing:-1.5px;font-weight:800;line-height:1}.sosw .core span{font-size:11.5px;font-weight:700;letter-spacing:.12em;margin-top:6px;opacity:.95}
+.dock{position:absolute;left:18px;right:18px;top:496px;border-radius:32px;padding:14px 10px;display:flex;justify-content:space-around}
+.dk{display:flex;flex-direction:column;align-items:center;gap:8px;width:76px;font-size:12px;font-weight:700;color:var(--ink)}
+.dk i{width:54px;height:54px;border-radius:20px;display:grid;place-items:center;background:#fff;box-shadow:0 8px 18px rgba(27,80,160,.14);color:var(--az)}.dk i svg{width:25px;height:25px}
+.dk.red i{color:var(--red)}
+.bubble{position:absolute;left:18px;right:18px;bottom:22px;border-radius:30px;padding:16px}
+.bubble .h{display:flex;gap:10px;align-items:center}.bubble .h .bt{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#1b84fc,#8a6bff);display:grid;place-items:center;color:#fff}.bubble .h .bt svg{width:18px;height:18px}
+.bubble p{font-size:14px;font-weight:600;line-height:1.35;color:var(--ink)}.bubble small{font-size:11.5px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips span{padding:9px 14px;border-radius:99px;background:#fff;font-size:12.5px;font-weight:700;color:var(--az);box-shadow:0 4px 12px rgba(27,80,160,.1)}.chips span.s{background:var(--az);color:#fff}
+.mapw{position:absolute;inset:0}
+.pillb{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:99px;font-size:12.5px;font-weight:700}.pillb svg{width:15px;height:15px;color:var(--az)}
+.cards{position:absolute;left:0;right:0;bottom:26px;padding:0 18px}
+.mcard{border-radius:32px;padding:16px;position:relative}
+.mcard .top{display:flex;gap:14px;align-items:center}.mcard h4{font-size:20px;letter-spacing:-.6px;font-weight:800;display:flex;gap:6px;align-items:center}.mcard h4 svg{width:18px;height:18px;color:var(--az)}
+.mcard .ad{font-size:12.5px;color:var(--mute);font-weight:600;line-height:1.4;margin-top:2px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.kv div{background:rgba(255,255,255,.7);border-radius:18px;padding:10px 12px}.kv small{display:block;font-size:10.5px;font-weight:700;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}.kv b{font-size:17px;letter-spacing:-.5px;white-space:nowrap}
+.ph{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.7);border-radius:18px;padding:11px 14px;font-size:13.5px;font-weight:700;margin-bottom:12px}.ph svg{width:17px;height:17px;color:var(--az)}.ph span{margin-left:auto;color:var(--az);font-size:12px}
+.cta{height:56px;border-radius:99px;background:linear-gradient(135deg,#1b84fc,#4d9bff);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 30px rgba(27,132,252,.4),inset 0 1px 0 rgba(255,255,255,.5)}.cta svg{width:19px;height:19px}
+.peek{display:flex;gap:10px;margin-bottom:12px}.peek .mini{flex:1;border-radius:26px;padding:10px 12px;display:flex;gap:10px;align-items:center}.peek b{font-size:13.5px;display:block;letter-spacing:-.3px}.peek small{font-size:11px;color:var(--mute);font-weight:600}
+.slide{position:relative;height:60px;border-radius:99px;background:rgba(27,132,252,.12);border:1.5px solid rgba(27,132,252,.25);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--az);overflow:hidden}
+.slide .k{position:absolute;left:5px;top:5px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#1b84fc,#4d9bff);display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px rgba(27,132,252,.4)}.slide .k svg{width:22px;height:22px}
+.slide:after{content:"";position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(27,132,252,.25),transparent)}
+.cb{display:flex;flex-direction:column;gap:7px;margin:12px 0}.cb span{max-width:80%;padding:10px 14px;border-radius:20px;font-size:13px;font-weight:600;background:#fff;box-shadow:0 4px 12px rgba(27,80,160,.08)}.cb span.me{align-self:flex-end;background:var(--az);color:#fff}
+</style></head>
+<body><div class="board">
+<aside class="meta">
+  <div class="no">STYLE 03 / 05</div>
+  <h1>Glass<br><em>Haven</em></h1>
+  <p class="lede">Panic is the enemy, so the interface goes quiet. Frosted layers float over a soft sky, rounded pills invite a tap, and the chatbot speaks first with one-tap replies. Closest to health and ambulance trust cues.</p>
+  <div><div class="cap">Palette</div><div class="sw"><i style="background:#1b84fc"></i><i style="background:#78acfc"></i><i style="background:#0b2a55"></i><i style="background:#ef5b6b"></i><i style="background:#eaf3ff"></i></div></div>
+  <div><div class="cap">Type — Plus Jakarta Sans</div><div class="type">Friendly, rounded, calm<small>800 for headlines, 600 for body, generous spacing</small></div></div>
+  <ul class="rules"><li>Frosted glass: 62% white, 22 px blur, hairline highlight</li><li>Radius 24–99 px; pills for every action</li><li>Swipe-to-accept replaces tiny buttons</li><li>Chatbot opens the app: quick replies, no typing</li></ul>
+  <div class="ref">INSPO REFERENCE<br>bevel-health--about-us · glassmorphism · light<br>#1b84fc azure / #013d82 navy</div>
+</aside>
+<div class="phones">
+
+<!-- A -->
+<div><div class="cap2">A · Client — Home & SOS</div><div class="frame"><div class="scr">
+  <div class="bg" style="background:linear-gradient(180deg,#bcdcff 0%,#e4efff 45%,#f3ecff 100%)"></div>
+  <div class="orb" style="width:240px;height:240px;background:#8ec5ff;left:-60px;top:80px;opacity:.7"></div>
+  <div class="orb" style="width:260px;height:260px;background:#c9b6ff;right:-80px;top:300px;opacity:.6"></div>
+  <div class="notch"></div><div class="sb"><span>9:41</span><span data-i="signal" style="width:18px;height:18px"></span></div>
+  <div class="abs hi" style="left:24px;top:64px"><small>Good evening</small><b>Aarav, you’re not alone</b></div>
+  <div class="abs av" style="right:22px;top:64px">A</div>
+  <div class="abs gl vh" style="left:18px;right:18px;top:132px"><div class="ic" data-i="car"></div><div><b>Swift · MH12 AB 4521</b><small>Petrol · Baner Road, Pune</small></div><div class="ok">● Live</div></div>
+  <div class="sosw"><div class="r" style="inset:0"></div><div class="r" style="inset:26px;border-color:rgba(239,91,107,.22)"></div><div class="core"><b>SOS</b><span>HOLD 1.5 SEC</span></div></div>
+  <div class="dock gl">
+    <div class="dk"><i data-i="spanner"></i>Mechanic</div><div class="dk red"><i data-i="ambulance"></i>Ambulance</div><div class="dk"><i data-i="fuel"></i>Fuel</div><div class="dk"><i data-i="phone"></i>Call</div>
+  </div>
+  <div class="bubble gl"><div class="h"><div class="bt" data-i="chat"></div><div><p>What’s happening with the car?</p><small>ATG assistant · replies in seconds</small></div></div>
+    <div class="chips"><span class="s">Won’t start</span><span>Flat tyre</span><span>Out of fuel</span><span>Accident</span><span>Warning light</span></div></div>
+</div></div></div>
+
+<!-- B -->
+<div><div class="cap2">B · Client — Nearby mechanics</div><div class="frame"><div class="scr">
+  <div class="mapw" id="mapB"></div><div class="notch"></div><div class="sb"><span>9:42</span><span data-i="signal" style="width:18px;height:18px"></span></div>
+  <div class="abs gl pillb" style="left:18px;top:62px"><span data-i="pin"></span>Baner Road · live</div>
+  <div class="abs gl pillb" style="right:18px;top:62px;color:var(--ok)">3 verified nearby</div>
+  <div class="abs gl pillb" style="left:182px;top:152px;padding:7px 12px"><b>6 min</b></div>
+  <div class="cards">
+    <div class="peek"><div class="mini gl"><div id="av1"></div><div><b>Imran S.</b><small>11 min · ★ 4.7</small></div></div><div class="mini gl"><div id="av2"></div><div><b>Suresh K.</b><small>14 min · ★ 4.8</small></div></div></div>
+    <div class="mcard gl">
+      <div class="top"><div id="av0"></div><div><h4>Rahul Patil <span data-i="shield"></span></h4><div class="ad">Shivaji Nagar Garage, Pune</div></div></div>
+      <div class="kv"><div><small>Arrives</small><b>6 min</b></div><div><small>Rating</small><b>★ 4.9</b></div><div><small>Experience</small><b>9 yrs</b></div></div>
+      <div class="ph"><span data-i="phone" style="width:17px;height:17px;display:block"></span>+91 98•••• 4521<span>Call</span></div>
+      <div class="cta"><span data-i="send"></span>Send request to Rahul</div>
+    </div>
+  </div>
+</div></div></div>
+
+<!-- C -->
+<div><div class="cap2">C · Mechanic — Incoming request</div><div class="frame"><div class="scr">
+  <div class="mapw" id="mapC"></div><div class="notch"></div><div class="sb"><span>9:42</span><span data-i="signal" style="width:18px;height:18px"></span></div>
+  <div class="abs gl pillb" style="left:18px;top:62px;color:var(--ok)">● You’re online</div>
+  <div class="abs gl pillb" style="right:18px;top:62px">Today ₹2,340</div>
+  <div class="abs gl pillb" style="left:120px;top:232px;padding:7px 12px"><span data-i="pin" style="width:14px;height:14px"></span><b>Aarav · live</b></div>
+  <div class="cards" style="bottom:22px">
+    <div class="mcard gl">
+      <div class="top"><div class="av" style="width:54px;height:54px;font-size:20px">A</div><div><h4>Aarav · Swift</h4><div class="ad">MH12 AB 4521 · Petrol · Baner Road</div></div></div>
+      <div class="kv"><div><small>Distance</small><b>1.2 km</b></div><div><small>Arrive</small><b>6 min</b></div><div><small>Quote</small><b>₹400–700</b></div></div>
+      <div class="chips" style="margin:0 0 4px"><span style="color:var(--red)">⚡ Likely dead battery</span><span>Clicks, no crank</span></div>
+      <div class="cb"><span>I’m on the left lane, hazards on.</span><span class="me">On my way, 6 minutes.</span></div>
+      <div class="slide"><div class="k" data-i="arrow"></div>Swipe to accept</div>
+    </div>
+  </div>
+</div></div></div>
+
+</div></div>
+<script src="shared.js"></script>
+<script>
+const sky={bg:"#e3efff",block:"#f3f8ff",road:"#ffffff",main:"#ffffff",roadW:5,mainW:11,water:"#b9d8ff",park:"#cfeedd",route:"#1b84fc",routeW:7,pinA:"#1b84fc",pinB:"#ef5b6b"};
+document.getElementById("mapB").innerHTML=ATG.map({...sky,a:[250,150],b:[110,330]});
+document.getElementById("mapC").innerHTML=ATG.map({...sky,a:[270,170],b:[170,290]});
+const pal=[["#f6c17a","#7a4b2a","#2e6df0"],["#e8b08d","#4a2f22","#8a6bff"],["#d9a27a","#2b2018","#22b07d"]];
+document.getElementById("av0").innerHTML=ATG.avatar(0,60,"22px",pal);
+document.getElementById("av1").innerHTML=ATG.avatar(1,38,"50%",pal);
+document.getElementById("av2").innerHTML=ATG.avatar(2,38,"50%",pal);
+</script>
+</body></html>

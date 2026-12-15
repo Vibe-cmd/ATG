@@ -1,0 +1,118 @@
+erDiagram
+  PROFILES ||--o{ VEHICLES : owns
+  PROFILES ||--o| MECHANIC_PROFILES : "may be"
+  MECHANIC_PROFILES ||--o{ MECHANIC_DOCUMENTS : submits
+  PROFILES ||--o{ SERVICE_REQUESTS : "requests as client"
+  MECHANIC_PROFILES ||--o{ SERVICE_REQUESTS : serves
+  VEHICLES ||--o{ SERVICE_REQUESTS : "used in"
+  SERVICE_REQUESTS ||--o{ REQUEST_CANDIDATES : notifies
+  MECHANIC_PROFILES ||--o{ REQUEST_CANDIDATES : receives
+  SERVICE_REQUESTS ||--o{ MESSAGES : has
+  SERVICE_REQUESTS ||--o{ QUOTES : has
+  SERVICE_REQUESTS ||--o| PAYMENTS : "paid by"
+  SERVICE_REQUESTS ||--o| REVIEWS : "rated by"
+  PROFILES ||--o{ EMERGENCY_EVENTS : logs
+  PROFILES ||--o| CRASH_SETTINGS : configures
+  PROFILES ||--o{ CRASH_EVENTS : triggers
+  PROFILES ||--o{ SMS_OUTBOX : receives
+  PROFILES ||--o{ ADMIN_ACTIONS : "admin performs"
+
+  PROFILES {
+    uuid id PK
+    text full_name
+    text phone
+    text active_role
+  }
+  VEHICLES {
+    uuid id PK
+    uuid owner_id FK
+    text reg_number
+    boolean is_default
+  }
+  MECHANIC_PROFILES {
+    uuid user_id PK
+    text verification
+    boolean is_online
+    boolean is_simulated
+  }
+  MECHANIC_DOCUMENTS {
+    uuid id PK
+    uuid mechanic_id FK
+    text doc_type
+    text review_status
+  }
+  SERVICE_REQUESTS {
+    uuid id PK
+    uuid client_id FK
+    uuid vehicle_id FK
+    uuid mechanic_id FK
+    text kind
+    text status
+  }
+  REQUEST_CANDIDATES {
+    uuid request_id PK
+    uuid mechanic_id PK
+    numeric distance_km
+    text response
+  }
+  MESSAGES {
+    uuid id PK
+    uuid request_id FK
+    uuid sender_id FK
+  }
+  QUOTES {
+    uuid id PK
+    uuid request_id FK
+    numeric total
+    text status
+  }
+  PAYMENTS {
+    uuid id PK
+    uuid request_id FK
+    text method
+    numeric amount
+  }
+  REVIEWS {
+    uuid id PK
+    uuid request_id FK
+    int rating
+  }
+  EMERGENCY_EVENTS {
+    uuid id PK
+    uuid user_id FK
+    text kind
+  }
+  CRASH_SETTINGS {
+    uuid user_id PK
+    text preset
+    numeric threshold_g
+  }
+  CRASH_EVENTS {
+    uuid id PK
+    uuid user_id FK
+    text outcome
+  }
+  SMS_OUTBOX {
+    uuid id PK
+    uuid to_user_id FK
+    text kind
+  }
+  ADMIN_ACTIONS {
+    uuid id PK
+    uuid admin_id FK
+    text action
+  }
+  FUEL_PRICES {
+    text fuel_type PK
+    numeric price_per_litre
+  }
+  EMERGENCY_NUMBERS {
+    uuid id PK
+    text kind
+    text number
+  }
+  PLACES_CACHE {
+    bigint osm_id PK
+    text kind
+    text name
+  }

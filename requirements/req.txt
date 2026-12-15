@@ -1,0 +1,4 @@
+Supabase Project: Check now, it is named ATG, Frankfurt server
+package: Go with the default
+repo: https://github.com/Vibe-cmd/ATG
+Demo Phone connected via USB Debugging

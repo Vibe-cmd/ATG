@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATG — What you need to provide</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--az:#1b84fc;--navy:#0b2a55;--ink:#1f2f4a;--mute:#6b7e99;--ok:#22b07d;--red:#ef5b6b;--glass:rgba(255,255,255,.66);--gb:rgba(255,255,255,.9)}
+body{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--navy);min-height:100vh;
+ background:radial-gradient(700px 500px at 5% 0%,#cfe3ff,transparent 65%),radial-gradient(800px 600px at 100% 100%,#e3d8ff,transparent 65%),#f3f7ff;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-1.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#1b84fc,#8a6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin-top:10px;font-size:16px;line-height:1.55;color:var(--mute);font-weight:500;max-width:720px}
+.bar{position:sticky;top:0;z-index:5;margin:22px -20px 22px;padding:12px 20px;background:rgba(243,247,255,.85);backdrop-filter:blur(14px)}
+.bar .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.meter{flex:1;min-width:180px;height:10px;border-radius:99px;background:rgba(27,132,252,.14);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1b84fc,#8a6bff);transition:width .25s}
+.count{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:99px;background:#fff;color:var(--az);box-shadow:0 4px 12px rgba(27,80,160,.1)}
+.pill.on{background:var(--az);color:#fff}
+.pill.reset{color:var(--red)}
+section{margin-top:26px}
+section h2{font-size:20px;font-weight:800;letter-spacing:-.5px;margin:0 0 4px 4px}
+section .sub{font-size:13.5px;color:var(--mute);font-weight:600;margin:0 0 12px 4px}
+.card{background:var(--glass);border:1.5px solid var(--gb);border-radius:26px;backdrop-filter:blur(18px) saturate(160%);box-shadow:0 10px 30px rgba(27,80,160,.12);overflow:hidden}
+.item{display:flex;gap:14px;padding:16px 20px;border-top:1px solid rgba(27,80,160,.08);cursor:pointer}
+.item:first-child{border-top:0}
+.item input{appearance:none;flex:none;width:24px;height:24px;margin-top:2px;border-radius:8px;border:2px solid #9fb6d8;background:#fff;cursor:pointer;display:grid;place-items:center}
+.item input:checked{background:var(--ok);border-color:var(--ok)}
+.item input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item.done .t{text-decoration:line-through;color:var(--mute)}
+.t{font-size:15.5px;font-weight:800;letter-spacing:-.2px;color:var(--navy)}
+.d{margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--ink);font-weight:500}
+.w{margin-top:5px;font-size:12.5px;color:var(--mute);font-weight:600}
+.tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(27,132,252,.12);color:var(--az)}
+.tag.req{background:rgba(239,91,107,.12);color:var(--red)}
+.tag.opt{background:rgba(107,126,153,.14);color:var(--mute)}
+.tag.no{background:rgba(239,91,107,.16);color:var(--red)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:rgba(27,132,252,.08);padding:1px 6px;border-radius:6px}
+.hide{display:none}
+footer{margin-top:34px;font-size:12.5px;color:var(--mute);font-weight:600;line-height:1.6}
+@media print{body{background:#fff}.bar{position:static;background:none;backdrop-filter:none}.card{box-shadow:none;backdrop-filter:none;background:#fff}.filters{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>What you need to <em>provide</em></h1>
+  <p class="lede">Everything the build chats cannot do for you: accounts, keys, files, decisions, hands-on testing and blackbook details. Tick items as you go; your ticks are saved in this browser. Phase numbers match <code>BUILD_PLAN.md</code>.</p>
+
+  <div class="bar">
+    <div class="row"><div class="meter"><i id="meter"></i></div><div class="count" id="count">0 of 0 done</div></div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <footer>Never paste your Supabase service-role key, passwords or real ID documents into any chat or file in the repo. The anon key is meant to be in the app, and Row Level Security protects the data.</footer>
+</div>
+
+<script>
+const SECTIONS = [
+ {id:"tools", title:"1. Accounts and tools", sub:"Set these up before Phase 1."},
+ {id:"assets", title:"2. Files and assets", sub:"Small things the app needs that a chat cannot download or invent for you."},
+ {id:"build", title:"3. During the build", sub:"Steps that happen in dashboards, on your phone, or need your judgement."},
+ {id:"book", title:"4. Blackbook details", sub:"Only you can supply these. Needed by Phase 7b, so collect them early."},
+ {id:"demo", title:"5. Demo day", sub:"Before you present."},
+ {id:"later", title:"6. Only if you decide to build the Later items", sub:"Not needed for the current plan."},
+ {id:"never", title:"7. Never needed, never share", sub:"Keep these out of chats and out of the repo."}
+];
+
+const ITEMS = [
+ // 1 tools
+ {id:"t1",s:"tools",p:"1",r:1,t:"Supabase account and a new free project",d:"Create a project in the region closest to you (for example Mumbai). Copy the Project URL and the anon (public) key.",w:"Goes into: env/dev.json (copy of env/dev.example.json)"},
+ {id:"t2",s:"tools",p:"1",r:1,t:"Flutter SDK (stable) installed",d:"Run flutter doctor and fix everything it flags for Android.",w:"Needed by: Phase 1"},
+ {id:"t3",s:"tools",p:"1",r:1,t:"Android Studio, Android SDK, adb and an emulator image",d:"Install platform-tools so adb works in a terminal. Create one emulator with Google APIs.",w:"Needed by: Phase 1, and for screenshots in every phase"},
+ {id:"t4",s:"tools",p:"1",r:1,t:"Git, and a GitHub account with an empty repo",d:"Used for commits and a tag at the end of every phase, and as a backup of the project.",w:"Needed by: Phase 1"},
+ {id:"t5",s:"tools",p:"1",r:1,t:"A code editor with the Flutter plugin",d:"VS Code or Android Studio.",w:""},
+ {id:"t6",s:"tools",p:"1",r:1,t:"A way to run Claude on the repo",d:"Claude Code in the project folder (best for builds), or a chat with the kit files attached. Each phase uses a fresh chat.",w:""},
+ {id:"t7",s:"tools",p:"1",r:1,t:"Demo phone ready",d:"Android phone with Developer options and USB debugging on, plus a cable. Note the model and Android version for PROGRESS.md.",w:"Needed by: Phase 1 (blur and map smoothness check)"},
+ {id:"t8",s:"tools",p:"4",r:0,t:"A second Android device or a second emulator",d:"Lets you run the client on one and the mechanic on the other for the two-device demo. Without it, bot mode covers a single device.",w:"Needed by: Phase 4 testing and Phase 6 scenes"},
+ {id:"t9",s:"tools",p:"1",r:0,t:"Supabase CLI",d:"Optional. Without it you paste each migration file into the Supabase SQL editor in order.",w:""},
+ {id:"t10",s:"tools",p:"7",r:0,t:"Node.js (for rendering Mermaid diagrams)",d:"Optional. Phase 7b can also render diagrams another way.",w:"Needed by: Phase 7b"},
+
+ // 2 assets
+ {id:"a1",s:"assets",p:"1",r:1,t:"Plus Jakarta Sans font files",d:"Download the family from Google Fonts (open licence). Weights 400, 500, 600, 700 and 800 as .ttf.",w:"Goes into: assets/fonts/"},
+ {id:"a2",s:"assets",p:"1",r:0,t:"App name styling and launcher icon",d:"A 1024 x 1024 PNG logo if you have one. If not, the build chat can make a simple placeholder.",w:"Goes into: assets/images/"},
+ {id:"a3",s:"assets",p:"1",r:1,t:"Confirm the package name",d:"Default is com.atg.anytimegarage. Tell the chat if you want a different one.",w:"Phase 1 prompt"},
+ {id:"a4",s:"assets",p:"2",r:1,t:"Dummy verification images",d:"Three harmless images for the mechanic sign-up: a fake trade certificate, a fake ID card with no real details, and a selfie or avatar.",w:"Used for: mechanic onboarding in Phase 2 and the onboarding scene in Phase 6"},
+ {id:"a5",s:"assets",p:"3",r:0,t:"Mechanic photos",d:"Up to 14 illustrated or AI-made portraits for the seeded mechanics. If you skip this, initials avatars are used, as in the mockup style.",w:"Goes into: assets/images/mechanics/"},
+ {id:"a6",s:"assets",p:"3",r:0,t:"Seed names and workshops you prefer",d:"The plan seeds fictional mechanics, including the mockup's Rahul Patil, Imran S. and Suresh K. Replace names or add workshops if you want.",w:"Phase 3 prompt"},
+
+ // 3 build
+ {id:"b1",s:"build",p:"1",r:1,t:"Turn off Confirm email in Supabase",d:"Dashboard, Authentication, Providers, Email. The chat will tell you the exact clicks.",w:"Phase 1"},
+ {id:"b2",s:"build",p:"1",r:1,t:"Apply each migration to Supabase",d:"Run the numbered files in supabase/migrations in order, with the CLI or the SQL editor. Do this at the end of every phase that adds one.",w:"Phases 1 to 6"},
+ {id:"b3",s:"build",p:"2",r:1,t:"Make your account an admin",d:"Run the one-line SQL the chat gives you in the Supabase SQL editor.",w:"Phase 2"},
+ {id:"b4",s:"build",p:"2",r:1,t:"Check Storage buckets exist",d:"mechanic-docs (private) and avatars. Migrations create them; confirm in the dashboard.",w:"Phase 2"},
+ {id:"b5",s:"build",p:"3",r:1,t:"Glance at the Pune seed coordinates on the map",d:"The chat verifies them, but you should confirm each pin sits in the right area. Also confirm the demo start location (default Baner Road).",w:"Phase 3"},
+ {id:"b6",s:"build",p:"3",r:1,t:"Review the demo price estimate ranges",d:"Placeholder rupee ranges per problem type (the mockup shows 400 to 700 for a dead battery). Change any that look wrong.",w:"Phase 3"},
+ {id:"b7",s:"build",p:"4",r:1,t:"Test the live job with two accounts",d:"One client account and one approved mechanic account, on two devices or an emulator plus phone. The chat tells you how.",w:"Phase 4"},
+ {id:"b8",s:"build",p:"5",r:1,t:"Review the chatbot flows and wording",d:"Check the advice is sensible and calm. It is general guidance only and says so.",w:"Phase 5"},
+ {id:"b9",s:"build",p:"5",r:1,t:"Confirm emergency numbers for Maharashtra",d:"Plan uses 112, 108 (ambulance), 100 (police), 101 (fire), 1033 (highway helpline). Verify and correct if needed.",w:"Phase 5"},
+ {id:"b10",s:"build",p:"5",r:1,t:"Choose demo fuel rates and delivery fee",d:"Any values you like for petrol and diesel. They are shown as demo values.",w:"Phase 5"},
+ {id:"b11",s:"build",p:"5",r:1,t:"Run the Overpass fetch on a machine with internet",d:"tools/fetch_pune_places.dart downloads fuel stations, chargers and hospitals for Pune into assets/data/pune_places.json. The chat's workspace may not reach the site, so you may need to run it yourself.",w:"Phase 5"},
+ {id:"b12",s:"build",p:"5",r:1,t:"Grant phone permissions",d:"Location, microphone, camera and photos on the demo phone.",w:"Phases 2 and 5"},
+ {id:"b13",s:"build",p:"6",r:1,t:"Test crash detection on the real phone",d:"Hold the phone and try the presets. Tell the chat which preset feels right. The emulator has no real accelerometer.",w:"Phase 6"},
+ {id:"b14",s:"build",p:"6",r:0,t:"Decide whether to build admin analytics",d:"Charts and the hotspot heatmap are the last item of Phase 6. Say yes only if time remains.",w:"Phase 6 prompt"},
+ {id:"b15",s:"build",p:"6",r:0,t:"Demo account names",d:"Defaults are demo_client, demo_mechanic, demo_admin and a presenter account. Give your own emails or names if you prefer.",w:"Phase 6"},
+ {id:"b16",s:"build",p:"1",r:1,t:"Capture screenshots after every phase",d:"Each phase lists exact filenames. Use adb exec-out screencap -p > docs/blackbook/screenshots/S-P3-01.png (change the name).",w:"Every phase"},
+ {id:"b17",s:"build",p:"1",r:1,t:"Commit and tag at the end of every phase",d:"The close-out checklist reminds you. Tag format: phase-3-done.",w:"Every phase"},
+
+ // 4 book
+ {id:"k1",s:"book",p:"7",r:1,t:"Your college blackbook format or template",d:"The exact chapter list, headings, font, spacing, page limits and binding rules. Ask your project guide. Without it the default outline is used.",w:"Phase 7b prompt"},
+ {id:"k2",s:"book",p:"7",r:1,t:"Project title exactly as registered",d:"",w:""},
+ {id:"k3",s:"book",p:"7",r:1,t:"Team members, roll or enrolment numbers",d:"",w:""},
+ {id:"k4",s:"book",p:"7",r:1,t:"Guide, head of department and, if required, principal names",d:"",w:""},
+ {id:"k5",s:"book",p:"7",r:1,t:"College name, department, academic year, college logo",d:"",w:""},
+ {id:"k6",s:"book",p:"7",r:1,t:"Certificate and declaration wording",d:"Most colleges have fixed text. Paste it as given.",w:""},
+ {id:"k7",s:"book",p:"7",r:1,t:"Acknowledgement text",d:"Write it yourself or give the chat the names to thank.",w:""},
+ {id:"k8",s:"book",p:"7",r:1,t:"Signatures and stamps",d:"Added on the printed copy.",w:""},
+ {id:"k9",s:"book",p:"7",r:1,t:"Similarity (plagiarism) check method and limit",d:"Ask what your college uses and what percentage is allowed.",w:""},
+ {id:"k10",s:"book",p:"7",r:1,t:"Submission deadline and demo or viva date",d:"Used to plan how many phases fit in the time you have.",w:"Tell the chat now if it is tight"},
+ {id:"k11",s:"book",p:"7",r:1,t:"Verify every claim marked TO VERIFY",d:"The literature survey compares other apps. Check each claim and its source yourself.",w:"Phase 7b"},
+ {id:"k12",s:"book",p:"7",r:1,t:"Guide review of a draft",d:"Show your guide a draft before final printing.",w:""},
+
+ // 5 demo
+ {id:"d1",s:"demo",p:"7",r:1,t:"Open the Supabase dashboard the day before",d:"Free projects can pause when idle. Opening the dashboard wakes the project. Keep a database export too.",w:""},
+ {id:"d2",s:"demo",p:"7",r:1,t:"Phone charged, release APK installed, permissions granted",d:"",w:""},
+ {id:"d3",s:"demo",p:"7",r:1,t:"Wi-Fi at the venue plus a mobile hotspot as backup",d:"",w:""},
+ {id:"d4",s:"demo",p:"7",r:1,t:"Open the Pune map areas once on venue Wi-Fi",d:"Caches the map tiles you will show.",w:""},
+ {id:"d5",s:"demo",p:"7",r:1,t:"Run all five scenes three times",d:"Use the presenter checklist in the Demo Director.",w:"Phase 7a"},
+ {id:"d6",s:"demo",p:"7",r:1,t:"Keep the backup screen recording on a second device",d:"Recorded in Phase 7a with adb shell screenrecord. Store it outside the repo.",w:""},
+
+ // 6 later
+ {id:"l1",s:"later",p:"",r:0,t:"Firebase project and google-services.json",d:"Only for push notifications.",w:""},
+ {id:"l2",s:"later",p:"",r:0,t:"Payment gateway test keys",d:"Only if you replace the simulated payment.",w:""},
+ {id:"l3",s:"later",p:"",r:0,t:"Real SMS or Firebase Phone Auth",d:"Only if you replace the simulated OTP.",w:""},
+ {id:"l4",s:"later",p:"",r:0,t:"Hindi and Marathi translations reviewed by a speaker",d:"Only if you build the multilingual option.",w:""},
+
+ // 7 never
+ {id:"n1",s:"never",p:"",r:0,x:1,t:"Supabase service-role key",d:"It bypasses all security. It must never be in the app, the repo or a chat.",w:""},
+ {id:"n2",s:"never",p:"",r:0,x:1,t:"Real Aadhaar, PAN or other ID documents",d:"Use dummy images only, in the app and in screenshots.",w:""},
+ {id:"n3",s:"never",p:"",r:0,x:1,t:"Real phone numbers of other people",d:"Seed data uses fictional numbers. Demo mode never dials.",w:""},
+ {id:"n4",s:"never",p:"",r:0,x:1,t:"Passwords or API secrets in committed files",d:"env/dev.json is ignored by git. Keep it that way.",w:""}
+];
+
+const KEY = "atg-requirements-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+let filter = "all";
+const phases = ["all","1","2","3","4","5","6","7"];
+
+function el(tag, cls, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function render(){
+  const root = document.getElementById("root"); root.innerHTML = "";
+  SECTIONS.forEach(sec => {
+    const items = ITEMS.filter(i => i.s === sec.id && (filter === "all" || i.p === filter));
+    if (!items.length) return;
+    const s = el("section"); s.appendChild(el("h2", "", esc(sec.title))); s.appendChild(el("div", "sub", esc(sec.sub)));
+    const card = el("div", "card");
+    items.forEach(i => {
+      const row = el("label", "item" + (state[i.id] ? " done" : ""));
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!state[i.id];
+      cb.addEventListener("change", () => { state[i.id] = cb.checked; save(); render(); });
+      const box = el("div");
+      box.appendChild(el("div", "t", esc(i.t)));
+      if (i.d) box.appendChild(el("div", "d", esc(i.d)));
+      if (i.w) box.appendChild(el("div", "w", esc(i.w)));
+      const tags = el("div", "tags");
+      if (i.x) tags.appendChild(el("span", "tag no", "Do not share"));
+      else tags.appendChild(el("span", "tag " + (i.r ? "req" : "opt"), i.r ? "Required" : "Optional"));
+      if (i.p) tags.appendChild(el("span", "tag", "Phase " + i.p));
+      box.appendChild(tags);
+      row.appendChild(cb); row.appendChild(box); card.appendChild(row);
+    });
+    s.appendChild(card); root.appendChild(s);
+  });
+  const todo = ITEMS.filter(i => !i.x);
+  const done = todo.filter(i => state[i.id]).length;
+  document.getElementById("count").textContent = done + " of " + todo.length + " done";
+  document.getElementById("meter").style.width = (todo.length ? done / todo.length * 100 : 0) + "%";
+}
+
+function buildFilters(){
+  const f = document.getElementById("filters"); f.innerHTML = "";
+  phases.forEach(p => {
+    const b = el("button", "pill" + (filter === p ? " on" : ""), p === "all" ? "All phases" : "Phase " + p);
+    b.addEventListener("click", () => { filter = p; buildFilters(); render(); });
+    f.appendChild(b);
+  });
+  const r = el("button", "pill reset", "Reset ticks");
+  let armed = false;
+  r.addEventListener("click", () => {
+    if (!armed) { armed = true; r.textContent = "Click again to clear"; setTimeout(() => { armed = false; r.textContent = "Reset ticks"; }, 3000); return; }
+    state = {}; save(); render();
+  });
+  f.appendChild(r);
+}
+buildFilters(); render();
+</script>
+</body>
+</html>

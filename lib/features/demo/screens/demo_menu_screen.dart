@@ -1,0 +1,304 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/config/app_config.dart';
+import '../../../core/data/pune_areas.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/services/backend_service.dart';
+import '../../../core/services/location_service.dart';
+import '../../../core/services/providers.dart';
+import '../../../core/services/session_providers.dart';
+import '../../../core/theme/atg_theme.dart';
+import '../../../core/theme/glass_scope.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/utils/result.dart';
+import '../../../core/widgets/glass/glass.dart';
+
+/// Demo menu v0 (`/demo`, long-press the logo): simulation profile, simulated
+/// position, effects and a connection check. The full Demo Director (bots,
+/// scenes, time warp, reset) arrives in Phase 6.
+class DemoMenuScreen extends ConsumerStatefulWidget {
+  const DemoMenuScreen({super.key});
+
+  @override
+  ConsumerState<DemoMenuScreen> createState() => _DemoMenuScreenState();
+}
+
+class _DemoMenuScreenState extends ConsumerState<DemoMenuScreen> {
+  bool _pinging = false;
+  String? _pingText;
+  bool _pingOk = false;
+
+  Future<void> _ping() async {
+    setState(() {
+      _pinging = true;
+      _pingText = null;
+    });
+    final Result<PingResult> result = await ref
+        .read(backendServiceProvider)
+        .ping();
+    if (!mounted) return;
+    setState(() {
+      _pinging = false;
+      _pingOk = result.failureOrNull == null;
+      _pingText = result.when(
+        ok: (p) =>
+            'Connected. ping() answered in ${p.latency.inMilliseconds} ms.',
+        err: (f) => f.message,
+      );
+    });
+  }
+
+  Future<void> _setProfile(SimProfile next) async {
+    if (next == SimProfile.live) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Switch to the Live profile?'),
+          content: const Text(
+            'In Live, the Call and Emergency buttons open the real phone '
+            'dialer and can ring real numbers. Only do this on purpose, '
+            'never during a demo.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Stay in Demo'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Switch to Live'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    ref.read(simProfileProvider.notifier).set(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(simProfileProvider);
+    final reduce = ref.watch(reduceEffectsProvider);
+    final demo = profile == SimProfile.demo;
+    final sim = ref.watch(simLocationServiceProvider);
+    final signedIn = ref.watch(sessionUserIdProvider).value != null;
+
+    return Scaffold(
+      body: OrbBackground(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            children: [
+              Row(
+                children: [
+                  GlassPill(
+                    label: 'Back',
+                    icon: Icons.arrow_back_rounded,
+                    onTap: () => context.canPop()
+                        ? context.pop()
+                        : context.go(signedIn ? '/' : AppRoutes.welcome),
+                  ),
+                  const Spacer(),
+                  StatusChip(
+                    label: '${profile.label} profile',
+                    color: AtgColors.violet,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text('Demo menu', style: AtgText.headline(32)),
+              const SizedBox(height: 6),
+              Text(
+                'Presenter controls. The full Demo Director arrives in Phase 6.',
+                style: AtgText.caption(size: 14),
+              ),
+              const _Section('Simulation profile'),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SegmentedButton<SimProfile>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: SimProfile.demo,
+                          label: Text('Demo'),
+                        ),
+                        ButtonSegment(
+                          value: SimProfile.live,
+                          label: Text('Live'),
+                        ),
+                      ],
+                      selected: {profile},
+                      onSelectionChanged: (s) => _setProfile(s.first),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      demo
+                          ? 'Demo: simulated location, SMS and payment. Calls show '
+                                'a fake call sheet and never dial a real number.'
+                          : 'Live: real services where they exist. Calls open the real dialer.',
+                      style: AtgText.caption(size: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              const _Section('Simulated position'),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (demo)
+                      _PositionReadout(service: sim)
+                    else
+                      Text(
+                        'Switch to the Demo profile to move the simulated position.',
+                        style: AtgText.caption(size: 12.5),
+                      ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final area in puneAreas)
+                          QuickReplyChip(
+                            label: area.name,
+                            onTap: demo
+                                ? () => sim.setPosition(area.point)
+                                : null,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    GlassPill(
+                      label: 'Pick on the map',
+                      icon: Icons.map_rounded,
+                      onTap: () => context.push(AppRoutes.mapSpike),
+                    ),
+                  ],
+                ),
+              ),
+              const _Section('Effects'),
+              GlassCard(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Reduce effects',
+                            style: AtgText.title(size: 16),
+                          ),
+                          Text(
+                            'Opaque fill instead of backdrop blur.',
+                            style: AtgText.caption(size: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: reduce,
+                      onChanged: ref.read(reduceEffectsProvider.notifier).set,
+                    ),
+                  ],
+                ),
+              ),
+              const _Section('Checks'),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        GlassPill(
+                          label: _pinging ? 'Pinging…' : 'Check connection',
+                          icon: Icons.cloud_done_rounded,
+                          onTap: _pinging ? null : _ping,
+                        ),
+                        GlassPill(
+                          label: 'Test call to 112',
+                          icon: Icons.call_rounded,
+                          onTap: () => ref
+                              .read(dialerServiceProvider)
+                              .dial('112', label: 'Emergency 112'),
+                        ),
+                      ],
+                    ),
+                    if (_pingText != null) ...[
+                      const SizedBox(height: 10),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _pingText!,
+                          style: AtgText.body(
+                            size: 13,
+                            color: _pingOk ? AtgColors.ok : AtgColors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const _Section('Developer'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  GlassPill(
+                    label: 'Component gallery',
+                    icon: Icons.widgets_rounded,
+                    onTap: () => context.push(AppRoutes.gallery),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PositionReadout extends StatelessWidget {
+  const _PositionReadout({required this.service});
+
+  final SimLocationService service;
+
+  @override
+  Widget build(BuildContext context) {
+    // StreamBuilder keeps the readout current when a chip or the map moves it.
+    return StreamBuilder<LatLng>(
+      stream: service.changes,
+      initialData: service.current,
+      builder: (context, snapshot) {
+        final point = snapshot.data ?? service.current;
+        final area = nearestPuneArea(point);
+        return Text(
+          '${area.name} · ${point.latitude.toStringAsFixed(4)}, '
+          '${point.longitude.toStringAsFixed(4)}',
+          style: AtgText.title(size: 16),
+        );
+      },
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 24, bottom: 10),
+    child: Text(title.toUpperCase(), style: AtgText.label()),
+  );
+}

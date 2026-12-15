@@ -1,0 +1,118 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config/app_config.dart';
+import 'crash_sensor_service.dart';
+import 'dialer_service.dart';
+import 'location_service.dart';
+import 'otp_service.dart';
+import 'payment_service.dart';
+import 'places_service.dart';
+import 'realtime_service.dart';
+import 'routing_service.dart';
+import 'sms_outbox_store.dart';
+import 'sms_service.dart';
+
+/// Every outside dependency is chosen here, from the active [SimProfile]
+/// (DESIGN.md section 6). Features read these providers and never build a
+/// service themselves, so tests and the Demo menu can swap them.
+
+final supabaseClientProvider = Provider<SupabaseClient>(
+  (ref) => Supabase.instance.client,
+);
+
+// Location -----------------------------------------------------------------
+
+/// The one simulated location. The Demo menu moves it.
+final simLocationServiceProvider = Provider<SimLocationService>((ref) {
+  final service = SimLocationService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+final locationServiceProvider = Provider<LocationService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => ref.watch(simLocationServiceProvider),
+    SimProfile.live => LiveLocationService(),
+  };
+});
+
+// Routing and places -------------------------------------------------------
+
+final routingServiceProvider = Provider<RoutingService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => const StraightLineRoutingService(),
+    SimProfile.live => OsrmRoutingService(),
+  };
+});
+
+final placesServiceProvider = Provider<PlacesService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => const CachedPlacesService(),
+    SimProfile.live => OverpassPlacesService(),
+  };
+});
+
+// SMS and OTP --------------------------------------------------------------
+
+final smsOutboxStoreProvider = Provider<SmsOutboxStore>(
+  (ref) => SupabaseSmsOutboxStore(ref.watch(supabaseClientProvider)),
+);
+
+final smsServiceProvider = Provider<SmsService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => SimulatedSmsService(ref.watch(smsOutboxStoreProvider)),
+    SimProfile.live => LiveSmsService(),
+  };
+});
+
+/// The OTP service keeps the pending code in memory, so it is kept alive for
+/// the whole app run and rebuilt only when the profile changes.
+final otpServiceProvider = Provider<OtpService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => SimulatedOtpService(ref.watch(smsServiceProvider)),
+    SimProfile.live => LiveOtpService(),
+  };
+});
+
+// Payment, realtime, crash sensor -----------------------------------------
+
+final paymentServiceProvider = Provider<PaymentService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => SimulatedPaymentService(),
+    SimProfile.live => LivePaymentService(),
+  };
+});
+
+final realtimeServiceProvider = Provider<RealtimeService>(
+  (ref) => SupabaseRealtimeService(),
+);
+
+final simImpactSensorProvider = Provider<SimulatedImpactSensor>((ref) {
+  final sensor = SimulatedImpactSensor();
+  ref.onDispose(sensor.dispose);
+  return sensor;
+});
+
+final crashSensorServiceProvider = Provider<CrashSensorService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => ref.watch(simImpactSensorProvider),
+    SimProfile.live => AccelerometerCrashSensor(),
+  };
+});
+
+// Dialer -------------------------------------------------------------------
+
+final demoDialerProvider = Provider<DemoDialer>((ref) {
+  final dialer = DemoDialer();
+  ref.onDispose(dialer.dispose);
+  return dialer;
+});
+
+/// Safety rule: the demo profile always gets the [DemoDialer].
+final dialerServiceProvider = Provider<DialerService>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => ref.watch(demoDialerProvider),
+    SimProfile.live => const UrlLauncherDialer(),
+  };
+});

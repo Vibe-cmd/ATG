@@ -1,0 +1,100 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/otp_screen.dart';
+import '../../features/auth/screens/signup_screen.dart';
+import '../../features/auth/screens/splash_screen.dart';
+import '../../features/auth/screens/welcome_screen.dart';
+import '../../features/demo/screens/demo_menu_screen.dart';
+import '../../features/gallery/screens/gallery_screen.dart';
+import '../../features/home/screens/home_screen.dart';
+import '../../features/home/screens/role_placeholder_screen.dart';
+import '../../features/inbox/screens/inbox_screen.dart';
+import '../../features/map/screens/map_spike_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../models/app_role.dart';
+import '../services/session_providers.dart';
+import '../widgets/coming_soon_screen.dart';
+import 'app_routes.dart';
+import 'route_guard.dart';
+
+/// Re-runs the router redirect whenever the session or profile changes.
+class _SessionRefresh extends ChangeNotifier {
+  void ping() => notifyListeners();
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _SessionRefresh();
+  ref.listen(sessionUserIdProvider, (_, _) => refresh.ping());
+  ref.listen(profileProvider, (_, _) => refresh.ping());
+  ref.onDispose(refresh.dispose);
+
+  RouteGate gate() {
+    final session = ref.read(sessionUserIdProvider);
+    final profile = ref.read(profileProvider);
+    final signedIn = session.value != null;
+    return RouteGate(
+      sessionLoading: session.isLoading,
+      signedIn: signedIn,
+      profileLoading: signedIn && profile.isLoading,
+      profile: profile.value,
+    );
+  }
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) => resolveRedirect(state.uri.toString(), gate()),
+    routes: [
+      GoRoute(path: '/', redirect: (_, _) => AppRoutes.splash),
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (_, _) => const WelcomeScreen(),
+      ),
+      GoRoute(path: AppRoutes.signup, builder: (_, _) => const SignupScreen()),
+      GoRoute(path: AppRoutes.otp, builder: (_, _) => const OtpScreen()),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+      GoRoute(path: AppRoutes.inbox, builder: (_, _) => const InboxScreen()),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(path: AppRoutes.demo, builder: (_, _) => const DemoMenuScreen()),
+      GoRoute(
+        path: AppRoutes.gallery,
+        builder: (_, _) => const GalleryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mapSpike,
+        builder: (_, _) => const MapSpikeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mechanicDashboard,
+        builder: (_, _) => const RolePlaceholderScreen(
+          role: AppRole.mechanic,
+          title: 'Mechanic dashboard',
+          phase: 2,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminQueue,
+        builder: (_, _) => const RolePlaceholderScreen(
+          role: AppRole.admin,
+          title: 'Verification queue',
+          phase: 2,
+        ),
+      ),
+      for (final r in futureRoutes)
+        GoRoute(
+          path: r.path,
+          builder: (_, _) => ComingSoonScreen(title: r.title, phase: r.phase),
+        ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

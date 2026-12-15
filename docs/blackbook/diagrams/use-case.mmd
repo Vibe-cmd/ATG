@@ -1,0 +1,41 @@
+%% ATG use cases. Phase 1 builds the ones marked [P1]; the rest are drawn so later phases extend this file.
+flowchart LR
+  Client(["Client (driver)"])
+  Mechanic(["Mechanic"])
+  Admin(["Admin"])
+
+  subgraph App["ATG app"]
+    direction TB
+    UC1["Sign up [P1]"]
+    UC2["Verify phone with OTP (simulated) [P1]"]
+    UC3["Log in and stay logged in [P1]"]
+    UC4["Edit profile and trusted contact [P1]"]
+    UC5["Switch role [P1]"]
+    UC6["Read simulated SMS inbox [P1]"]
+    UC7["Manage garage vehicles (Phase 2)"]
+    UC8["Request help and track job (Phases 3-4)"]
+    UC9["Chat, pay, review (Phase 4)"]
+    UC10["Accept requests and complete jobs (Phases 3-4)"]
+    UC11["Submit verification documents (Phase 2)"]
+    UC12["Verify or reject mechanics (Phase 2)"]
+  end
+
+  Client --- UC1
+  Client --- UC2
+  Client --- UC3
+  Client --- UC4
+  Client --- UC5
+  Client --- UC6
+  Client --- UC7
+  Client --- UC8
+  Client --- UC9
+
+  Mechanic --- UC3
+  Mechanic --- UC5
+  Mechanic --- UC10
+  Mechanic --- UC11
+  Mechanic --- UC9
+
+  Admin --- UC3
+  Admin --- UC5
+  Admin --- UC12

@@ -1,0 +1,34 @@
+%% ATG system architecture (Phase 1). Blackbook chapter 4. Render with any Mermaid viewer.
+flowchart TB
+  subgraph Device["Android phone: Flutter app"]
+    direction TB
+    UI["Screens and Glass Haven widgets<br/>(lib/features, lib/core/widgets/glass)"]
+    PROV["Riverpod providers<br/>(chosen by SIM_PROFILE: demo or live)"]
+    REPO["Repositories<br/>(auth, profile, sms outbox, backend)"]
+    SVC["Service interfaces<br/>Location, Routing, Places, OTP, SMS,<br/>Payment, Realtime, CrashSensor, Dialer"]
+    SIM["Simulated implementations<br/>(demo profile)"]
+    LIVE["Live implementations<br/>(stubs that throw UnimplementedError)"]
+    UI --> PROV
+    PROV --> REPO
+    PROV --> SVC
+    SVC --> SIM
+    SVC -.-> LIVE
+  end
+
+  subgraph Supabase["Supabase hosted project (eu-central-1)"]
+    AUTH["Auth<br/>email + password"]
+    PG[("Postgres<br/>profiles, sms_outbox<br/>RLS on every table")]
+    RPC["RPC functions<br/>ping, set_active_role, is_admin"]
+    RT["Realtime<br/>sms_outbox"]
+    AUTH --> PG
+    RPC --> PG
+    PG --> RT
+  end
+
+  OSM["OpenStreetMap tile server"]
+
+  REPO -->|"HTTPS, anon key only"| AUTH
+  REPO -->|"HTTPS, RLS applies"| PG
+  REPO -->|"HTTPS"| RPC
+  RT -->|"websocket"| REPO
+  UI -->|"map tiles"| OSM
