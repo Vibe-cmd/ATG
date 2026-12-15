@@ -58,6 +58,9 @@ class GlassCard extends StatelessWidget {
     final glass = ClipRRect(
       borderRadius: borderRadius,
       child: Stack(
+        // Passthrough keeps the card as wide as its parent allows, even when
+        // its content is narrower (a Stack would otherwise shrink it).
+        fit: StackFit.passthrough,
         children: [
           if (reduce)
             surface
@@ -95,6 +98,7 @@ class GlassCard extends StatelessWidget {
 
     final card = Stack(
       clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
       children: [
         // Shadow drawn outside the card only, so it does not tint the glass.
         Positioned.fill(

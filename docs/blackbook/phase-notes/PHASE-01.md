@@ -1,8 +1,8 @@
 ---
 phase: 1
 name: Foundation, auth and roles
-status: draft          # draft until the on-phone checks in section 12 are done
-dates: 2026-12-15 to (open)
+status: final
+dates: 2026-12-15 to 2026-12-15
 maps_to_chapters: [3, 4, 5]
 ---
 
@@ -50,7 +50,7 @@ Simulated OTP: a 6-digit code is created in the app, written to `sms_outbox` for
 ## 5. Screens
 | Route | Purpose | Screenshot IDs |
 |---|---|---|
-| `/welcome` | Entry with the headline, three trust pills, Create account and Log in | (S-P1-03 area) |
+| `/welcome` | Entry with the headline, three trust pills, Create account and Log in | |
 | `/signup` | Create account form | S-P1-03 |
 | `/otp` | Enter the simulated code | S-P1-04 |
 | `/inbox` | Simulated SMS list | S-P1-05 |
@@ -61,7 +61,7 @@ Simulated OTP: a 6-digit code is created in the app, written to `sms_outbox` for
 | `/demo` | Demo menu v0 (long-press the logo) | |
 
 ## 6. Design decisions
-D-001 to D-005 (kit decisions) plus D-006 `material_ui`, D-007 column grants and role RPC, D-008 client-side simulated OTP, D-009 SECURITY DEFINER helpers, D-010 in-code logo, D-011 packages added per phase, D-012 `publishableKey`, D-013 spike screens always reachable, D-014 Kotlin incremental off. The blur-versus-fallback decision is not yet made (see section 12).
+D-001 to D-005 (kit decisions) plus D-006 `material_ui`, D-007 column grants and role RPC, D-008 client-side simulated OTP, D-009 SECURITY DEFINER helpers, D-010 in-code logo, D-011 packages added per phase, D-012 `publishableKey`, D-013 spike screens always reachable, D-014 Kotlin incremental off. D-015 keep the blur on by default (measured), D-016 inbox reloads after Realtime subscribes.
 
 ## 7. Tests
 | Test ID | What it proves | Result (run / not run / failed) |
@@ -71,16 +71,21 @@ D-001 to D-005 (kit decisions) plus D-006 `material_ui`, D-007 column grants and
 | TC-P1-008 to 010 | Sign-up, OTP, login, restart, profile, roles, demo menu, gallery with a fake backend | run, pass (27) |
 | TC-P1-011 | Users cannot read each other's profile or SMS rows; role escalation blocked | run on the hosted project, ALL PASSED |
 | TC-P1-012 | Look on the demo phone (welcome, sign-up) | run, pass |
-| TC-P1-013 | Real sign-up, OTP and restart on the phone | blocked, see section 8 |
-| TC-P1-014 | Map smoothness on the phone | not run |
+| TC-P1-013 | Real sign-up, wrong code, real code, restart and `ping()` on the phone | run, pass |
+| TC-P1-014 | Map smoothness on the phone: 5.3 ms and 2% slow with blur, 2.8 ms and 0% without | run, pass |
+| TC-P1-015 | Inbox gets a code inserted while Realtime is cold | failed first, pass after fix |
+| TC-P1-016 | Glass surface fills the card | failed on old code, pass after fix |
 
-Summary on 2026-12-15: 117 Flutter tests (63 unit, 27 widget, 27 flow) pass; `flutter analyze` and `dart format` clean; one SQL test file passes. No integration tests yet.
+Summary on 2026-12-15: 118 Flutter tests (63 unit, 28 widget, 27 flow) pass; `flutter analyze` and `dart format` clean; one SQL test file passes. No integration tests yet.
 
 ## 8. Issues and fixes
 | Symptom | Cause | Fix |
 |---|---|---|
 | Sign-up showed a generic error | Supabase rejects `example.com` addresses (`email_address_invalid`) and the app did not map that code | Mapped to "That email address was not accepted"; use another domain for tests |
-| Sign-up then failed with "Too many attempts" | The server still has "Confirm email" on (`mailer_autoconfirm: false`), so it tries to send mail and hits `over_email_send_rate_limit` | Open item: turn the setting off in the ATG project and save, then recheck |
+| Sign-up then failed with "Too many attempts" | The server still had "Confirm email" on (`mailer_autoconfirm: false`), so it tried to send mail and hit `over_email_send_rate_limit` | Human turned it off and saved; `mailer_autoconfirm` now reads true |
+| Inbox empty after sign-up although the OTP row was in `sms_outbox` | Realtime was cold-starting after the maintenance window; the stream loaded the empty inbox and the insert arrived before the subscription was live, so the event was missed | `SupabaseSmsOutboxStore.watch` reloads once the subscription is confirmed and every 5 s if Realtime fails (D-016) |
+| Cards with short content looked narrower than their shadow (Demo menu) | `GlassCard` used loose `Stack` constraints, so the surface shrank to its content | `StackFit.passthrough` on both stacks; regression test added |
+| `dumpsys gfxinfo` showed 0 frames | Flutter's surface is not tracked by it | Used the in-app frame pill instead |
 | SOS hold fired at about 1.6 s | `onTapDown` adds a delay | Switched to a pointer `Listener`; test checks the 1.5 s hold |
 | Unverified users bounced off `/inbox` | Redirect rule too strict | Unverified users may open `otp` and `inbox` |
 | Android build failed in Kotlin incremental cache | Project on D:, pub cache on C: | `kotlin.incremental=false` (D-014) |
@@ -102,7 +107,7 @@ L-004 phone verification flag editable and checked in the app; L-005 SMS simulat
 | `lib/core/services/providers.dart` | Demo profile forces the fake dialer |
 
 ## 12. Open items for the human
-- Turn off "Confirm email" in the **ATG** project (Authentication, Sign In / Providers, Email) and press Save changes.
-- Unlock the demo phone; then the real sign-up, OTP, restart and map-smoothness checks can run.
-- Capture screenshots S-P1-01 to S-P1-06 (filenames in `screenshots-log.md`).
+- Screenshots S-P1-01 to S-P1-06 were captured by `adb` on 2026-12-15. The map and gallery shots show a Samsung music pill in the status bar; retake them if that matters for the blackbook.
 - Decide whether to keep the supplied logo PNG (D-010).
+- A throwaway test account exists in the ATG project (Priya Test, `atg.phase1.test@mailinator.com`); delete it from the dashboard when no longer needed.
+- Admin role switching on the phone was covered by widget tests only; to try it for real, run the SQL in `supabase/README.md` for the test account and reopen the app.

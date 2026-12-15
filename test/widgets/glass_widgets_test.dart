@@ -20,6 +20,17 @@ Widget host(Widget child, {bool reduce = false, Size? size}) => MaterialApp(
 
 void main() {
   group('GlassCard', () {
+    testWidgets('the glass surface fills the card, even with narrow content', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(const GlassCard(child: Text('hi'))));
+      final surface = find.descendant(
+        of: find.byType(GlassCard),
+        matching: find.byType(ClipRRect),
+      );
+      expect(tester.getSize(surface).width, 340);
+    });
+
     testWidgets('blurs the backdrop by default', (tester) async {
       await tester.pumpWidget(host(const GlassCard(child: Text('hello'))));
       expect(find.byType(BackdropFilter), findsOneWidget);
