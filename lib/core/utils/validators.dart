@@ -34,6 +34,49 @@ abstract final class Validators {
   static String? optionalPhone(String? value) =>
       (value ?? '').trim().isEmpty ? null : phone(value);
 
+  /// A vehicle registration plate such as `MH12 AB 4521` or `MH 12 A 1234`:
+  /// letters and digits (spaces and dashes allowed), 6 to 12 characters.
+  static String? regNumber(String? value) {
+    final v = (value ?? '').trim();
+    if (v.isEmpty) return 'Please enter the registration number';
+    final compact = v.replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^[A-Za-z0-9]{6,12}$').hasMatch(compact) ||
+        !RegExp(r'[A-Za-z]').hasMatch(compact) ||
+        !RegExp(r'\d').hasMatch(compact)) {
+      return 'Enter a plate like MH12 AB 4521';
+    }
+    return null;
+  }
+
+  /// A required short text field (make, model, workshop name).
+  static String? Function(String?) required(String what, {int min = 1}) =>
+      (value) {
+        final v = (value ?? '').trim();
+        if (v.isEmpty) return 'Please enter $what';
+        if (v.length < min) return 'That $what looks too short';
+        return null;
+      };
+
+  /// Optional model year between 1980 and next year.
+  static String? Function(String?) year(DateTime now) => (value) {
+    final v = (value ?? '').trim();
+    if (v.isEmpty) return null;
+    final y = int.tryParse(v);
+    if (y == null || y < 1980 || y > now.year + 1) {
+      return 'Enter a year between 1980 and ${now.year + 1}';
+    }
+    return null;
+  };
+
+  /// Whole years of experience, 0 to 60.
+  static String? experienceYears(String? value) {
+    final v = (value ?? '').trim();
+    if (v.isEmpty) return 'Enter 0 if you are just starting';
+    final n = int.tryParse(v);
+    if (n == null || n < 0 || n > 60) return 'Enter a number from 0 to 60';
+    return null;
+  }
+
   static String? otp(String? value) {
     final v = (value ?? '').trim();
     if (v.length != 6 || int.tryParse(v) == null) {

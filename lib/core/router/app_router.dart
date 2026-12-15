@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/admin/screens/admin_mechanic_screen.dart';
+import '../../features/admin/screens/admin_queue_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/otp_screen.dart';
 import '../../features/auth/screens/signup_screen.dart';
@@ -9,12 +11,16 @@ import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/welcome_screen.dart';
 import '../../features/demo/screens/demo_menu_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
+import '../../features/garage/screens/garage_screen.dart';
+import '../../features/garage/screens/vehicle_screen.dart';
 import '../../features/home/screens/home_screen.dart';
-import '../../features/home/screens/role_placeholder_screen.dart';
 import '../../features/inbox/screens/inbox_screen.dart';
+import '../../features/map/screens/live_map_screen.dart';
 import '../../features/map/screens/map_spike_screen.dart';
+import '../../features/mechanic/screens/mechanic_dashboard_screen.dart';
+import '../../features/mechanic/screens/mechanic_profile_screen.dart';
+import '../../features/mechanic/screens/onboarding_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
-import '../models/app_role.dart';
 import '../services/session_providers.dart';
 import '../widgets/coming_soon_screen.dart';
 import 'app_routes.dart';
@@ -73,20 +79,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const MapSpikeScreen(),
       ),
       GoRoute(
+        path: AppRoutes.mapLive,
+        builder: (_, _) => const LiveMapScreen(),
+      ),
+      GoRoute(path: AppRoutes.garage, builder: (_, _) => const GarageScreen()),
+      GoRoute(
+        path: '/garage/vehicle/:id',
+        builder: (_, state) =>
+            VehicleScreen(vehicleId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: AppRoutes.mechanicDashboard,
-        builder: (_, _) => const RolePlaceholderScreen(
-          role: AppRole.mechanic,
-          title: 'Mechanic dashboard',
-          phase: 2,
-        ),
+        builder: (_, _) => const MechanicDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mechanicOnboarding,
+        builder: (_, _) => const MechanicOnboardingScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mechanicProfile,
+        builder: (_, _) => const MechanicProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.adminQueue,
-        builder: (_, _) => const RolePlaceholderScreen(
-          role: AppRole.admin,
-          title: 'Verification queue',
-          phase: 2,
-        ),
+        builder: (_, _) => const AdminQueueScreen(),
+      ),
+      GoRoute(
+        path: '/a/mechanic/:id',
+        builder: (_, state) =>
+            AdminMechanicScreen(mechanicId: state.pathParameters['id']!),
       ),
       for (final r in futureRoutes)
         GoRoute(

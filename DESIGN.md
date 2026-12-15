@@ -88,19 +88,20 @@ Must = MVP. Should = V1, built after Must in order. Later and Cut are listed wit
 | Route | Screen | Notes |
 |---|---|---|
 | `/welcome` `/signup` `/otp` `/login` | Auth | OTP code appears in the SMS inbox overlay |
-| `/home` | Client Home and SOS | Mockup A |
+| `/home` | Client Home and SOS | Mockup A. Area text is the nearest Pune locality ("Baner, Pune", "Outside Pune" beyond 20 km). The inbox, demo menu and garage links live on the profile screen |
+| `/map/live` | Live location | Marker, recenter, address pill; the simulated position moves by tap or area chip (Phase 2) |
 | `/map/mechanics` | Nearby mechanics | Mockup B |
 | `/request/new` | Request builder | Kind, problem, photo, voice note, vehicle |
 | `/request/:id` | Live job (client) | Map, ETA, status timeline, chat, start OTP, quote, pay |
 | `/fuel/stations` `/fuel/delivery` | Fuel stations, fuel delivery | OSM data and simulated order |
 | `/emergency` | Emergency | Direct dial tiles, nearest hospital |
 | `/chatbot` | Chatbot | Full-screen version of the Home bubble |
-| `/garage` `/garage/vehicle/:id` | Garage, glovebox | Expiry chips |
+| `/garage` `/garage/vehicle/:id` | Garage, glovebox | Expiry chips ("Expires in N days"; amber within 30 days, red when past). `id` is `new` to add a vehicle |
 | `/history` `/history/:id` | History | Rebook, invoice |
 | `/settings/crash` | Crash detection settings | Live graph, test mode |
 | `/inbox` | Simulated SMS inbox | Also an overlay toast |
-| `/m/onboarding` `/m/dashboard` `/m/request/:id` `/m/job/:id` `/m/history` `/m/profile` | Mechanic | Mockup C |
-| `/a/queue` `/a/mechanic/:id` `/a/analytics` `/a/requests` `/a/master` | Admin | Verification, charts, heatmap |
+| `/m/onboarding` `/m/dashboard` `/m/request/:id` `/m/job/:id` `/m/history` `/m/profile` | Mechanic | Mockup C. `/m/onboarding` is open to every verified account (a client registers there); the server adds the mechanic role on submit. `/m/dashboard` shows pending, needs-changes, suspended or the online switch by `verification` |
+| `/a/queue` `/a/mechanic/:id` `/a/analytics` `/a/requests` `/a/master` | Admin | Verification, charts, heatmap. Phase 2 builds the queue (filters with counts) and the detail screen (per-document approve or reject, then approve, reject, suspend or reinstate) |
 | `/demo` | Demo Director | Hidden: long-press the logo |
 | `/gallery` | Component gallery | Development only, built in Phase 1 |
 | `/map/spike` | Map spike: tinted OSM tiles, simulated position, frame-time pill | Phase 1 only; reachable in every state like `/demo` and `/gallery`; replaced by `/map/mechanics` in Phase 3 |
@@ -256,9 +257,9 @@ Enums: `role_t` (client, mechanic, admin), `verification_t` (pending, approved, 
 | Table | Who can read | Who can write |
 |---|---|---|
 | `profiles` | self; admin; the other party of an active request (name, photo only via a view) | self |
-| `vehicles` | owner; assigned mechanic of an active request | owner |
-| `mechanic_profiles` | approved and online rows readable by any signed-in user (public fields); full row by owner and admin | owner (not `verification`); admin |
-| `mechanic_documents` | owner; admin | owner insert; admin review |
+| `vehicles` | owner; assigned mechanic of an active request (Phase 3) | owner: insert and update on listed columns only; `is_default` changes through `set_default_vehicle` |
+| `mechanic_profiles` | owner and admin in Phase 2. Public fields of approved, online rows are exposed by `nearby_mechanics` in Phase 3, not by a table policy (D-020) | no direct write grant: `submit_mechanic_application`, `set_mechanic_online` (owner) and `admin_set_verification` (admin) |
+| `mechanic_documents` | owner; admin | no direct write grant: `submit_mechanic_document` (owner) and `admin_review_document` (admin) |
 | `service_requests` | client; assigned mechanic; admin. Candidates read `request_candidates.card` instead | via RPC only |
 | `request_candidates` | the mechanic named in the row; client of the request | via RPC only |
 | `messages` | client and assigned mechanic | the same, while the request is active |
@@ -269,7 +270,7 @@ Phase 1 notes on `profiles` and `sms_outbox` (migration `0002`): users have `sel
 | `fuel_prices`, `emergency_numbers`, `places_cache` | everyone signed in | admin |
 | `admin_actions` | admin | RPC only |
 
-Storage: `mechanic-docs` private (owner and admin), `request-media` readable by the request's client and assigned mechanic, `avatars` public.
+Storage: `mechanic-docs` private (5 MB, images only; a mechanic reads, uploads and replaces only inside the folder named with their user id, an admin reads all; Phase 2), `request-media` readable by the request's client and assigned mechanic, `avatars` public (2 MB; a user writes only in their own folder; bucket and policies exist, the upload screen is deferred, L-012).
 
 ### Realtime channels
 - Postgres changes: `service_requests` (filters by `client_id`, `mechanic_id` or `id`), `request_candidates` (by `mechanic_id`), `messages` (by `request_id`), `sms_outbox` (by `to_user_id`).

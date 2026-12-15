@@ -20,7 +20,7 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AtgLogo(size: 42),
+                const AtgLogo(size: 60),
                 const Spacer(),
                 Text('Stuck on the road?', style: AtgText.headline(44)),
                 GradientText(

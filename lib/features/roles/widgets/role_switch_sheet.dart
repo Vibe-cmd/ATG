@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/app_role.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/glass/glass.dart';
 
 /// Bottom sheet that lists the roles this account holds and switches between
-/// them. Mechanic appears once the account is a mechanic (Phase 2); Admin only
-/// for admin accounts. The server enforces this too (`set_active_role`).
+/// them. Mechanic appears once the account has applied as a mechanic; Admin
+/// only for admin accounts. The server enforces this too (`set_active_role`).
 Future<void> showRoleSwitchSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -108,12 +110,21 @@ class _RoleSheetState extends ConsumerState<_RoleSheet> {
                     style: AtgText.caption(color: AtgColors.red),
                   ),
                 ),
-              if (roles.length == 1)
+              if (!roles.contains(AppRole.mechanic))
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    'Mechanic mode appears here after you register as a mechanic.',
-                    style: AtgText.caption(size: 12),
+                  padding: const EdgeInsets.only(top: 4),
+                  child: GlassPill(
+                    label: 'Register as a mechanic',
+                    icon: Icons.build_rounded,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 13,
+                    ),
+                    onTap: () {
+                      final router = GoRouter.of(context);
+                      Navigator.of(context).pop();
+                      router.push(AppRoutes.mechanicOnboarding);
+                    },
                   ),
                 ),
             ],

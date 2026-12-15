@@ -18,7 +18,11 @@ Add a row the moment you use any library, API, dataset, tutorial, document or to
 | R-012 | Package | flutter_lints | https://pub.dev/packages/flutter_lints | 6.0.0 (dev) | BSD-3 | Lint rules | 1 |
 | R-013 | Design | Plus Jakarta Sans | https://fonts.google.com/specimen/Plus+Jakarta+Sans | static TTFs 400, 500, 600, 700, 800, from `requirements/` zip | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | App typeface, bundled | 1 |
 | R-014 | Design | Glass Haven mockup | `docs/design/style-3-glass-haven.html` | project file | project | UI reference for tokens and widgets | 1 |
+| R-015 | Package | geolocator | https://pub.dev/packages/geolocator | 14.2.0, published 2026-12-07, publisher baseflow.com | MIT | Live location implementation: permission, one-off fix, position stream (not used in demo profile) | 2 |
+| R-016 | Package | image_picker | https://pub.dev/packages/image_picker | 1.2.4, published 2026-10-06, publisher flutter.dev | BSD-3 | Live gallery and camera source for mechanic documents and selfie (demo profile uses bundled sample images) | 2 |
+| R-017 | Design | ATG logo | `requirements/ATG-logo.png` (cropped copy at `assets/images/atg_logo.png`) | supplied by the project owner | project | Official app logo on splash, welcome, sign-up and launcher icon | 2 |
+| R-018 | Tool | PGlite (`@electric-sql/pglite` 0.6.3) | https://pglite.dev | installed only in a scratch folder, not a project dependency | Apache-2.0 | Ran the SQL migrations and SQL tests locally before they went to the hosted project | 2 |
 
-Packages vetted on pub.dev in Phase 1 but not yet added (added in their own phase): sensors_plus 7.1.1, fl_chart 1.3.2, pdf 3.13.1, printing 5.15.1, image_picker 1.2.4, record 7.2.0, audioplayers 6.8.1. Their rows move into the table above when they are added.
+Packages vetted on pub.dev in Phase 1 but not yet added (added in their own phase): sensors_plus 7.1.1, fl_chart 1.3.2, pdf 3.13.1, printing 5.15.1, record 7.2.0, audioplayers 6.8.1. (image_picker moved into the table in Phase 2.) Their rows move into the table above when they are added.
 
 Types: Platform, Package, API, Data, Documentation, Paper, Tool, Design.

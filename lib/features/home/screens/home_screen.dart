@@ -2,124 +2,139 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/models/vehicle.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/garage_providers.dart';
+import '../../../core/services/location_providers.dart';
+import '../../../core/services/location_service.dart';
+import '../../../core/services/providers.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/atg_logo.dart';
 import '../../../core/widgets/glass/glass.dart';
+import '../../garage/widgets/vehicle_card.dart' show vehicleIcon;
 import '../../inbox/providers/inbox_providers.dart';
-import '../../roles/widgets/role_switch_sheet.dart';
+import '../domain/quick_replies.dart';
+import '../widgets/home_parts.dart';
 
-String greetingFor(DateTime now) {
-  final h = now.hour;
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
+export '../domain/quick_replies.dart' show greetingFor;
 
-/// Phase 1 client home: a greeting and a toolbox of what exists so far. The
-/// real Home and SOS (mockup A) is built in Phase 2.
+/// `/home`: client Home and SOS (mockup A). Greeting and avatar, the default
+/// vehicle with where you are, the SOS button, a four-tile dock and the
+/// chatbot bubble with one-tap replies.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  void _call(BuildContext context, WidgetRef ref) {
+    final profile = ref.read(profileProvider).value;
+    final phone = profile?.emergencyContactPhone;
+    if (phone == null || phone.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Add a trusted contact in your profile first.'),
+            action: SnackBarAction(
+              label: 'Open profile',
+              textColor: Colors.white,
+              onPressed: () => context.push(AppRoutes.profile),
+            ),
+          ),
+        );
+      return;
+    }
+    ref
+        .read(dialerServiceProvider)
+        .dial(phone, label: profile?.emergencyContactName ?? 'Trusted contact');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider).value;
+    final vehicle = ref.watch(defaultVehicleProvider);
+    final garageLoading = ref.watch(garageProvider).isLoading;
+    final location = ref.watch(locationProvider);
     final unread = ref.watch(unreadSmsCountProvider);
     final name = profile?.firstName ?? 'there';
 
     return Scaffold(
       body: OrbBackground(
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          greetingFor(DateTime.now()),
-                          style: AtgText.caption(size: 13),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$name, you’re not alone',
-                          style: AtgText.headline(26),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  AvatarBadge(
-                    name: profile?.fullName ?? '',
-                    onTap: () => context.push(AppRoutes.profile),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              GlassCard(
-                radius: AtgRadii.cardSm,
-                child: Row(
-                  children: [
-                    const AtgLogo(size: 40, showWordmark: false),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Phase 1 foundation',
-                            style: AtgText.title(size: 15),
-                          ),
-                          Text(
-                            'SOS and the full Home arrive in Phase 2.',
-                            style: AtgText.caption(size: 12),
-                          ),
-                        ],
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Header(
+                        greeting: greetingFor(DateTime.now()),
+                        name: name,
+                        fullName: profile?.fullName ?? '',
+                        hasUnread: unread > 0,
+                        onAvatar: () => context.push(AppRoutes.profile),
                       ),
-                    ),
-                    const StatusChip(label: 'Signed in', dot: true),
-                  ],
+                      const SizedBox(height: 16),
+                      _VehicleChip(
+                        vehicle: vehicle,
+                        loading: garageLoading,
+                        location: location,
+                        onTap: () => context.push(AppRoutes.garage),
+                        onLive: () => context.push(AppRoutes.mapLive),
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SosButton(
+                              onTriggered: () => context.push('/request/new'),
+                            ),
+                          ),
+                        ),
+                      ),
+                      GlassCard(
+                        radius: AtgRadii.cardLg,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            DockTile(
+                              icon: Icons.build_rounded,
+                              label: 'Mechanic',
+                              onTap: () => context.push('/map/mechanics'),
+                            ),
+                            DockTile(
+                              icon: Icons.local_hospital_rounded,
+                              label: 'Ambulance',
+                              color: AtgColors.red,
+                              onTap: () => context.push('/emergency'),
+                            ),
+                            DockTile(
+                              icon: Icons.local_gas_station_rounded,
+                              label: 'Fuel',
+                              onTap: () => context.push('/fuel/stations'),
+                            ),
+                            DockTile(
+                              icon: Icons.call_rounded,
+                              label: 'Call',
+                              onTap: () => _call(context, ref),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      ChatbotBubble(
+                        onReply: (reply) =>
+                            context.push('/chatbot?start=${reply.id}'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text('Try what is built', style: AtgText.title(size: 18)),
-              const SizedBox(height: 10),
-              _Tile(
-                icon: Icons.inbox_rounded,
-                title: 'SMS inbox',
-                subtitle: 'Simulated messages and OTP codes',
-                badge: unread > 0 ? '$unread new' : null,
-                onTap: () => context.push(AppRoutes.inbox),
-              ),
-              _Tile(
-                icon: Icons.map_rounded,
-                title: 'Map preview',
-                subtitle: 'Tinted OpenStreetMap over Pune',
-                onTap: () => context.push(AppRoutes.mapSpike),
-              ),
-              _Tile(
-                icon: Icons.swap_horiz_rounded,
-                title: 'Switch role',
-                subtitle: 'Client now. Mechanic and Admin when you hold them',
-                onTap: () => showRoleSwitchSheet(context),
-              ),
-              _Tile(
-                icon: Icons.widgets_rounded,
-                title: 'Component gallery',
-                subtitle: 'Every Glass Haven widget in one place',
-                onTap: () => context.push(AppRoutes.gallery),
-              ),
-              _Tile(
-                icon: Icons.tune_rounded,
-                title: 'Demo menu',
-                subtitle: 'Simulation profile and position',
-                onTap: () => context.push(AppRoutes.demo),
               ),
             ],
           ),
@@ -129,64 +144,165 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.badge,
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.greeting,
+    required this.name,
+    required this.fullName,
+    required this.hasUnread,
+    required this.onAvatar,
   });
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String? badge;
-  final VoidCallback onTap;
+  final String greeting;
+  final String name;
+  final String fullName;
+  final bool hasUnread;
+  final VoidCallback onAvatar;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
-        radius: AtgRadii.cardSm,
-        padding: const EdgeInsets.all(14),
-        onTap: onTap,
-        semanticLabel: '$title. $subtitle',
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: AtgColors.shadow.withValues(alpha: 0.14),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(greeting, style: AtgText.caption(size: 13)),
+                const SizedBox(height: 2),
+                Text('$name, you’re not alone', style: AtgText.headline(26)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AvatarBadge(name: fullName, onTap: onAvatar),
+              if (hasUnread)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Semantics(
+                    label: 'New messages',
+                    child: Container(
+                      width: 13,
+                      height: 13,
+                      decoration: BoxDecoration(
+                        color: AtgColors.red,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
                   ),
-                ],
-              ),
-              child: Icon(icon, color: AtgColors.azure, size: 24),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: AtgText.title(size: 16)),
-                  Text(subtitle, style: AtgText.caption(size: 12)),
-                ],
-              ),
-            ),
-            if (badge != null)
-              StatusChip(label: badge!, color: AtgColors.azure),
-            const Icon(Icons.chevron_right_rounded, color: AtgColors.mute),
-          ],
-        ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
+}
+
+class _VehicleChip extends StatelessWidget {
+  const _VehicleChip({
+    required this.vehicle,
+    required this.loading,
+    required this.location,
+    required this.onTap,
+    required this.onLive,
+  });
+
+  final Vehicle? vehicle;
+  final bool loading;
+  final LocationState location;
+  final VoidCallback onTap;
+  final VoidCallback onLive;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = vehicle;
+    final title =
+        v?.headline ?? (loading ? 'Loading your garage…' : 'Add your vehicle');
+    final subtitle = v == null
+        ? (loading ? ' ' : 'Your garage is empty · tap to add')
+        : '${v.fuel.label} · ${location.areaText}';
+
+    return GlassCard(
+      radius: AtgRadii.cardSm,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      onTap: onTap,
+      semanticLabel: '$title. $subtitle. Opens your garage.',
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AtgColors.azure, AtgColors.azureLight],
+              ),
+            ),
+            child: Icon(
+              v == null ? Icons.add_rounded : vehicleIcon(v.kind),
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AtgText.title(size: 15),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  subtitle,
+                  style: AtgText.caption(size: 12),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'Location ${_liveLabel(location.status)}. Opens the map.',
+            child: ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onLive,
+                child: StatusChip(
+                  label: _liveLabel(location.status),
+                  dot: location.isReady,
+                  color: switch (location.status) {
+                    LocationStatus.ready => AtgColors.ok,
+                    LocationStatus.locating => AtgColors.azure,
+                    _ => AtgColors.red,
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _liveLabel(LocationStatus s) => switch (s) {
+    LocationStatus.ready => 'Live',
+    LocationStatus.locating => 'Locating',
+    LocationStatus.serviceOff => 'Location off',
+    LocationStatus.denied || LocationStatus.deniedForever => 'Allow location',
+  };
 }

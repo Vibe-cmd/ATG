@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/models/app_role.dart';
 import '../../../core/models/profile.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../auth/widgets/auth_scaffold.dart';
+import '../../inbox/providers/inbox_providers.dart';
 import '../../roles/widgets/role_switch_sheet.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -185,6 +188,42 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        _LinkCard(
+          icon: Icons.garage_rounded,
+          title: 'My garage',
+          subtitle: 'Vehicles, insurance, PUC and service dates',
+          onTap: () => context.push(AppRoutes.garage),
+        ),
+        const SizedBox(height: 12),
+        _LinkCard(
+          icon: Icons.inbox_rounded,
+          title: 'SMS inbox',
+          subtitle: ref.watch(unreadSmsCountProvider) > 0
+              ? '${ref.watch(unreadSmsCountProvider)} new'
+              : 'Simulated messages and codes',
+          onTap: () => context.push(AppRoutes.inbox),
+        ),
+        const SizedBox(height: 12),
+        _LinkCard(
+          icon: Icons.build_rounded,
+          title: p.roles.contains(AppRole.mechanic)
+              ? 'Mechanic registration'
+              : 'Become a mechanic',
+          subtitle: p.roles.contains(AppRole.mechanic)
+              ? 'Switch role to see your status'
+              : 'Register your workshop and get verified',
+          onTap: () => p.roles.contains(AppRole.mechanic)
+              ? showRoleSwitchSheet(context)
+              : context.push(AppRoutes.mechanicOnboarding),
+        ),
+        const SizedBox(height: 12),
+        _LinkCard(
+          icon: Icons.tune_rounded,
+          title: 'Demo menu',
+          subtitle: 'Simulation profile, position and tools',
+          onTap: () => context.push(AppRoutes.demo),
+        ),
         const SizedBox(height: 18),
         Text('Details', style: AtgText.title(size: 18)),
         const SizedBox(height: 10),
@@ -257,6 +296,44 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _LinkCard extends StatelessWidget {
+  const _LinkCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      onTap: onTap,
+      semanticLabel: '$title. $subtitle',
+      child: Row(
+        children: [
+          Icon(icon, color: AtgColors.azure),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AtgText.title(size: 16)),
+                Text(subtitle, style: AtgText.caption(size: 12)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AtgColors.mute),
+        ],
+      ),
     );
   }
 }

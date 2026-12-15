@@ -1,5 +1,7 @@
 import 'package:atg/app.dart';
 import 'package:atg/core/config/app_config.dart';
+import 'package:atg/core/services/garage_providers.dart';
+import 'package:atg/core/services/mechanic_providers.dart';
 import 'package:atg/core/services/providers.dart';
 import 'package:atg/core/services/session_providers.dart';
 import 'package:flutter/widgets.dart';
@@ -31,6 +33,12 @@ class AppHarness {
     profileRepositoryProvider.overrideWithValue(profileRepo),
     smsOutboxStoreProvider.overrideWithValue(FakeSmsStore(backend)),
     backendServiceProvider.overrideWithValue(FakeBackendService()),
+    vehicleRepositoryProvider.overrideWithValue(FakeVehicleRepository(backend)),
+    mechanicRepositoryProvider.overrideWithValue(
+      FakeMechanicRepository(backend, null),
+    ),
+    adminRepositoryProvider.overrideWithValue(FakeAdminRepository(backend)),
+    documentImageSourceProvider.overrideWithValue(FakeImageSource()),
   ];
 
   Future<void> pump(WidgetTester tester) async {

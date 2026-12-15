@@ -183,6 +183,46 @@ void main() {
     });
   });
 
+  group('mechanic registration route', () {
+    test('every verified role may open it, wherever they are', () {
+      final client = signedIn(profile());
+      expect(resolveRedirect(AppRoutes.mechanicOnboarding, client), isNull);
+      final mechanic = signedIn(
+        profile(
+          roles: [AppRole.client, AppRole.mechanic],
+          active: AppRole.mechanic,
+        ),
+      );
+      expect(resolveRedirect(AppRoutes.mechanicOnboarding, mechanic), isNull);
+    });
+    test('a signed-out user is still sent to welcome', () {
+      expect(
+        resolveRedirect(
+          AppRoutes.mechanicOnboarding,
+          const RouteGate.signedOut(),
+        ),
+        AppRoutes.welcome,
+      );
+    });
+    test('garage and map belong to the client area', () {
+      expect(routeAreaOf(AppRoutes.garage), RouteArea.client);
+      expect(routeAreaOf('/garage/vehicle/abc'), RouteArea.client);
+      expect(routeAreaOf(AppRoutes.mapLive), RouteArea.client);
+      expect(routeAreaOf('/a/mechanic/abc'), RouteArea.admin);
+      expect(routeAreaOf(AppRoutes.mechanicProfile), RouteArea.mechanic);
+    });
+    test('an admin in admin mode cannot wander into the garage', () {
+      final gate = signedIn(
+        profile(roles: [AppRole.client, AppRole.admin], active: AppRole.admin),
+      );
+      expect(
+        resolveRedirect('/garage/vehicle/abc', gate),
+        AppRoutes.adminQueue,
+      );
+      expect(resolveRedirect('/a/mechanic/abc', gate), isNull);
+    });
+  });
+
   group('routeAreaOf', () {
     test('classifies paths', () {
       expect(routeAreaOf('/m/dashboard'), RouteArea.mechanic);

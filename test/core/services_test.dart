@@ -83,10 +83,7 @@ void main() {
       'live implementations that are not built yet throw UnimplementedError',
       () {
         final c = containerFor(SimProfile.live);
-        expect(
-          () => c.read(locationServiceProvider).current,
-          throwsUnimplementedError,
-        );
+        expect(c.read(locationServiceProvider), isA<LiveLocationService>());
         expect(
           () => c
               .read(routingServiceProvider)

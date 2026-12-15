@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import 'crash_sensor_service.dart';
 import 'dialer_service.dart';
+import 'document_image_source.dart';
 import 'location_service.dart';
 import 'otp_service.dart';
 import 'payment_service.dart';
@@ -30,10 +31,16 @@ final simLocationServiceProvider = Provider<SimLocationService>((ref) {
   return service;
 });
 
+final liveLocationServiceProvider = Provider<LiveLocationService>((ref) {
+  final service = LiveLocationService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
 final locationServiceProvider = Provider<LocationService>((ref) {
   return switch (ref.watch(simProfileProvider)) {
     SimProfile.demo => ref.watch(simLocationServiceProvider),
-    SimProfile.live => LiveLocationService(),
+    SimProfile.live => ref.watch(liveLocationServiceProvider),
   };
 });
 
@@ -114,5 +121,16 @@ final dialerServiceProvider = Provider<DialerService>((ref) {
   return switch (ref.watch(simProfileProvider)) {
     SimProfile.demo => ref.watch(demoDialerProvider),
     SimProfile.live => const UrlLauncherDialer(),
+  };
+});
+
+// Verification images -------------------------------------------------------
+
+/// Demo profile: bundled sample images (documents are dummy images). Live
+/// profile: gallery and camera.
+final documentImageSourceProvider = Provider<DocumentImageSource>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => const SimulatedDocumentImageSource(),
+    SimProfile.live => LiveDocumentImageSource(),
   };
 });

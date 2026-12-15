@@ -8,7 +8,25 @@ import '../helpers/app_harness.dart';
 import '../helpers/fakes.dart';
 
 Future<void> enter(WidgetTester tester, String label, String text) async {
-  await tester.enterText(find.widgetWithText(TextFormField, label), text);
+  final field = find.widgetWithText(TextFormField, label);
+  if (field.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      field,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await tester.ensureVisible(field);
+  await tester.enterText(field, text);
+}
+
+/// Home, then the avatar, then the "Switch" row on the profile screen.
+Future<void> openRoleSwitch(WidgetTester tester) async {
+  if (find.text('Switch').evaluate().isEmpty) {
+    await tester.tap(find.text('A').first);
+    await AppHarness.settle(tester);
+  }
+  await tapText(tester, 'Switch');
 }
 
 Future<void> scrollTo(WidgetTester tester, String text) async {
@@ -353,15 +371,9 @@ void main() {
       await tester.tap(find.text('A').first);
       await AppHarness.settle(tester);
       expect(find.text('Verified'), findsOneWidget);
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full name'),
-        'Aarav S',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Trusted contact mobile'),
-        '99999 88888',
-      );
-      await tester.ensureVisible(find.text('Save changes'));
+      await enter(tester, 'Full name', 'Aarav S');
+      await enter(tester, 'Trusted contact mobile', '99999 88888');
+      await scrollTo(tester, 'Save changes');
       await tester.tap(find.text('Save changes'));
       await AppHarness.settle(tester);
       final p = h.backend.profiles.values.single;
@@ -377,11 +389,8 @@ void main() {
       final h = await signedInAs(tester);
       await tester.tap(find.text('A').first);
       await AppHarness.settle(tester);
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Trusted contact mobile'),
-        '123',
-      );
-      await tester.ensureVisible(find.text('Save changes'));
+      await enter(tester, 'Trusted contact mobile', '123');
+      await scrollTo(tester, 'Save changes');
       await tester.tap(find.text('Save changes'));
       await AppHarness.settle(tester);
       expect(
@@ -396,10 +405,11 @@ void main() {
       tester,
     ) async {
       await signedInAs(tester);
-      await tapText(tester, 'Switch role');
-      expect(find.text('Client'), findsOneWidget);
+      await openRoleSwitch(tester);
       expect(find.text('Admin'), findsNothing);
       expect(find.text('Mechanic'), findsNothing);
+      // A client is offered registration instead of Mechanic mode.
+      expect(find.text('Register as a mechanic'), findsOneWidget);
       await AppHarness.unmount(tester);
     });
 
@@ -410,7 +420,7 @@ void main() {
         tester,
         roles: [AppRole.client, AppRole.admin],
       );
-      await tapText(tester, 'Switch role');
+      await openRoleSwitch(tester);
       expect(find.text('Admin'), findsOneWidget);
       await tester.tap(find.text('Admin'));
       await AppHarness.settle(tester);
@@ -429,7 +439,7 @@ void main() {
       await signedInAs(tester);
       await tester.tap(find.text('A').first);
       await AppHarness.settle(tester);
-      await tester.ensureVisible(find.text('Log out'));
+      await scrollTo(tester, 'Log out');
       await tester.tap(find.text('Log out'));
       await AppHarness.settle(tester);
       expect(find.text('Create account'), findsOneWidget);
@@ -486,12 +496,9 @@ void main() {
       tester,
     ) async {
       final h = AppHarness();
-      h.backend.currentUserId = h.backend.addAccount(
-        email: 'a@x.com',
-        password: 'x12345678',
-        phoneVerified: true,
-      );
       await h.pump(tester);
+      await tester.longPress(find.byType(AtgLogo).first);
+      await AppHarness.settle(tester);
       await scrollTo(tester, 'Component gallery');
       await tapText(tester, 'Component gallery');
       expect(

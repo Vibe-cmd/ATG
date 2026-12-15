@@ -7,6 +7,12 @@ enum FailureKind {
   network,
   notFound,
   permission,
+
+  /// The thing already exists (for example a duplicate registration number).
+  conflict,
+
+  /// The server refused the input; the message says why.
+  invalid,
   unknown,
 }
 

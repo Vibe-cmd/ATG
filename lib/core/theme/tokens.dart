@@ -14,6 +14,10 @@ abstract final class AtgColors {
   static const redLight = Color(0xFFFF8A96);
   static const redDark = Color(0xFFD93A50);
   static const ok = Color(0xFF22B07D);
+
+  /// Amber for "expires soon" chips. Not in the mockup palette: added in
+  /// Phase 2 because expiry needs a third state between ok and red (D-017).
+  static const warn = Color(0xFFE08A00);
   static const sky = Color(0xFFEAF3FF);
 
   // Screen background blend and orbs.

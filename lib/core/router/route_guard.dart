@@ -44,14 +44,17 @@ const _alwaysPaths = {AppRoutes.demo, AppRoutes.gallery, AppRoutes.mapSpike};
 const _sharedPaths = {
   AppRoutes.inbox,
   AppRoutes.profile,
+  // Any verified user may start (or fix) a mechanic registration, whichever
+  // role is active; the server adds the role when it is submitted.
+  AppRoutes.mechanicOnboarding,
   ..._entryPaths,
   ..._alwaysPaths,
 };
 
 RouteArea routeAreaOf(String path) {
+  if (_sharedPaths.contains(path)) return RouteArea.shared;
   if (path.startsWith('/m/')) return RouteArea.mechanic;
   if (path.startsWith('/a/')) return RouteArea.admin;
-  if (_sharedPaths.contains(path)) return RouteArea.shared;
   return RouteArea.client;
 }
 

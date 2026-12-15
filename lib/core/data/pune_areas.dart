@@ -1,5 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
+import '../utils/geo.dart';
+
 /// A named Pune locality used for the simulated position and, later, seed data.
 class PuneArea {
   const PuneArea(this.name, this.point);
@@ -33,15 +35,26 @@ const defaultPunePosition = LatLng(18.5590, 73.7868);
 /// The nearest named area to [point] (straight-line), for the "Baner Road"
 /// style text on Home.
 PuneArea nearestPuneArea(LatLng point) {
-  const distance = Distance();
   PuneArea best = puneAreas.first;
-  var bestMetres = double.infinity;
+  var bestKm = double.infinity;
   for (final area in puneAreas) {
-    final m = distance(point, area.point);
-    if (m < bestMetres) {
-      bestMetres = m;
+    final km = haversineKm(point, area.point);
+    if (km < bestKm) {
+      bestKm = km;
       best = area;
     }
   }
   return best;
+}
+
+/// Farther than this from every listed area and we do not claim to be in Pune.
+const maxAreaDistanceKm = 20.0;
+
+/// "Baner, Pune" for Home and the map pill, or "Outside Pune" when the point
+/// is far from every listed area (the static list only covers Pune).
+String areaLabel(LatLng point) {
+  final area = nearestPuneArea(point);
+  return haversineKm(point, area.point) <= maxAreaDistanceKm
+      ? '${area.name}, Pune'
+      : 'Outside Pune';
 }

@@ -17,15 +17,23 @@ abstract final class AppRoutes {
   static const demo = '/demo';
   static const gallery = '/gallery';
   static const mapSpike = '/map/spike';
+  static const mapLive = '/map/live';
 
   // Client
   static const home = '/home';
+  static const garage = '/garage';
+
+  /// `id` is a vehicle id, or `new` for the add form.
+  static String vehicle(String id) => '/garage/vehicle/$id';
 
   // Mechanic
   static const mechanicDashboard = '/m/dashboard';
+  static const mechanicOnboarding = '/m/onboarding';
+  static const mechanicProfile = '/m/profile';
 
   // Admin
   static const adminQueue = '/a/queue';
+  static String adminMechanic(String id) => '/a/mechanic/$id';
 
   /// The landing route for each active role.
   static String homeFor(AppRole role) => switch (role) {
@@ -45,8 +53,6 @@ class FutureRoute {
 
 /// Routes whose screens arrive in later phases.
 const futureRoutes = <FutureRoute>[
-  FutureRoute('/garage', 'Garage', 2),
-  FutureRoute('/garage/vehicle/:id', 'Vehicle and glovebox', 2),
   FutureRoute('/map/mechanics', 'Nearby mechanics', 3),
   FutureRoute('/request/new', 'New request', 3),
   FutureRoute('/request/:id', 'Live job', 4),
@@ -57,12 +63,9 @@ const futureRoutes = <FutureRoute>[
   FutureRoute('/history', 'History', 4),
   FutureRoute('/history/:id', 'Job details', 4),
   FutureRoute('/settings/crash', 'Crash detection', 6),
-  FutureRoute('/m/onboarding', 'Mechanic onboarding', 2),
   FutureRoute('/m/request/:id', 'Incoming request', 3),
   FutureRoute('/m/job/:id', 'Active job', 4),
   FutureRoute('/m/history', 'Mechanic history', 4),
-  FutureRoute('/m/profile', 'Mechanic profile', 2),
-  FutureRoute('/a/mechanic/:id', 'Mechanic review', 2),
   FutureRoute('/a/analytics', 'Analytics', 6),
   FutureRoute('/a/requests', 'All requests', 6),
   FutureRoute('/a/master', 'Master data', 5),

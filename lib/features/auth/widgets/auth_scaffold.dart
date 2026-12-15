@@ -51,7 +51,7 @@ class AuthScaffold extends StatelessWidget {
                             ),
                           ),
                         const Spacer(),
-                        const AtgLogo(size: 34),
+                        const AtgLogo(size: 38),
                       ],
                     ),
                     const SizedBox(height: 28),

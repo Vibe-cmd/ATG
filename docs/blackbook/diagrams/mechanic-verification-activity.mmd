@@ -1,0 +1,21 @@
+%% Mechanic verification (Phase 2). States are `mechanic_profiles.verification`.
+flowchart TD
+  A([Client opens "Register as a mechanic"]) --> B[Step 1 workshop details, vehicle types]
+  B --> C[Step 2 specialities and service radius]
+  C --> D[Step 3 government ID and trade certificate]
+  D --> E[Step 4 selfie]
+  E --> F{{"submit_mechanic_application + submit_mechanic_document x3<br/>role 'mechanic' added, verification = pending"}}
+  F --> G[Admin opens the verification queue]
+  G --> H{All three required documents approved?}
+  H -- no --> I[Admin approves or rejects each document, rejection needs a note]
+  I --> H
+  H -- yes --> J{Admin decision}
+  J -- Approve --> K([verification = approved<br/>mechanic may go online])
+  J -- Reject with reason --> L([verification = rejected<br/>mechanic sees the reason])
+  L --> M[Mechanic fixes the documents and resubmits]
+  M --> F
+  K --> N{Later problem?}
+  N -- Suspend with reason --> O([verification = suspended<br/>forced offline, cannot go online])
+  O -- Reinstate --> K
+  F -. every admin action .-> P[(admin_actions)]
+  J -. logged .-> P

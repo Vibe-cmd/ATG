@@ -30,7 +30,7 @@ class SplashScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const AtgLogo(size: 64),
+                  const AtgLogo(size: 88),
                   const SizedBox(height: 28),
                   if (!failed)
                     const SizedBox(

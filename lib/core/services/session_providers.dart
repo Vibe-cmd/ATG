@@ -55,6 +55,16 @@ class ProfileController extends AsyncNotifier<Profile?> {
     await future;
   }
 
+  /// Re-reads the profile without a loading state, so the router does not
+  /// bounce through the splash screen (used after the roles change).
+  Future<void> refresh() async {
+    final uid = ref.read(sessionUserIdProvider).value;
+    if (uid == null) return;
+    final result = await ref.read(profileRepositoryProvider).fetchMine(uid);
+    if (!ref.mounted) return;
+    if (result case Ok(:final value)) state = AsyncData(value);
+  }
+
   /// Saves edits and publishes the updated profile.
   Future<Result<Profile>> updateDetails({
     String? fullName,

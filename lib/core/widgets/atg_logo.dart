@@ -4,10 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../router/app_routes.dart';
 import '../theme/tokens.dart';
 
-/// The ATG mark: a gradient tile with a spanner, and the wordmark.
+/// Asset path of the official ATG logo (`requirements/ATG-logo.png`, cropped
+/// and scaled for the app).
+const atgLogoAsset = 'assets/images/atg_logo.png';
+
+/// The official ATG logo in a rounded tile, with an optional "Anytime Garage"
+/// wordmark beside it. The logo is light-on-dark, so it always sits on its own
+/// dark tile and works over the pale Glass Haven background.
 /// Long-press opens the hidden demo menu (DESIGN.md "Demo Director").
 class AtgLogo extends StatelessWidget {
-  const AtgLogo({super.key, this.size = 40, this.showWordmark = true});
+  const AtgLogo({super.key, this.size = 40, this.showWordmark = false});
 
   final double size;
   final bool showWordmark;
@@ -21,39 +27,38 @@ class AtgLogo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: size,
-              height: size,
+            DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(size * 0.35),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AtgColors.azure, AtgColors.azureLight],
-                ),
+                borderRadius: BorderRadius.circular(size * 0.28),
                 boxShadow: [
                   BoxShadow(
-                    color: AtgColors.azure.withValues(alpha: 0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    color: AtgColors.navy.withValues(alpha: 0.28),
+                    blurRadius: size * 0.4,
+                    offset: Offset(0, size * 0.14),
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.build_rounded,
-                color: Colors.white,
-                size: size * 0.55,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(size * 0.28),
+                child: Image.asset(
+                  atgLogoAsset,
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
+                ),
               ),
             ),
             if (showWordmark) ...[
               SizedBox(width: size * 0.28),
               Text(
-                'ATG',
+                'Anytime Garage',
                 style: TextStyle(
                   fontFamily: atgFontFamily,
-                  fontSize: size * 0.6,
+                  fontSize: size * 0.4,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: -size * 0.02,
+                  letterSpacing: -size * 0.012,
                   color: AtgColors.navy,
                 ),
               ),

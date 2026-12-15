@@ -10,3 +10,9 @@ List each screenshot when its screen is built. The human captures it (see `BLACK
 | S-P1-04 | 1 | OTP toast over the OTP screen | Simulated SMS arriving in-app | 5 | `screenshots/S-P1-04.png` | Captured (adb, 2026-12-15) |
 | S-P1-05 | 1 | SMS inbox with the code | Simulated SMS inbox | 5 | `screenshots/S-P1-05.png` | Captured (adb, 2026-12-15) |
 | S-P1-06 | 1 | Role switch sheet (over Home, as a client) | Role switch (Client, Admin when held) | 5 | `screenshots/S-P1-06.png` | Captured (adb, 2026-12-15) |
+| S-P2-01 | 2 | Home (client): greeting, default-vehicle chip with area and Live badge, SOS, dock, chatbot bubble | Client home screen | 5 | `screenshots/S-P2-01.png` | To capture |
+| S-P2-02 | 2 | Garage with expiry chips ("Expires in N days") | Garage and glovebox dates | 5 | `screenshots/S-P2-02.png` | To capture |
+| S-P2-03 | 2 | Live map with marker, recenter and address pill | Live location map | 5 | `screenshots/S-P2-03.png` | To capture |
+| S-P2-04 | 2 | Mechanic onboarding wizard (documents step) | Mechanic registration | 5 | `screenshots/S-P2-04.png` | To capture |
+| S-P2-05 | 2 | Admin verification queue with a pending application | Admin queue | 5 | `screenshots/S-P2-05.png` | To capture |
+| S-P2-06 | 2 | Approved mechanic dashboard with the online switch | Approved mechanic | 5 | `screenshots/S-P2-06.png` | To capture |

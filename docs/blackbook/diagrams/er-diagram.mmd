@@ -26,20 +26,35 @@ erDiagram
   VEHICLES {
     uuid id PK
     uuid owner_id FK
-    text reg_number
-    boolean is_default
+    text kind
+    text make
+    text model
+    text reg_number "unique per owner, upper-cased"
+    boolean is_default "one per owner"
+    date insurance_expiry
+    date puc_expiry
+    date service_due_date
   }
   MECHANIC_PROFILES {
     uuid user_id PK
-    text verification
-    boolean is_online
+    text workshop_name
+    text area
+    text_array specialities
+    numeric service_radius_km
+    text verification "pending, approved, rejected, suspended"
+    text reject_reason
+    boolean is_online "only when approved"
+    boolean offers_fuel_delivery
     boolean is_simulated
   }
   MECHANIC_DOCUMENTS {
     uuid id PK
     uuid mechanic_id FK
-    text doc_type
+    text doc_type "govt_id, trade_cert, selfie, workshop_licence"
+    text file_path "mechanic-docs bucket, folder = user id"
     text review_status
+    uuid reviewed_by FK
+    text note
   }
   SERVICE_REQUESTS {
     uuid id PK
@@ -100,7 +115,10 @@ erDiagram
   ADMIN_ACTIONS {
     uuid id PK
     uuid admin_id FK
-    text action
+    text action "document_approved, verification_rejected, ..."
+    text target_type
+    uuid target_id
+    text note
   }
   FUEL_PRICES {
     text fuel_type PK
