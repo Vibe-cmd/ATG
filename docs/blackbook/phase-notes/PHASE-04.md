@@ -113,7 +113,7 @@ L-022 to L-029: public broadcast channel, simulated payment, simulated trip and 
 ## 12. Open items for the human
 - The hosted project must have 0003 to 0008 (only 0001 and 0002 were there on 2026-12-16): apply them and the seed in order (`supabase/README.md`), run the four SQL tests, and record TC-P4-013.
 - Hand tests and screenshots S-P4-01 to S-P4-08 (see `PROGRESS.md`).
-- The `phase-4-done` tag marks the code; there is still no git remote.
+- The `phase-4-done` tag marks the code; the repo is now pushed to https://github.com/Vibe-cmd/ATG.
 
 
 ## Update, 2026-12-16 (hosted run)

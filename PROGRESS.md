@@ -6,7 +6,7 @@
 - **Current phase:** Phase 4 — Live job, chat and billing
 - **Phase status:** Built and verified locally (298 Dart tests, 21 SQL checks on a local PostgreSQL engine with 9 of 9 mutations caught, analyze and format clean, debug APK builds and opens on the phone). On 2026-12-16 Claude applied 0003 to 0008 and `seed/pune_seed.sql` to the hosted ATG project (`vgdljlcflhznrzkphrra`, the one `env/dev.json` points at) and ran every SQL test there: 0003 to 0008 all passed (see the session log). On 2026-12-16 the SQL tests 0005 to 0008 were re-run through the connector (all ran to the end, nothing left behind), and the client side was run on the real phone with the demo bot as the mechanic (TC-P4-016: SOS, accept, live view, chat send, cancel). **The mechanic side was not run end to end** (no approved real mechanic exists on the hosted project; creating a throw-away login there was not allowed). The phase is complete once the human has done the hand tests below with a real approved mechanic account.
 - **Next action:** Human: do the Phase 4 hand tests below and capture S-P4-01 to 08 (S-P3-01 to 06 are still to capture too; they no longer block anything). Then start Phase 5 (chatbot, emergency, fuel and media) with the Phase 5 prompt from `BUILD_PLAN.md`. Also: in the Supabase dashboard (Auth, Passwords) switch on "Leaked password protection" (advisor warning; it is an Auth setting, not SQL).
-- **Blockers:** None for the backend. The repo has no git remote, so nothing is pushed.
+- **Blockers:** None for the backend. Pushed to https://github.com/Vibe-cmd/ATG (main and the four phase tags) on 2026-12-16.
 - **Last updated:** 2026-12-16
 
 ## Phase tracker
