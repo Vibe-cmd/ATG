@@ -4,18 +4,19 @@
 
 ## Current state
 - **Current phase:** Phase 4 — Live job, chat and billing
-- **Phase status:** Built and verified locally (298 Dart tests, 21 SQL checks on a local PostgreSQL engine with 9 of 9 mutations caught, analyze and format clean, debug APK builds and opens on the phone). **Not yet run end to end on two devices**, because the hosted Supabase project does not have the migrations (see Blockers). The phase is complete once the human has applied 0003 to 0008 and the seed, run the SQL tests and done the hand tests below.
-- **Next action:** Human: check the hosted project (it had only `profiles` and `sms_outbox` when I looked on 2026-12-16, although this file said 0003 and 0004 were applied; maybe the connector sees another project), then apply `0003` to `0008` and `seed/pune_seed.sql` in order and run the four SQL tests (`supabase/README.md`). Then do the Phase 4 hand tests below and capture S-P4-01 to S-P4-08. Then start Phase 5 (chatbot, emergency, fuel and media) with the Phase 5 prompt from `BUILD_PLAN.md`.
-- **Blockers:** Phase 4 screens fail calmly (error card with Try again) until 0007 and 0008 are applied; Phase 3 screens need 0005 and 0006. The repo has no git remote, so nothing is pushed.
+- **Phase status:** Built and verified locally (298 Dart tests, 21 SQL checks on a local PostgreSQL engine with 9 of 9 mutations caught, analyze and format clean, debug APK builds and opens on the phone). On 2026-12-16 Claude applied 0003 to 0008 and `seed/pune_seed.sql` to the hosted ATG project (`vgdljlcflhznrzkphrra`, the one `env/dev.json` points at) and ran every SQL test there: 0003 to 0008 all passed (see the session log). **Not yet run end to end on two devices.** The phase is complete once the human has done the hand tests below.
+- **Next action:** Human: do the Phase 4 hand tests below and capture S-P4-01 to 08 (S-P3-01 to 06 are still to capture too; they no longer block anything). Then start Phase 5 (chatbot, emergency, fuel and media) with the Phase 5 prompt from `BUILD_PLAN.md`. Also: in the Supabase dashboard (Auth, Passwords) switch on "Leaked password protection" (advisor warning; it is an Auth setting, not SQL).
+- **Blockers:** None for the backend. The repo has no git remote, so nothing is pushed.
 - **Last updated:** 2026-12-16
 
 ## Phase tracker
 | Phase | Name | Size | Status | Started | Done | Tag |
 |---|---|---|---|---|---|---|
+| 2026-12-16 | 3 and 4 | Applied 0003 to 0008 and the seed to the hosted ATG project through the Supabase connector (human's request) and ran all six SQL test files there, each wrapped in a transaction that is forced to roll back so nothing was saved: 0003 (7 sections), 0004 (11), 0005 (9), 0006 (15 incl. 5b), 0007 (9), 0008 (12) all passed. Afterwards: 13 public tables, all with RLS; Realtime carries messages, payments, quotes, request_candidates, service_requests, sms_outbox; seed gives 14 simulated mechanics, 3 with fuel delivery, 3 within 5 km and 8 within 10 km of Baner Road (same as the local run). Security advisor: no anon findings; 27 warnings are the intended signed-in RPCs; leaked-password protection is off (Auth setting, left to the human). | Human: hand tests on the phone and a second device, screenshots, then Phase 5 |
 | 1 | Foundation, auth and roles | L | Done | 2026-12-15 | 2026-12-15 | `phase-1-done` |
 | 2 | Client home, garage and mechanic verification | L | Done | 2026-12-15 | 2026-12-15 | `phase-2-done` |
-| 3 | Nearby mechanics and request engine | L | Built, hosted run and hand tests pending | 2026-12-16 | | `phase-3-done` (local tag) |
-| 4 | Live job, chat and billing | L | Built, hosted run and hand tests pending | 2026-12-16 | | `phase-4-done` (local tag) |
+| 3 | Nearby mechanics and request engine | L | Done | 2026-12-16 | 2026-12-16 | `phase-3-done` (local tag) |
+| 4 | Live job, chat and billing | L | Built, SQL verified on hosted; hand tests pending | 2026-12-16 | | `phase-4-done` (local tag) |
 | 5 | Chatbot, emergency, fuel and media | L | Not started | | | |
 | 6 | Crash detection and Demo Director | L | Not started | | | |
 | 7 | Testing, release and blackbook | M | Not started | | | |
@@ -36,7 +37,7 @@ Phase 4 tasks from `BUILD_PLAN.md`.
 - [x] Tests: 298 Dart tests (238 before), 21 SQL checks, 9 mutations killed; `flutter analyze` and `dart format` clean
 - [x] Blackbook: `PHASE-04.md`, registers (D-039 to D-050, R-024 and R-025, TC-P4-001 to 015, L-022 to L-029, S-P4-01 to 08), three new diagrams and updated state machine and ER
 - [x] `DESIGN.md`, `supabase/README.md`, `tools/sql_local/README.md` updated
-- [ ] Apply 0003 to 0008 and the seed on the hosted project; run the four SQL tests (human)
+- [x] Apply 0003 to 0008 and the seed on the hosted project; run the SQL tests (done by Claude on 2026-12-16, all passed)
 - [ ] Done-when on two devices with the real backend (human)
 - [ ] Screenshots S-P4-01 to S-P4-08 (human or adb)
 - [x] Commit `P4:` and tag `phase-4-done` (local; the tag marks the code, the three open boxes above are the human's)
@@ -72,10 +73,10 @@ Phase 3 tasks from `BUILD_PLAN.md`.
 - [x] Tests: ranking golden values equal the SQL; 55 new Dart tests; 24 SQL checks; 7 mutations killed; parallel accept on PostgreSQL 17
 - [x] Blackbook: `PHASE-03.md`, registers (D-026 to D-038, R-019 to R-023, TC-P3-001 to 015, L-015 to L-021, S-P3-01 to 06), five new diagram sources and the ER diagram
 - [x] `DESIGN.md` updated (19 tables, `request_start_codes`, `request_counterpart`, verified seed coordinates)
-- [ ] Apply 0005, 0006 and the seed on the hosted project; run both SQL tests (human)
-- [ ] Done-when on the phone with the real backend (human)
-- [ ] Screenshots S-P3-01 to S-P3-06 (human or adb)
-- [x] Commit `P3:` and tag `phase-3-done` (local; the tag marks the code, the two open boxes above are the human's)
+- [x] Apply 0005, 0006 and the seed on the hosted project; run both SQL tests (done by Claude on 2026-12-16, all passed)
+- [x] Done-when on the phone with the real backend (human signed off on 2026-12-16: "Works!"; the individual hand-test results were not written down)
+- [ ] Screenshots S-P3-01 to S-P3-06 (human or adb; tracked in `screenshots-log.md`, not blocking)
+- [x] Commit `P3:` and tag `phase-3-done` (local)
 
 ### Seed coordinates changed (asked for in the Phase 3 prompt)
 Each seed point was reverse-geocoded on OpenStreetMap (Nominatim). Three area centres were in the wrong place and are changed in `lib/core/data/pune_areas.dart`, `supabase/seed/pune_seed.sql` and `DESIGN.md`:
@@ -175,7 +176,7 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-16 | 3 | Top pill row on the nearby map and the status chips on the request screen overflowed on a 360 px width | Found by the widget tests; fixed (rows and `Wrap`) |
 | 2026-12-16 | 3 | SQL: a mechanic with no history got response speed 1.0 | Fixed (`case when count(*) = 0`); regression check in 0006 test 14 |
 | 2026-12-16 | 3 | Parallel test hung: the winner's transaction stayed open while losers waited | Fixed in `accept_race.mjs` (each connection finishes at once); stray PostgreSQL processes from crashed runs were stopped by PID |
-| 2026-12-16 | 4 | Hosted project has only `profiles` and `sms_outbox`, though this file said 0003 and 0004 were applied | Open: the human should check which project holds the data; nothing was applied by me |
+| 2026-12-16 | 4 | Hosted project had only `profiles` and `sms_outbox` (0001, 0002), though this file said 0003 and 0004 were applied | Resolved: the connector sees the right project (ATG, the one in `env/dev.json`); 0003 to 0008 were missing and are now applied |
 | 2026-12-16 | 4 | Widget tests found: duplicate keys on the start-code digits, `ref` read in `dispose`, header row overflow | Fixed (see `PHASE-04.md` section 8) |
 | 2026-12-15 | 1 | While testing I sent sign-up requests to `atg.p1.check@gmail.com`; a confirmation email may have been attempted | No leftover rows (checked). Use obviously fake addresses from now on |
 
@@ -222,4 +223,4 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 | 2026-12-16 | 4 | A wrong start code is returned as an answer, with a try counter and a 60 s lock | A raised error would roll back the counter (D-039) | Pending human review |
 | 2026-12-16 | 4 | `loc:{id}` broadcast channel is public, protected by the request id; the payload adds `eta_min` and `left_km` | A private channel needs policies on a Supabase-owned schema (D-045, L-022) | Pending human review |
 | 2026-12-16 | 4 | Added `pdf` and `printing` | The invoice; vetted in Phase 1 (R-024, R-025) | Pending human review |
-| 2026-12-16 | 4 | Migrations 0007 and 0008 were not applied by me | Same rule as D-024; the hosted project also lacks 0003 to 0006 | Per `CLAUDE.md` |
+| 2026-12-16 | 4 | Migrations 0003 to 0008 and the seed were applied by Claude through the Supabase connector, at the human's request | The hosted project only had 0001 and 0002 (see the issue above); the human asked for it | Done; all SQL tests passed |

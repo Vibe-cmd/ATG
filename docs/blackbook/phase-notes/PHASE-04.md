@@ -112,3 +112,8 @@ L-022 to L-029: public broadcast channel, simulated payment, simulated trip and 
 - The hosted project must have 0003 to 0008 (only 0001 and 0002 were there on 2026-12-16): apply them and the seed in order (`supabase/README.md`), run the four SQL tests, and record TC-P4-013.
 - Hand tests and screenshots S-P4-01 to S-P4-08 (see `PROGRESS.md`).
 - The `phase-4-done` tag marks the code; there is still no git remote.
+
+
+## Update, 2026-12-16 (hosted run)
+The hosted project only had 0001 and 0002, so 0003 to 0008 were applied (this also settles the open finding above: the connector sees the right project, the migrations were simply missing). `0007_messages_job.test.sql` (9 checks) and `0008_billing.test.sql` (12 sections) passed there. TC-P4-013 is now Pass; TC-P4-014 (two devices) and TC-P4-015 (phone) are still open.
+SQL result on the hosted ATG project: every test file ended with its checks passing (each run inside a transaction that was forced to roll back, so nothing was saved). Hand tests on the phone and a second device are still the human's.

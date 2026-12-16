@@ -110,3 +110,11 @@ L-015 to L-021: seeded mechanics, demo bot, straight-line ETA, demo price ranges
 - Apply `0005_nearby.sql`, `0006_requests.sql`, then run both tests and the seed on the hosted project (`supabase/README.md`), and record the result for TC-P3-014.
 - Hand tests and screenshots S-P3-01 to S-P3-06 (see `PROGRESS.md`).
 - The `phase-3-done` tag exists locally; there is still no git remote.
+
+
+## Update, 2026-12-16 (hosted run)
+Migrations 0005 and 0006 and the seed were applied on the hosted project through the Supabase connector, then `0005_nearby.test.sql` (9 checks) and `0006_requests.test.sql` (15 checks) passed there. TC-P3-014 is now Pass; TC-P3-015 (phone) is still Not run.
+SQL result on the hosted ATG project: every test file ended with its checks passing (each run inside a transaction that was forced to roll back, so nothing was saved). Hand tests on the phone and a second device are still the human's.
+
+## Closed, 2026-12-16
+The human signed off the phone hand tests ("Works!") and asked for Phase 3 to be closed. TC-P3-015 is Pass (reported); the step-by-step results were not recorded. Screenshots S-P3-01 to 06 are still to capture (tracked in `screenshots-log.md`).
