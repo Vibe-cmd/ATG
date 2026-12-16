@@ -1,0 +1,11 @@
+-- 0011_revoke_fuel_trigger_execute.sql  (Phase 5, found by the security advisor
+-- after 0010 was applied to the hosted project)
+--
+-- _quotes_fuel_fixed() is a trigger function. It was left executable by anon and
+-- signed-in users through /rest/v1/rpc, unlike the other trigger helpers. A
+-- trigger needs no EXECUTE privilege when it fires (that is checked only when
+-- the trigger is created), so nobody needs it. Calling it directly does nothing
+-- ("trigger functions can only be called as triggers"), so this is tidiness,
+-- not a hole.
+-- Migrations are append-only: 0010 is left as it was applied.
+revoke execute on function public._quotes_fuel_fixed() from public, anon, authenticated;

@@ -17,9 +17,10 @@ Numbered SQL files in `migrations/`. Apply in order, either with the Supabase CL
 | `0008_billing.sql` | 4 | `quotes`, `payments`, `reviews`, `propose_quote`, `respond_quote`, `pay_request`, `submit_review`, `job_history`, `mechanic_earnings_today`, and the new `set_request_status` rule (apply by hand, see below) |
 | `0009_emergency_places.sql` | 5 | `emergency_numbers` (seeded 112, 108, 100, 101, 1033), `emergency_events` and `log_emergency_event`, `places_cache`, `admin_set_emergency_number`; adds `general` to `emergency_kind_t` (apply by hand, see below) |
 | `0010_fuel_media.sql` | 5 | `fuel_prices` (demo rates) and `admin_set_fuel_price`, `create_fuel_request`, `fuel_rate` and `fuel_fee` on `service_requests`, the fixed-price rule (replaces `set_request_status`), the `request-media` bucket with its policies and `attach_request_media` (apply by hand, see below) |
-| `0011_crash.sql` | 6 | `crash_settings`, `crash_events` |
-| `0012_demo.sql` | 6 | demo seed, reset and bot functions |
-| `0013_admin_stats.sql` | 6 (optional) | `admin_stats` |
+| `0011_revoke_fuel_trigger_execute.sql` | 5 | one `revoke` on the fuel quote trigger helper, found by the security advisor (already applied) |
+| `0012_crash.sql` | 6 (planned) | `crash_settings`, `crash_events` (`BUILD_PLAN.md` still calls it 0011) |
+| `0013_demo.sql` | 6 (planned) | demo seed, reset and bot functions (`BUILD_PLAN.md`: 0012) |
+| `0014_admin_stats.sql` | 6 (optional, planned) | `admin_stats` (`BUILD_PLAN.md`: 0013) |
 
 ## Dashboard settings to change by hand
 - Authentication, Sign In / Providers, Email: turn off "Confirm email" and press Save changes (Phase 1). To check it took effect, the public settings endpoint must report `mailer_autoconfirm: true`: `GET <SUPABASE_URL>/auth/v1/settings` with the `apikey` header. With it on, sign-up fails with `over_email_send_rate_limit` after a couple of tries.
@@ -58,7 +59,7 @@ Sign out and in again (or pull to refresh on the profile screen) and the role sw
 Local checks of these files (PGlite and a parallel run on a real PostgreSQL 17) are described in `tools/sql_local/README.md`. They are not a substitute for step 2 on the hosted project.
 
 ## Applying the Phase 5 migrations and the places seed
-Not applied by the build session (storage policies are on the "ask before" list, D-024). Do these in the SQL editor, in this order, each once:
+**Already applied to the hosted ATG project on 2026-12-16** (0009, 0010, the seed, and `0011_revoke_fuel_trigger_execute.sql`, one revoke added afterwards). Use these steps only for a fresh project. In the SQL editor, in this order, each once:
 1. They need 0001 to 0008 applied first.
 2. Paste `migrations/0009_emergency_places.sql`, **Run**. Then `migrations/0010_fuel_media.sql`.
 3. Paste `tests/0009_emergency_places.test.sql`, run it, expect `ALL PASSED`. Then `tests/0010_fuel_media.test.sql`, same. They roll back and leave no data.

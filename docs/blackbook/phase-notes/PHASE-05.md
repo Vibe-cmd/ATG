@@ -38,7 +38,7 @@ Output: the end action (`create_request`, `open_fuel_delivery`, `open_fuel_stati
 **Places**. `tools/fetch_pune_places.dart` asks Overpass for each kind separately (a combined query was too heavy), retries with a doubling pause and a second server, and writes a compact JSON file and a seed file. The demo profile reads the JSON, so the stations and the hospital card work with the network off.
 
 ## 4. Data changes
-- Migrations: `0009_emergency_places.sql`, `0010_fuel_media.sql`. Neither is applied to the hosted project (L-038).
+- Migrations: `0009_emergency_places.sql`, `0010_fuel_media.sql`, `0011_revoke_fuel_trigger_execute.sql` (one revoke, added after the security advisor flagged the trigger helper). All three and the places seed were applied to the hosted project on 2026-12-16 (L-038); the SQL tests were not run there.
 - Tables: `emergency_numbers` (5 seeded rows), `emergency_events`, `places_cache`, `fuel_prices` (2 seeded rows). `service_requests` gains `fuel_rate` and `fuel_fee`. The enum `emergency_kind_t` gains `general`. The table count stays 19 (all four were already in the 19 of `DESIGN.md`).
 - RLS: all four tables select for signed-in users (events: owner or admin); no app write grants; every write goes through a function.
 - Functions: `admin_set_emergency_number`, `log_emergency_event`, `admin_set_fuel_price`, `create_fuel_request`, `attach_request_media`; `_build_card` and `set_request_status` replaced (append-only: `create or replace` in the new file); two triggers (`service_requests_priced_fuel_order`, `quotes_fuel_fixed`).
@@ -100,7 +100,7 @@ L-030 demo fuel rates, L-031 fuel delivery and its payment, L-032 fuel types gue
 | `lib/core/services/overpass_places.dart` 191 | Endpoint failover with a doubling pause |
 
 ## 12. Open items for the human
-- Apply `0009`, `0010` and `supabase/seed/places_seed.sql` to the hosted project and run the two SQL tests (steps in `supabase/README.md`).
+- Optional: run the two SQL test files on the hosted project (they roll back). The migrations and the seed are already applied.
 - Confirm the emergency numbers for Maharashtra (R-029).
 - Hand tests (in `PROGRESS.md`) and screenshots S-P5-01 to S-P5-06.
 - Run the live photo and voice note on the phone once (switch the Demo menu to the live profile, which makes calls real, so do not tap an emergency tile).
