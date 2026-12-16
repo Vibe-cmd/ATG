@@ -129,7 +129,7 @@ Fill in during Phase 1 and keep current.
 - Demo phone model and Android version: Samsung SM-S936B, Android 17, 1080x2340
 - Emulator image: `atg_p4` (Android 36 google_apis x86_64, Pixel 6, 3 GB RAM) was created for Phase 4 and run on port 5560 (`emulator -avd atg_p4 -port 5560 -no-snapshot -no-audio -gpu swiftshader_indirect`); the other emulators belong to other sessions
 - Supabase project name and region (no keys here): "ATG", Frankfurt (eu-central-1). Config lives in the ignored `env/dev.json`
-- Migrations applied: **unverified**. The human reported 0003 and 0004 applied, but on 2026-12-16 the connector listed only `profiles` and `sms_outbox` (migrations 0001 and 0002) on project `vgdljlcflhznrzkphrra`. 0005 to 0008 are written and tested locally, not applied
+- Migrations applied: 0001 to 0008, confirmed through the connector on 2026-12-16 (the earlier list showing only 0001 and 0002 was taken before the human applied 0003 to 0008). The seed is in (14 simulated mechanics). The SQL tests on the hosted project: result not yet reported
 - SQL tools: `tools/sql_local/README.md` (PGlite and embedded PostgreSQL 17 in a scratch folder, set `ATG_SQL_TOOLS`)
 - Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker; Phase 3 added none (OSRM uses `dart:io`); Phase 4 added pdf and printing (R-024, R-025)
 - Build notes: use `flutter build apk --profile --dart-define-from-file=env/dev.json` for honest frame timings; `android/gradle.properties` has `kotlin.incremental=false`

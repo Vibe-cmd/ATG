@@ -31,7 +31,7 @@ Add a row the moment something is simulated, cut or fragile. The Limitations and
 | L-025 | 4 | Simulated mechanics | Cut | "Bot accepts" still only accepts; a seeded mechanic does not drive, chat or quote | Live job screens need a second real account for the full flow | Bot scripts in the Phase 6 Demo Director |
 | L-026 | 4 | Invoice amounts | Heuristic | The PDF prints "Rs 1,250" instead of the rupee sign | Standard PDF fonts lack the glyph | Embed a font with the glyph |
 | L-027 | 4 | Chat | Cut | Text only; no push notification when the app is closed; unread count shows while the app is open | A message can wait unseen | Push notifications (not in scope) |
-| L-028 | 4 | Migrations 0007 and 0008 on the hosted project | Fragile | Tested on the local PostgreSQL engine only; the hosted project had only `profiles` and `sms_outbox` when checked on 2026-12-16 | The hosted result is recorded only after the human applies 0003 to 0008 and runs the tests | Run them and record it (TC-P4-013) |
+| L-028 | 4 | Migrations 0007 and 0008 on the hosted project | Fragile | Applied on the hosted project (confirmed 2026-12-16); the SQL tests have passed on the local PostgreSQL engine, the hosted result is not yet reported | The hosted result is recorded only after the human runs the tests there | Run them and record it (TC-P4-013) |
 | L-029 | 4 | Earnings today | Heuristic | "Today" is the Indian calendar day; it sums payments to the mechanic, not a payout | Not accounting | A ledger is out of scope |
 
 Types: Simulated, Cut, Fragile, Heuristic.
