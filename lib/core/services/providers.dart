@@ -95,7 +95,7 @@ final paymentServiceProvider = Provider<PaymentService>((ref) {
 });
 
 final realtimeServiceProvider = Provider<RealtimeService>(
-  (ref) => SupabaseRealtimeService(),
+  (ref) => SupabaseRealtimeService(ref.watch(supabaseClientProvider)),
 );
 
 final simImpactSensorProvider = Provider<SimulatedImpactSensor>((ref) {

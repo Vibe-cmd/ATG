@@ -1,0 +1,35 @@
+%% DFD level 2: billing (Phase 4).
+flowchart LR
+  Mech[/Mechanic/]
+  Cli[/Client/]
+  P1((1 Build quote))
+  P2((2 Answer quote))
+  P3((3 Complete job))
+  P4((4 Simulated payment))
+  P5((5 Review))
+  P6((6 History and invoice))
+  D1[(quotes)]
+  D2[(service_requests)]
+  D3[(payments)]
+  D4[(reviews)]
+  D5[(mechanic_profiles)]
+  Mech -- "lines: label, qty, price" --> P1
+  P1 -- "propose_quote: server totals" --> D1
+  D1 -- "proposed quote" --> P2
+  Cli -- "accept or decline" --> P2
+  P2 -- "respond_quote" --> D1
+  D1 -- "accepted?" --> P3
+  Mech -- "mark done" --> P3
+  P3 -- "set_request_status completed" --> D2
+  D1 -- "accepted total" --> P4
+  Cli -- "method" --> P4
+  P4 -- "pay_request: amount from quote, receipt no." --> D3
+  Cli -- "stars, comment" --> P5
+  P5 -- "submit_review" --> D4
+  P5 -- "rating_avg, jobs_count" --> D5
+  D2 --> P6
+  D1 --> P6
+  D3 --> P6
+  D4 --> P6
+  P6 -- "job_history, invoice PDF, today's earnings" --> Cli
+  P6 --> Mech

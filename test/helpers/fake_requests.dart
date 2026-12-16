@@ -235,6 +235,41 @@ class FakeRequestRepository implements RequestRepository {
 
   _Row _row(String id) => _rows.firstWhere((r) => r.request.id == id);
 
+  /// Every request this fake holds, for the job fake's history.
+  List<ServiceRequest> get allRequests => [for (final r in _rows) r.request];
+
+  /// The start code of one request, as the client's card would show it.
+  String? startCodeOf(String requestId) => _row(requestId).startCode;
+
+  /// Moves a request to [status] (the job rules live in `FakeJobRepository`).
+  void moveTo(String requestId, RequestStatus status) {
+    final row = _row(requestId);
+    final old = row.request;
+    final now = DateTime.now();
+    row.request = ServiceRequest(
+      id: old.id,
+      clientId: old.clientId,
+      mechanicId: old.mechanicId,
+      vehicleId: old.vehicleId,
+      kind: old.kind,
+      problem: old.problem,
+      status: status,
+      position: old.position,
+      description: old.description,
+      addressText: old.addressText,
+      searchRadiusKm: old.searchRadiusKm,
+      escalationLevel: old.escalationLevel,
+      estMin: old.estMin,
+      estMax: old.estMax,
+      createdAt: old.createdAt,
+      acceptedAt: old.acceptedAt,
+      arrivedAt: status == RequestStatus.arrived ? now : old.arrivedAt,
+      startedAt: status == RequestStatus.inService ? now : old.startedAt,
+      completedAt: status == RequestStatus.completed ? now : old.completedAt,
+    );
+    _notify();
+  }
+
   /// Accepts as [mechanicId] (tests act as other mechanics through this).
   Result<void> acceptAs(String requestId, String mechanicId) {
     final row = _row(requestId);

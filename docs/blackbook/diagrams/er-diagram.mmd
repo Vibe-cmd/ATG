@@ -75,6 +75,8 @@ erDiagram
   REQUEST_START_CODES {
     uuid request_id PK
     text code "four digits, readable by the client only"
+    int attempts "wrong tries, reset on lock"
+    timestamptz locked_until "set after 5 wrong tries"
   }
   REQUEST_CANDIDATES {
     uuid request_id PK
@@ -88,23 +90,34 @@ erDiagram
     uuid id PK
     uuid request_id FK
     uuid sender_id FK
+    text body "1 to 1000 characters"
+    text kind "text"
+    timestamptz sent_at
+    timestamptz read_at "set when the other party reads"
   }
   QUOTES {
     uuid id PK
     uuid request_id FK
-    numeric total
-    text status
+    uuid mechanic_id FK
+    jsonb items "label, qty, price"
+    numeric total "added up by the server"
+    text status "proposed, accepted, rejected; one live quote per request"
   }
   PAYMENTS {
     uuid id PK
-    uuid request_id FK
-    text method
-    numeric amount
+    uuid request_id FK "unique"
+    uuid payer_id FK
+    text method "upi, card, cash"
+    numeric amount "taken from the accepted quote"
+    text receipt_no "unique, ATG-YYMMDD-NNNN"
+    timestamptz paid_at
   }
   REVIEWS {
     uuid id PK
-    uuid request_id FK
-    int rating
+    uuid request_id FK "unique"
+    uuid mechanic_id FK
+    int rating "1 to 5"
+    text comment
   }
   EMERGENCY_EVENTS {
     uuid id PK

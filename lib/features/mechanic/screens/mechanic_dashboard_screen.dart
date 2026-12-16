@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/mechanic.dart';
 import '../../../core/models/request_models.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/job_providers.dart';
 import '../../../core/services/mechanic_providers.dart';
 import '../../../core/services/request_providers.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/invoice.dart';
 import '../../../core/utils/result.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../../core/widgets/verification_widgets.dart';
@@ -113,6 +115,11 @@ class _MechanicDashboardScreenState
                       label: 'Switch role',
                       icon: Icons.swap_horiz_rounded,
                       onTap: () => showRoleSwitchSheet(context),
+                    ),
+                    GlassPill(
+                      label: 'Job history',
+                      icon: Icons.history_rounded,
+                      onTap: () => context.push(AppRoutes.mechanicHistory),
                     ),
                     GlassPill(
                       label: 'My profile',
@@ -321,7 +328,7 @@ class _Body extends StatelessWidget {
   }
 }
 
-class _OnlineCard extends StatelessWidget {
+class _OnlineCard extends ConsumerWidget {
   const _OnlineCard({
     required this.mechanic,
     required this.toggling,
@@ -335,7 +342,7 @@ class _OnlineCard extends StatelessWidget {
   final ValueChanged<bool> onToggle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -399,8 +406,11 @@ class _OnlineCard extends StatelessWidget {
               child: KvTile(label: 'Jobs', value: '${mechanic.jobsCount}'),
             ),
             const SizedBox(width: 8),
-            const Expanded(
-              child: KvTile(label: 'Today', value: '₹0'),
+            Expanded(
+              child: KvTile(
+                label: 'Today',
+                value: rupeeText(ref.watch(earningsTodayProvider).value ?? 0),
+              ),
             ),
           ],
         ),
@@ -470,7 +480,7 @@ class _IncomingState extends ConsumerState<_Incoming> {
       children: [
         if (job != null) ...[
           GlassCard(
-            onTap: () => context.push(AppRoutes.mechanicRequest(job.id)),
+            onTap: () => context.push(AppRoutes.mechanicJob(job.id)),
             semanticLabel: 'Open your active job',
             child: Row(
               children: [

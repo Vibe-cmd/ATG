@@ -1,15 +1,19 @@
 import 'package:atg/app.dart';
 import 'package:atg/core/config/app_config.dart';
 import 'package:atg/core/services/garage_providers.dart';
+import 'package:atg/core/services/job_providers.dart';
 import 'package:atg/core/services/mechanic_providers.dart';
 import 'package:atg/core/services/providers.dart';
 import 'package:atg/core/services/request_providers.dart';
+import 'package:atg/core/services/realtime_service.dart';
+import 'package:atg/core/services/routing_service.dart';
 import 'package:atg/core/services/session_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_jobs.dart';
 import 'fake_requests.dart';
 import 'fakes.dart';
 
@@ -26,6 +30,12 @@ class AppHarness {
   /// The mechanics the nearby map and the request fakes know about.
   late final nearbyRepo = FakeNearbyRepository(sampleMechanics());
   late final requestRepo = FakeRequestRepository(backend, nearbyRepo.mechanics);
+
+  /// The job rules (chat, quotes, payments) in memory.
+  late final jobRepo = FakeJobRepository(backend, requestRepo);
+
+  /// What the broadcast channel carried, and a way to inject positions.
+  final realtime = InMemoryRealtimeService();
 
   List<Override> get overrides => [
     appConfigProvider.overrideWithValue(
@@ -47,6 +57,11 @@ class AppHarness {
     documentImageSourceProvider.overrideWithValue(FakeImageSource()),
     nearbyRepositoryProvider.overrideWithValue(nearbyRepo),
     requestRepositoryProvider.overrideWithValue(requestRepo),
+    jobRepositoryProvider.overrideWithValue(jobRepo),
+    realtimeServiceProvider.overrideWithValue(realtime),
+    jobRoutingServiceProvider.overrideWithValue(
+      const StraightLineRoutingService(),
+    ),
   ];
 
   Future<void> pump(WidgetTester tester) async {

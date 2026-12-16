@@ -26,6 +26,9 @@ From the repo root:
 # Migrations 0001 to 0006, then the two Phase 3 tests
 node tools/sql_local/run.mjs . 6 supabase/tests/0005_nearby.test.sql supabase/tests/0006_requests.test.sql
 
+# Migrations 0001 to 0008, then the two Phase 4 tests
+node tools/sql_local/run.mjs . 8 supabase/tests/0007_messages_job.test.sql supabase/tests/0008_billing.test.sql
+
 # Add the seed, then your own checks
 node tools/sql_local/run.mjs . 6 --seed supabase/seed/pune_seed.sql
 

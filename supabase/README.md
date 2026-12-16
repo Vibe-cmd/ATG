@@ -13,6 +13,8 @@ Numbered SQL files in `migrations/`. Apply in order, either with the Supabase CL
 | `0004_mechanics_admin.sql` | 2 | `mechanic_profiles`, `mechanic_documents`, `admin_actions`, buckets `mechanic-docs` and `avatars` with their storage policies, mechanic and admin RPCs (apply by hand, see below) |
 | `0005_nearby.sql` | 3 | `haversine_km`, `nearby_mechanics` and its ranking helper (apply by hand, see below) |
 | `0006_requests.sql` | 3 | `service_requests`, `request_candidates`, `request_start_codes`, the request RPCs (`create_request`, `accept_request`, `decline_request`, `escalate_request`, `cancel_request`, `set_request_status`, `request_counterpart`, `demo_bot_act`) (apply by hand, see below) |
+| `0007_messages_job.sql` | 4 | `messages`, `send_message`, `mark_messages_read`, `verify_start_otp` (with the 5-try lock), `save_mechanic_position` (apply by hand, see below) |
+| `0008_billing.sql` | 4 | `quotes`, `payments`, `reviews`, `propose_quote`, `respond_quote`, `pay_request`, `submit_review`, `job_history`, `mechanic_earnings_today`, and the new `set_request_status` rule (apply by hand, see below) |
 | `0007_messages_job.sql` | 4 | `messages`, `verify_start_otp` |
 | `0008_billing.sql` | 4 | `quotes`, `payments`, `reviews` |
 | `0009_emergency_places.sql` | 5 | `emergency_events`, `emergency_numbers`, `places_cache` |
@@ -46,6 +48,14 @@ Sign out and in again (or pull to refresh on the profile screen) and the role sw
 3. Paste `seed/pune_seed.sql` and run it. It adds 14 simulated mechanics (online, approved, `is_simulated`), the client Aarav Kulkarni with a Swift, and puts every simulated mechanic back online, so run it again before a demo. It is safe to repeat. Afterwards, in Table editor, `mechanic_profiles` should have 14 rows with `is_simulated` true and 3 with `offers_fuel_delivery`.
 4. Realtime: migration 0006 adds `service_requests` and `request_candidates` to the `supabase_realtime` publication. Check under **Database, Publications** that both are listed. If Realtime is off the app polls every 4 s, so it still works, only slower.
 5. Mechanic accounts you create yourself still need an admin approval before they receive cards.
+
+## Applying the Phase 4 migrations
+1. They need 0001 to 0006 applied first (the hosted project had only 0001 and 0002 when checked on 2026-12-16; apply 0003 to 0006 and the seed first, as above).
+2. **SQL Editor**, paste `migrations/0007_messages_job.sql`, **Run**. Then `migrations/0008_billing.sql`. Each once, in this order.
+3. Paste `tests/0007_messages_job.test.sql`, run it, expect `ALL PASSED`. Then `tests/0008_billing.test.sql`, same. They roll back and leave no data.
+4. Realtime: 0007 adds `messages` and 0008 adds `quotes` and `payments` to the `supabase_realtime` publication. Check under **Database, Publications**. The live location needs nothing: it is a broadcast channel, not a table.
+
+`0007_messages_job.test.sql` (9 checks) covers who reads messages, sending only while the job is active, read marks, the start-code lock and the single-party rule. `0008_billing.test.sql` (12 sections) covers who reads quotes and payments, line validation and server totals, one live quote, the completed rule, one payment per job with the quoted amount, reviews and rating updates, history and earnings. Run locally on 2026-12-16 (all passed, 9 of 9 mutations caught); not yet on the hosted project.
 
 Local checks of these files (PGlite and a parallel run on a real PostgreSQL 17) are described in `tools/sql_local/README.md`. They are not a substitute for step 2 on the hosted project.
 

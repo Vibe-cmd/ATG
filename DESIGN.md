@@ -218,7 +218,7 @@ sequenceDiagram
 ```
 
 ### Request state machine
-`searching` → `accepted` → `en_route` → `arrived` → `in_service` → `completed`. Side exits: `cancelled` (client or system) and `expired` (no mechanic after escalation). Only the assigned mechanic can move forward, enforced in `set_request_status`. `in_service` is entered only through `verify_start_otp`. `completed` requires any proposed quote to be accepted.
+`searching` → `accepted` → `en_route` → `arrived` → `in_service` → `completed`. Side exits: `cancelled` (client or system) and `expired` (no mechanic after escalation). Only the assigned mechanic can move forward, enforced in `set_request_status`. `in_service` is entered only through `verify_start_otp`. `completed` requires an accepted quote when any quote exists (rule in `0008_billing.sql`, D-040); a job with no quote can finish with no bill.
 
 ### Escalation
 Timer runs in the client app and calls `escalate_request`. Defaults: 90 s, radius 5 km then 10 km. Level 0 searching, level 1 radius widened, level 2 offer tow or helpline (request stays open until the client cancels). The Demo Director shortens the timer.
@@ -237,11 +237,11 @@ Enums: `role_t` (client, mechanic, admin), `verification_t` (pending, approved, 
 | `mechanic_documents` | id, mechanic_id, doc_type, file_path, review_status, reviewed_by, reviewed_at, note | mechanic_id to mechanic_profiles |
 | `service_requests` | id, client_id, vehicle_id, mechanic_id (null until accept), kind, problem, description, triage_note jsonb, photo_path, voice_path, client_lat, client_lng, address_text, status, search_radius_km, escalation_level, est_min, est_max, fuel_type, fuel_litres, fuel_amount, created_at, accepted_at, arrived_at, started_at, completed_at, cancelled_reason | links client, vehicle, mechanic |
 | `request_candidates` | request_id, mechanic_id (composite key), distance_km, score, card jsonb, notified_at, response, responded_at | card holds only approximate data: first name, vehicle make, model and fuel (no registration), distance rounded to 0.1 km, position rounded to 0.01 degree, locality text, estimate, triage chips |
-| `request_start_codes` | request_id (primary key), code (four digits), created_at | Added in Phase 3 (D-029). The start code is not a column of `service_requests` because the assigned mechanic can read that row and Realtime streams whole rows; only the client may read this table, nobody writes it directly. `accept_request` creates the code; `verify_start_otp` (Phase 4) checks it |
-| `messages` | id, request_id, sender_id, body, kind, sent_at, read_at | request_id to service_requests |
-| `quotes` | id, request_id, mechanic_id, items jsonb, total, status, created_at | request_id |
-| `payments` | id, request_id, payer_id, method, amount, status, receipt_no, paid_at | request_id |
-| `reviews` | id, request_id (unique), reviewer_id, mechanic_id, rating 1 to 5, comment, created_at | request_id |
+| `request_start_codes` | request_id (primary key), code (four digits), attempts, locked_until, created_at | Added in Phase 3 (D-029); `attempts` and `locked_until` added in Phase 4 (D-039). The start code is not a column of `service_requests` because the assigned mechanic can read that row and Realtime streams whole rows; only the client may read this table, nobody writes it directly. `accept_request` creates the code; `verify_start_otp` checks it: a wrong code is an answer with the tries left, and five wrong codes lock the job for 60 s |
+| `messages` | id, request_id, sender_id, body (1 to 1000 characters), kind (`text`), sent_at, read_at | request_id to service_requests. Written only by `send_message` (parties of an active job); `mark_messages_read` sets `read_at` for the other party's messages |
+| `quotes` | id, request_id, mechanic_id, items jsonb (`label`, `qty`, `price`; 1 to 10 lines), total (added up by the server), status (`proposed`, `accepted`, `rejected`), created_at, responded_at | request_id. One live (proposed or accepted) quote per request (D-041) |
+| `payments` | id, request_id (unique), payer_id, method (`upi`, `card`, `cash`), amount (taken from the accepted quote), status, receipt_no (unique, `ATG-YYMMDD-NNNN`), paid_at | request_id. Simulated: no money moves (D-042, L-023) |
+| `reviews` | id, request_id (unique), reviewer_id, mechanic_id, rating 1 to 5, comment (up to 500 characters), created_at | request_id. `submit_review` also updates the mechanic's `rating_avg` and `jobs_count` |
 | `emergency_events` | id, user_id, kind, source, lat, lng, created_at | user_id |
 | `crash_settings` | user_id, enabled, preset, threshold_g, stillness_seconds, countdown_seconds, require_driving, min_speed_kmh, alert_contact, auto_open_sos, updated_at | user_id |
 | `crash_events` | id, user_id, peak_g, stillness_ok, outcome, request_id, created_at | user_id, request_id |
@@ -252,7 +252,7 @@ Enums: `role_t` (client, mechanic, admin), `verification_t` (pending, approved, 
 | `admin_actions` | id, admin_id, action, target_type, target_id, note, created_at | audit log |
 
 ### RPC functions (all rules live here)
-`nearby_mechanics`, `create_request`, `accept_request`, `decline_request`, `escalate_request`, `set_request_status`, `request_counterpart` (the other party's name, phone, vehicle with registration and exact pin; refuses until a mechanic has accepted and then answers only the client and the assigned mechanic), `verify_start_otp`, `propose_quote`, `respond_quote`, `pay_request`, `cancel_request`, `submit_review`, `admin_review_document`, `admin_set_verification`, `admin_stats`, `demo_bot_act` (acts only on requests whose mechanic has `is_simulated = true`), `demo_seed`, `demo_reset` (admin only).
+`nearby_mechanics`, `create_request`, `accept_request`, `decline_request`, `escalate_request`, `set_request_status`, `request_counterpart` (the other party's name, phone, vehicle with registration and exact pin; refuses until a mechanic has accepted and then answers only the client and the assigned mechanic), `verify_start_otp`, `send_message`, `mark_messages_read`, `save_mechanic_position`, `propose_quote`, `respond_quote`, `pay_request`, `cancel_request`, `submit_review`, `job_history` (the caller's finished jobs with bill, payment and rating, as client or as mechanic), `mechanic_earnings_today`, `admin_review_document`, `admin_set_verification`, `admin_stats`, `demo_bot_act` (acts only on requests whose mechanic has `is_simulated = true`), `demo_seed`, `demo_reset` (admin only).
 
 ### Row level security (RLS on every table)
 | Table | Who can read | Who can write |
@@ -276,7 +276,7 @@ Storage: `mechanic-docs` private (5 MB, images only; a mechanic reads, uploads a
 
 ### Realtime channels
 - Postgres changes: `service_requests` (filters by `client_id`, `mechanic_id` or `id`), `request_candidates` (by `mechanic_id`), `messages` (by `request_id`), `sms_outbox` (by `to_user_id`).
-- Broadcast: `loc:{request_id}` with `{role, lat, lng, speed, ts}` every 2 s. Live location is not written to the database every tick. The mechanic's last known point is saved to `mechanic_profiles` every 15 s.
+- Broadcast: `loc:{request_id}` with `{role, lat, lng, speed, ts, eta_min, left_km}` every 2 s (the mechanic's message carries the ETA and the distance left, so the client's ETA falls as the marker moves). The channel is public and protected only by the unguessable request id (D-045, L-022). Live location is not written to the database every tick. The mechanic's last known point is saved to `mechanic_profiles` every 15 s.
 
 ### Chatbot design
 A JSON decision tree in `assets/chatbot/flows.json`. Node: `{id, text, options:[{label, next, tag}], action}`. Tags collect into a triage note: `{problem, symptoms[], likely_cause}`. A small rule table maps tag combinations to a likely cause ("clicks, no crank" gives "Likely dead battery"). End actions: `create_request` (prefilled), `open_fuel_delivery`, `open_emergency`, `show_steps`. Flows: won't start, flat tyre, out of fuel, accident, warning light. General guidance only, with a line that it does not replace professional help.
@@ -289,7 +289,7 @@ State machine in `lib/features/crash/domain/crash_detector.dart`: `idle` → `ca
 
 ### Demo Director
 Hidden panel (`/demo`, long-press the logo). Sections:
-- **Environment:** simulation profile switch, set simulated position (map tap or preset Pune places), time warp (x1, x5, x10), escalation timer length, reset and reseed data.
+- **Environment:** simulation profile switch, set simulated position (map tap or preset Pune places), time warp (x1, x5, x10; built in Phase 4, scales the simulated mechanic's speed so the ETA falls faster), escalation timer length, reset and reseed data.
 - **Bots:** spawn or remove simulated mechanics, make a bot accept the current request, set a bot's response delay.
 - **Triggers:** simulate impact, force "no one accepts", send a fake SMS, mark pending mechanic as submitted.
 - **Scenes** (one tap loads accounts, position and data):

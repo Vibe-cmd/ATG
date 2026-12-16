@@ -1,5 +1,5 @@
-%% Request lifecycle. Phase 3 builds searching, accepted and the cancel exits;
-%% later states are driven by set_request_status and verify_start_otp (Phase 4).
+%% Request lifecycle. Phase 3 built searching, accepted and the cancel exits;
+%% Phase 4 drives the later states with set_request_status and verify_start_otp.
 stateDiagram-v2
   [*] --> searching: create_request
   searching --> searching: escalate_request (level 0 to 1: radius 5 to 10 km, level 1 to 2: tow or helpline offer)
@@ -10,8 +10,8 @@ stateDiagram-v2
   en_route --> arrived: set_request_status (assigned mechanic)
   en_route --> cancelled: cancel_request (client)
   arrived --> cancelled: cancel_request (client, before the start code)
-  arrived --> in_service: verify_start_otp (Phase 4, needs the client's code)
-  in_service --> completed: set_request_status (assigned mechanic)
+  arrived --> in_service: verify_start_otp (the client's 4-digit code; 5 wrong tries lock it for 60 s)
+  in_service --> completed: set_request_status (assigned mechanic; needs an accepted quote if one was sent)
   completed --> [*]
   cancelled --> [*]
   searching --> expired: unused in Phase 3 (D-032)

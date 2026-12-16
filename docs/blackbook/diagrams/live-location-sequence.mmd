@@ -1,0 +1,21 @@
+%% Live tracking (Phase 4): who sends what, how often, and what is stored.
+sequenceDiagram
+  autonumber
+  participant M as Mechanic app
+  participant R as Supabase Realtime (loc:{request_id})
+  participant C as Client app
+  participant DB as Postgres
+  M->>DB: rpc set_request_status(en_route)
+  DB-->>C: realtime: status en_route
+  Note over M: SimMover ticks once a second along the OSRM route (or straight line); time warp scales the speed
+  loop every 2 s
+    M-)R: broadcast {role, lat, lng, speed, ts, eta_min, left_km}
+    R-)C: position (marker glides over 1.8 s, ETA pill updates)
+  end
+  loop every 15 s
+    M->>DB: rpc save_mechanic_position(lat, lng)
+  end
+  Note over C: No fix for 12 s shows "Signal lost"
+  M->>DB: rpc set_request_status(arrived)
+  DB-->>C: status arrived, start code card appears
+  M->>R: leave channel

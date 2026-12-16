@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/request_models.dart';
-import '../utils/log.dart';
 import '../utils/result.dart';
 import 'failure_mapper.dart';
+import 'realtime_watch.dart';
 
 /// Requests and the cards offered to mechanics. Every rule lives in the
 /// database functions (migration 0006); this class only calls them.
@@ -218,67 +218,19 @@ class SupabaseRequestRepository implements RequestRepository {
     },
   );
 
-  /// Loads once, reloads on every change to the table, and reloads again when
-  /// the Realtime subscription is confirmed (a row written while Realtime was
-  /// still connecting would be missed otherwise; see D-016). If Realtime
-  /// cannot connect, a slow timer keeps the data fresh.
+  /// A table watch on this repository's client (see [watchPostgres]).
   Stream<T> _watch<T>({
     required String channel,
     required String table,
     required String filterColumn,
     required String filterValue,
     required Future<T> Function() load,
-  }) {
-    late final StreamController<T> controller;
-    RealtimeChannel? realtime;
-    Timer? fallback;
-
-    Future<void> reload() async {
-      try {
-        final value = await load();
-        if (!controller.isClosed) controller.add(value);
-      } on Object catch (e) {
-        log('request', '$table load failed: ${e.runtimeType}');
-        if (!controller.isClosed) controller.addError(e);
-      }
-    }
-
-    controller = StreamController<T>(
-      onListen: () {
-        reload();
-        realtime = _client
-            .channel(channel)
-            .onPostgresChanges(
-              event: PostgresChangeEvent.all,
-              schema: 'public',
-              table: table,
-              filter: PostgresChangeFilter(
-                type: PostgresChangeFilterType.eq,
-                column: filterColumn,
-                value: filterValue,
-              ),
-              callback: (_) => reload(),
-            )
-            .subscribe((status, error) {
-              if (status == RealtimeSubscribeStatus.subscribed) {
-                fallback?.cancel();
-                fallback = null;
-                reload();
-              } else if (status == RealtimeSubscribeStatus.channelError ||
-                  status == RealtimeSubscribeStatus.timedOut) {
-                fallback ??= Timer.periodic(
-                  const Duration(seconds: 4),
-                  (_) => reload(),
-                );
-              }
-            });
-      },
-      onCancel: () async {
-        fallback?.cancel();
-        final c = realtime;
-        if (c != null) await _client.removeChannel(c);
-      },
-    );
-    return controller.stream;
-  }
+  }) => watchPostgres<T>(
+    client: _client,
+    channel: channel,
+    table: table,
+    filterColumn: filterColumn,
+    filterValue: filterValue,
+    load: load,
+  );
 }

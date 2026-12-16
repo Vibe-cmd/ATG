@@ -2,15 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/models/request_models.dart';
 import '../../../core/models/vehicle.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/garage_providers.dart';
+import '../../../core/services/job_providers.dart';
 import '../../../core/services/location_providers.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/providers.dart';
+import '../../../core/services/request_providers.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/invoice.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../garage/widgets/vehicle_card.dart' show vehicleIcon;
 import '../../inbox/providers/inbox_providers.dart';
@@ -84,6 +88,7 @@ class HomeScreen extends ConsumerWidget {
                         onTap: () => context.push(AppRoutes.garage),
                         onLive: () => context.push(AppRoutes.mapLive),
                       ),
+                      const _JobBanner(),
                       Expanded(
                         child: Center(
                           child: FittedBox(
@@ -141,6 +146,80 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Above the SOS button: the request in progress, or a bill waiting to be
+/// paid, and a way to the history. Hidden while there is nothing to show.
+class _JobBanner extends ConsumerWidget {
+  const _JobBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(activeRequestProvider).value;
+    final unpaid = active == null ? ref.watch(payableJobProvider).value : null;
+
+    Widget? card;
+    if (active != null) {
+      card = GlassCard(
+        key: const ValueKey('home-active-request'),
+        onTap: () => context.push(AppRoutes.request(active.id)),
+        semanticLabel: 'Open your request in progress',
+        child: Row(
+          children: [
+            const Icon(Icons.build_circle_rounded, color: AtgColors.ok),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                active.status == RequestStatus.searching
+                    ? 'Looking for a mechanic'
+                    : 'Your request: ${active.status.label}',
+                style: AtgText.title(size: 16),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AtgColors.mute),
+          ],
+        ),
+      );
+    } else if (unpaid != null) {
+      card = GlassCard(
+        key: const ValueKey('home-unpaid-job'),
+        onTap: () => context.push(AppRoutes.requestPay(unpaid.requestId)),
+        semanticLabel: 'Pay for your finished job',
+        child: Row(
+          children: [
+            const Icon(Icons.payments_rounded, color: AtgColors.warn),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Pay ${rupeeText(unpaid.total ?? 0)} for your last job',
+                style: AtgText.title(size: 16),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AtgColors.mute),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?card,
+          if (card != null) const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: GlassPill(
+              label: 'History',
+              icon: Icons.history_rounded,
+              onTap: () => context.push(AppRoutes.history),
+            ),
+          ),
+        ],
       ),
     );
   }

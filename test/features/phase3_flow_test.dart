@@ -464,6 +464,7 @@ void main() {
       );
       await AppHarness.settle(tester);
 
+      // The offer card hands over to the job screen with the unlocked details.
       expect(find.text('You have the job'), findsOneWidget);
       expect(find.text('Aarav Shah'), findsOneWidget);
       expect(find.text('MH12 AB 4521'), findsOneWidget);

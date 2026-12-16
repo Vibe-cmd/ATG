@@ -8,6 +8,7 @@ import '../../../core/data/pune_areas.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/backend_service.dart';
 import '../../../core/services/location_service.dart';
+import '../../../core/services/job_providers.dart';
 import '../../../core/services/providers.dart';
 import '../../../core/services/request_providers.dart';
 import '../../../core/services/session_providers.dart';
@@ -234,6 +235,35 @@ class _DemoMenuScreenState extends ConsumerState<DemoMenuScreen> {
                     Switch(
                       value: reduce,
                       onChanged: ref.read(reduceEffectsProvider.notifier).set,
+                    ),
+                  ],
+                ),
+              ),
+              const _Section('Time warp'),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Speeds up the simulated mechanic’s drive so a long trip '
+                      'fits a short demo. The ETA stays honest: it falls '
+                      'faster too.',
+                      style: AtgText.caption(size: 12.5),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final w in const [1.0, 5.0, 10.0])
+                          QuickReplyChip(
+                            key: ValueKey('warp-${w.round()}'),
+                            label: 'x${w.round()}',
+                            selected: ref.watch(timeWarpProvider) == w,
+                            onTap: () =>
+                                ref.read(timeWarpProvider.notifier).set(w),
+                          ),
+                      ],
                     ),
                   ],
                 ),

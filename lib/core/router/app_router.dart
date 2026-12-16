@@ -9,19 +9,25 @@ import '../../features/auth/screens/otp_screen.dart';
 import '../../features/auth/screens/signup_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/welcome_screen.dart';
+import '../../features/billing/screens/payment_screen.dart';
+import '../../features/chat/screens/chat_screen.dart';
 import '../../features/demo/screens/demo_menu_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
 import '../../features/garage/screens/garage_screen.dart';
 import '../../features/garage/screens/vehicle_screen.dart';
+import '../../features/history/screens/history_detail_screen.dart';
+import '../../features/history/screens/history_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/inbox/screens/inbox_screen.dart';
 import '../../features/map/screens/live_map_screen.dart';
 import '../../features/map/screens/map_spike_screen.dart';
 import '../../features/mechanics/screens/nearby_mechanics_screen.dart';
 import '../../features/mechanic/screens/mechanic_dashboard_screen.dart';
+import '../../features/mechanic/screens/mechanic_job_screen.dart';
 import '../../features/mechanic/screens/mechanic_profile_screen.dart';
 import '../../features/mechanic/screens/mechanic_request_screen.dart';
 import '../../features/mechanic/screens/onboarding_screen.dart';
+import '../../features/mechanic/screens/quote_builder_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/requests/screens/request_builder_screen.dart';
 import '../../features/requests/screens/request_screen.dart';
@@ -115,6 +121,53 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id',
         builder: (_, state) =>
             RequestScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/chat',
+        builder: (_, state) =>
+            ChatScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/pay',
+        builder: (_, state) =>
+            PaymentScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.history,
+        builder: (_, _) => const HistoryScreen(asMechanic: false),
+      ),
+      GoRoute(
+        path: '/history/:id',
+        builder: (_, state) => HistoryDetailScreen(
+          requestId: state.pathParameters['id']!,
+          asMechanic: false,
+        ),
+      ),
+      GoRoute(
+        path: '/m/job/:id',
+        builder: (_, state) =>
+            MechanicJobScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/m/job/:id/chat',
+        builder: (_, state) =>
+            ChatScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/m/job/:id/quote',
+        builder: (_, state) =>
+            QuoteBuilderScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.mechanicHistory,
+        builder: (_, _) => const HistoryScreen(asMechanic: true),
+      ),
+      GoRoute(
+        path: '/m/history/:id',
+        builder: (_, state) => HistoryDetailScreen(
+          requestId: state.pathParameters['id']!,
+          asMechanic: true,
+        ),
       ),
       GoRoute(
         path: '/m/request/:id',

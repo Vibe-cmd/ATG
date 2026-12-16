@@ -28,6 +28,17 @@ abstract final class AppRoutes {
   /// The searching, accepted and live-job screen of one request.
   static String request(String id) => '/request/$id';
 
+  /// The chat of one job (client side).
+  static String requestChat(String id) => '/request/$id/chat';
+
+  /// The payment screen of a finished job (client side).
+  static String requestPay(String id) => '/request/$id/pay';
+
+  static const history = '/history';
+
+  /// A finished job in the client's history.
+  static String historyEntry(String id) => '/history/$id';
+
   /// `id` is a vehicle id, or `new` for the add form.
   static String vehicle(String id) => '/garage/vehicle/$id';
 
@@ -38,6 +49,13 @@ abstract final class AppRoutes {
 
   /// A mechanic's view of one request: the offer card, then the unlocked job.
   static String mechanicRequest(String id) => '/m/request/$id';
+
+  /// The mechanic's working screen for an accepted job.
+  static String mechanicJob(String id) => '/m/job/$id';
+  static String mechanicJobChat(String id) => '/m/job/$id/chat';
+  static String mechanicJobQuote(String id) => '/m/job/$id/quote';
+  static const mechanicHistory = '/m/history';
+  static String mechanicHistoryEntry(String id) => '/m/history/$id';
 
   // Admin
   static const adminQueue = '/a/queue';
@@ -65,11 +83,7 @@ const futureRoutes = <FutureRoute>[
   FutureRoute('/fuel/delivery', 'Fuel delivery', 5),
   FutureRoute('/emergency', 'Emergency', 5),
   FutureRoute('/chatbot', 'Chatbot', 5),
-  FutureRoute('/history', 'History', 4),
-  FutureRoute('/history/:id', 'Job details', 4),
   FutureRoute('/settings/crash', 'Crash detection', 6),
-  FutureRoute('/m/job/:id', 'Active job', 4),
-  FutureRoute('/m/history', 'Mechanic history', 4),
   FutureRoute('/a/analytics', 'Analytics', 6),
   FutureRoute('/a/requests', 'All requests', 6),
   FutureRoute('/a/master', 'Master data', 5),

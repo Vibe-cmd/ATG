@@ -9,11 +9,12 @@ import '../../../core/services/providers.dart';
 import '../../../core/services/request_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/utils/phone_mask.dart';
 import '../../../core/utils/result.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../auth/widgets/auth_scaffold.dart' show ErrorCard;
 import '../domain/escalation.dart';
+import '../widgets/completed_job_view.dart';
+import '../widgets/live_job_view.dart';
 import '../widgets/radar.dart';
 
 /// Highway helpline offered when nobody answers (DESIGN.md section 2).
@@ -49,7 +50,8 @@ class RequestScreen extends ConsumerWidget {
                     RequestStatus.searching => _Searching(request: r),
                     RequestStatus.cancelled ||
                     RequestStatus.expired => _Ended(request: r),
-                    _ => _Accepted(request: r),
+                    RequestStatus.completed => CompletedJobView(request: r),
+                    _ => LiveJobView(request: r),
                   },
           ),
         ),
@@ -329,154 +331,6 @@ class _HelplineCard extends ConsumerWidget {
                 label: 'Call highway helpline $_helplineNumber',
                 icon: Icons.call_rounded,
                 onTap: () => call(_helplineNumber, 'Highway helpline'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Accepted ---------------------------------------------------------------------
-
-class _Accepted extends ConsumerWidget {
-  const _Accepted({required this.request});
-
-  final ServiceRequest request;
-
-  static const _steps = [
-    TimelineStep('Request sent'),
-    TimelineStep('Mechanic accepted'),
-    TimelineStep('On the way'),
-    TimelineStep('Arrived'),
-    TimelineStep('Work in progress'),
-    TimelineStep('Done'),
-  ];
-
-  int get _index => switch (request.status) {
-    RequestStatus.accepted => 2,
-    RequestStatus.enRoute => 3,
-    RequestStatus.arrived => 4,
-    RequestStatus.inService => 5,
-    _ => 6,
-  };
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final details = ref.watch(counterpartProvider(request.id));
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            const StatusChip(label: 'Accepted', color: AtgColors.ok, dot: true),
-            StatusChip(label: request.problem.label, color: AtgColors.azure),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Text('A mechanic is on it', style: AtgText.headline(30)),
-        const SizedBox(height: 14),
-        details.when(
-          loading: () => const GlassCard(
-            child: Center(
-              child: CircularProgressIndicator(color: AtgColors.azure),
-            ),
-          ),
-          error: (_, _) => ErrorCard(
-            message: 'We could not load the mechanic’s details.',
-            onRetry: () => ref.invalidate(counterpartProvider(request.id)),
-          ),
-          data: (c) => _MechanicCard(details: c),
-        ),
-        const SizedBox(height: 14),
-        GlassCard(
-          child: StatusTimeline(steps: _steps, currentIndex: _index),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Live tracking and the start code arrive in the next update.',
-          textAlign: TextAlign.center,
-          style: AtgText.caption(size: 12),
-        ),
-      ],
-    );
-  }
-}
-
-class _MechanicCard extends ConsumerWidget {
-  const _MechanicCard({required this.details});
-
-  final Counterpart details;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return GlassCard(
-      radius: AtgRadii.cardLg,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              AvatarBadge(name: details.fullName, online: true, size: 52),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(details.fullName, style: AtgText.title(size: 19)),
-                    if ((details.workshopName ?? '').isNotEmpty)
-                      Text(
-                        details.workshopName!,
-                        style: AtgText.caption(size: 13),
-                      ),
-                  ],
-                ),
-              ),
-              const StatusChip(label: 'Verified', color: AtgColors.ok),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: KvTile(
-                  label: 'Rating',
-                  value: (details.jobsCount ?? 0) == 0
-                      ? 'New'
-                      : '★ ${(details.ratingAvg ?? 0).toStringAsFixed(1)}',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: KvTile(
-                  label: 'Jobs',
-                  value: '${details.jobsCount ?? 0}',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(Icons.phone_rounded, size: 16, color: AtgColors.mute),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  maskPhone(details.phone),
-                  style: AtgText.body(size: 13),
-                ),
-              ),
-              GlassPill(
-                label: 'Call',
-                icon: Icons.call_rounded,
-                onTap: details.phone == null
-                    ? null
-                    : () => ref
-                          .read(dialerServiceProvider)
-                          .dial(details.phone!, label: details.fullName),
               ),
             ],
           ),

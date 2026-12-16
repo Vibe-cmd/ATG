@@ -27,7 +27,9 @@ Add a row the moment you use any library, API, dataset, tutorial, document or to
 | R-021 | API | OSRM public demo server | https://project-osrm.org | `router.project-osrm.org`, `route/v1/driving`, accessed in code only in the live profile | BSD-2 (software); demo server for light use | Road route and ETA behind `RoutingService`, with a straight-line fallback | 3 |
 | R-022 | API | Nominatim reverse geocoding | https://nominatim.org/release-docs/latest/api/Reverse/ | public instance, 28 requests on 2026-12-16, generic user agent, no personal data sent | ODbL data | One-off check that each seed coordinate lies in its own locality | 3 |
 | R-023 | Data | Highway helpline 1033 | https://nhai.gov.in | National Highways Authority of India helpline number, as listed in DESIGN.md | public information | Offered as "Call highway helpline 1033" when nobody answers; never dialled in the demo profile | 3 |
+| R-024 | Package | pdf | https://pub.dev/packages/pdf | 3.13.1, vetted in Phase 1 (repository github.com/DavBfr/dart_pdf), added to `pubspec.yaml` in Phase 4 | Apache-2.0 | Builds the one-page invoice (`lib/core/utils/invoice.dart`) | 4 |
+| R-025 | Package | printing | https://pub.dev/packages/printing | 5.15.1, vetted in Phase 1 (repository github.com/DavBfr/dart_pdf), added in Phase 4 | Apache-2.0 | Shows the invoice with the system print and share sheet (`InvoicePill`) | 4 |
 
-Packages vetted on pub.dev in Phase 1 but not yet added (added in their own phase): sensors_plus 7.1.1, fl_chart 1.3.2, pdf 3.13.1, printing 5.15.1, record 7.2.0, audioplayers 6.8.1. (image_picker moved into the table in Phase 2.) Their rows move into the table above when they are added.
+Packages vetted on pub.dev in Phase 1 but not yet added (added in their own phase): sensors_plus 7.1.1, fl_chart 1.3.2, record 7.2.0, audioplayers 6.8.1. (image_picker moved into the table in Phase 2; pdf and printing in Phase 4.) Their rows move into the table above when they are added.
 
 Types: Platform, Package, API, Data, Documentation, Paper, Tool, Design.

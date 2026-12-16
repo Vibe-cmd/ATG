@@ -1,0 +1,24 @@
+%% Job lifecycle after accept (Phase 4), as an activity diagram.
+flowchart TD
+  A([Request accepted]) --> B[Mechanic taps Start driving]
+  B --> C[Status en_route, position broadcast every 2 s]
+  C --> D[Mechanic taps I have arrived]
+  D --> E[Status arrived, client sees the 4-digit start code]
+  E --> F{Mechanic enters the code}
+  F -- wrong --> G{5 wrong in a row?}
+  G -- no --> F
+  G -- yes --> H[Locked for 60 s] --> F
+  F -- right --> I[Status in_service]
+  I --> J[Mechanic sends a quote]
+  J --> K{Client answers}
+  K -- declines --> J
+  K -- accepts --> L[Mechanic marks the job done]
+  I -. no quote sent .-> L
+  L --> M[Status completed, chat closes]
+  M --> N{A bill exists?}
+  N -- yes --> O[Client pays UPI, card or cash]
+  O --> P[Receipt ATG-YYMMDD-NNNN, invoice PDF]
+  N -- no --> Q
+  P --> Q[Client rates 1 to 5]
+  Q --> R([History on both sides])
+  A -. client cancels before in_service .-> X([Cancelled])

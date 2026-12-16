@@ -102,10 +102,6 @@ void main() {
           () => c.read(crashSensorServiceProvider).gForce,
           throwsUnimplementedError,
         );
-        expect(
-          () => c.read(realtimeServiceProvider).subscribe('x'),
-          throwsUnimplementedError,
-        );
       },
     );
   });

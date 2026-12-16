@@ -114,7 +114,7 @@ const serviceRequestColumns =
     'id, client_id, vehicle_id, mechanic_id, kind, problem, description, '
     'triage_note, client_lat, client_lng, address_text, status, '
     'search_radius_km, escalation_level, est_min, est_max, created_at, '
-    'accepted_at, cancelled_reason';
+    'accepted_at, arrived_at, started_at, completed_at, cancelled_reason';
 
 /// One row of `service_requests`, as the client or the assigned mechanic reads
 /// it. Candidates never read this row; they read a [RequestCard].
@@ -137,6 +137,9 @@ class ServiceRequest {
     this.estMax,
     this.createdAt,
     this.acceptedAt,
+    this.arrivedAt,
+    this.startedAt,
+    this.completedAt,
     this.cancelledReason,
   });
 
@@ -157,6 +160,9 @@ class ServiceRequest {
   final int? estMax;
   final DateTime? createdAt;
   final DateTime? acceptedAt;
+  final DateTime? arrivedAt;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
   final String? cancelledReason;
 
   bool get isSearching => status == RequestStatus.searching;
@@ -184,6 +190,9 @@ class ServiceRequest {
     estMax: (json['est_max'] as num?)?.toInt(),
     createdAt: DateTime.tryParse('${json['created_at']}')?.toLocal(),
     acceptedAt: DateTime.tryParse('${json['accepted_at']}')?.toLocal(),
+    arrivedAt: DateTime.tryParse('${json['arrived_at']}')?.toLocal(),
+    startedAt: DateTime.tryParse('${json['started_at']}')?.toLocal(),
+    completedAt: DateTime.tryParse('${json['completed_at']}')?.toLocal(),
     cancelledReason: json['cancelled_reason'] as String?,
   );
 }

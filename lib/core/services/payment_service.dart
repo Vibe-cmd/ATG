@@ -1,6 +1,23 @@
 import 'dart:math';
 
-enum PayMethod { upi, card, cash }
+/// Mirrors the `pay_method_t` Postgres enum.
+enum PayMethod {
+  upi('upi', 'UPI'),
+  card('card', 'Card'),
+  cash('cash', 'Cash');
+
+  const PayMethod(this.db, this.label);
+
+  final String db;
+  final String label;
+
+  static PayMethod? tryParse(Object? raw) {
+    for (final m in PayMethod.values) {
+      if (m.db == raw) return m;
+    }
+    return null;
+  }
+}
 
 class PaymentReceipt {
   const PaymentReceipt({
@@ -24,7 +41,9 @@ abstract interface class PaymentService {
   });
 }
 
-/// Fake processing delay and a receipt number. Used from Phase 4.
+/// Fake processing delay and a receipt number (`ATG-YYMMDD-NNNN`, the format
+/// the database accepts). The amount is only displayed: the server takes the
+/// amount from the accepted quote.
 class SimulatedPaymentService implements PaymentService {
   SimulatedPaymentService({
     this.processingDelay = const Duration(milliseconds: 1500),

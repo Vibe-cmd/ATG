@@ -3,10 +3,10 @@
 > Single source of truth for project state. Every session reads this first and updates it before ending. Keep entries short and factual.
 
 ## Current state
-- **Current phase:** Phase 3 — Nearby mechanics and request engine
-- **Phase status:** Built and verified locally (238 Dart tests, 24 SQL checks on local PostgreSQL engines, parallel accept test, analyze and format clean). **Not yet run on the hosted project or on the phone.** The phase is complete once the human has applied 0005, 0006 and the seed, run both SQL tests and done the hand tests below.
-- **Next action:** Human: apply `0005_nearby.sql`, `0006_requests.sql`, run `tests/0005_nearby.test.sql` and `tests/0006_requests.test.sql`, then `seed/pune_seed.sql` (steps in `supabase/README.md`); do the hand tests; capture S-P3-01 to S-P3-06. Then start Phase 4 (live job, chat and billing) with the Phase 4 prompt from `BUILD_PLAN.md`.
-- **Blockers:** the app screens for Phase 3 fail calmly until 0005 and 0006 are applied (the map says "We could not load nearby mechanics", SOS shows an error card with Try again). The repo has no git remote, so nothing is pushed.
+- **Current phase:** Phase 4 — Live job, chat and billing
+- **Phase status:** Built and verified locally (298 Dart tests, 21 SQL checks on a local PostgreSQL engine with 9 of 9 mutations caught, analyze and format clean, debug APK builds and opens on the phone). **Not yet run end to end on two devices**, because the hosted Supabase project does not have the migrations (see Blockers). The phase is complete once the human has applied 0003 to 0008 and the seed, run the SQL tests and done the hand tests below.
+- **Next action:** Human: check the hosted project (it had only `profiles` and `sms_outbox` when I looked on 2026-12-16, although this file said 0003 and 0004 were applied; maybe the connector sees another project), then apply `0003` to `0008` and `seed/pune_seed.sql` in order and run the four SQL tests (`supabase/README.md`). Then do the Phase 4 hand tests below and capture S-P4-01 to S-P4-08. Then start Phase 5 (chatbot, emergency, fuel and media) with the Phase 5 prompt from `BUILD_PLAN.md`.
+- **Blockers:** Phase 4 screens fail calmly (error card with Try again) until 0007 and 0008 are applied; Phase 3 screens need 0005 and 0006. The repo has no git remote, so nothing is pushed.
 - **Last updated:** 2026-12-16
 
 ## Phase tracker
@@ -15,7 +15,7 @@
 | 1 | Foundation, auth and roles | L | Done | 2026-12-15 | 2026-12-15 | `phase-1-done` |
 | 2 | Client home, garage and mechanic verification | L | Done | 2026-12-15 | 2026-12-15 | `phase-2-done` |
 | 3 | Nearby mechanics and request engine | L | Built, hosted run and hand tests pending | 2026-12-16 | | `phase-3-done` (local tag) |
-| 4 | Live job, chat and billing | L | Not started | | | |
+| 4 | Live job, chat and billing | L | Built, hosted run and hand tests pending | 2026-12-16 | | `phase-4-done` (local tag) |
 | 5 | Chatbot, emergency, fuel and media | L | Not started | | | |
 | 6 | Crash detection and Demo Director | L | Not started | | | |
 | 7 | Testing, release and blackbook | M | Not started | | | |
@@ -23,6 +23,44 @@
 Status values: Not started, In progress, Blocked, Done.
 
 ## Current phase checklist
+Phase 4 tasks from `BUILD_PLAN.md`.
+
+- [x] 1. `0007_messages_job.sql` (messages, `verify_start_otp` with the lock, `save_mechanic_position`); the tightened `set_request_status` is in 0008 (D-040). SQL tests written first
+- [x] 2. `SimMover` (unit tested), broadcast `loc:{id}` every 2 s, last point saved every 15 s
+- [x] 3. Client live job screen (both markers, route, ETA pill, status timeline, start-code card, call, chat); mechanic job screen (client pin, Start driving, I've arrived, code entry)
+- [x] 4. Chat: glass bubbles, realtime, unread badge, read ticks, closed on finished jobs
+- [x] 5. `0008_billing.sql` (quotes, payments, reviews, RPCs; completed needs an accepted quote when one exists)
+- [x] 6. Quote builder and complete; client quote accept and decline; simulated payment (UPI, card, cash); review sheet; PDF invoice
+- [x] 7. History for both sides with detail, invoice and rebook; the mechanic's Today tile shows simulated earnings; Home shows the request in progress or an unpaid bill
+- [x] Demo menu time warp x1, x5, x10
+- [x] Tests: 298 Dart tests (238 before), 21 SQL checks, 9 mutations killed; `flutter analyze` and `dart format` clean
+- [x] Blackbook: `PHASE-04.md`, registers (D-039 to D-050, R-024 and R-025, TC-P4-001 to 015, L-022 to L-029, S-P4-01 to 08), three new diagrams and updated state machine and ER
+- [x] `DESIGN.md`, `supabase/README.md`, `tools/sql_local/README.md` updated
+- [ ] Apply 0003 to 0008 and the seed on the hosted project; run the four SQL tests (human)
+- [ ] Done-when on two devices with the real backend (human)
+- [ ] Screenshots S-P4-01 to S-P4-08 (human or adb)
+- [x] Commit `P4:` and tag `phase-4-done` (local; the tag marks the code, the three open boxes above are the human's)
+
+### Phase 4 deviations worth reading
+- The completed-needs-accepted-quote rule is in 0008, not 0007 (the quotes table is created there; D-040).
+- A wrong start code returns an answer instead of raising (D-039).
+- The `loc:{id}` channel is public, protected by the request id (D-045, L-022).
+- In the demo profile a trip that would start within 0.5 km of the client starts 1.5 km south-west instead (D-046).
+- Seeded "bot" mechanics still only accept; they do not drive, chat or quote (L-025). The full flow needs two real accounts.
+
+### Hand tests for the human (Phase 4)
+Two devices: the phone is the client (Priya Test or another account with a vehicle), the emulator or a second phone is an approved mechanic. Demo profile on both. Use the Demo menu (long-press the logo, or `/demo`) on each.
+1. Mechanic device: Demo menu, set the simulated position to a far area (for example Aundh) **before** going Online (going online saves that position). Client device: leave it at Baner Road.
+2. Client: hold SOS. Mechanic: swipe to accept. The mechanic screen becomes "You have the job".
+3. Mechanic: Start driving. Client: the marker appears and moves along a street route, the ETA pill falls, "Help is on the way". In the Demo menu of the **mechanic** device pick x5 or x10: the marker visibly speeds up.
+4. Chat from either side: the message appears on the other in under 2 s, ticks turn double once read, the Chat pill shows an unread count.
+5. Mechanic: I've arrived. Client: the four-digit start code appears. Mechanic: enter a wrong code: "4 tries left"; five wrong codes lock it for 60 s. Enter the right one: both screens say "Work in progress".
+6. Mechanic: Send a quote (add a line or two). Client: Accept quote (or Decline, then the mechanic sends a new one). Mechanic: Mark job done is enabled only after acceptance.
+7. Client: Pay (UPI), wait for the receipt, rate the mechanic, open the invoice (print preview) and check the total. Mechanic: "Paid" appears, the Today tile shows the amount, the mechanic's rating changed.
+8. Both: History shows the job; open it. Client: "Book <mechanic> again" opens the request form prefilled. The chat of the finished job is read-only.
+9. Cancel check: start another SOS, accept, then cancel on the client; the mechanic sees "The client cancelled this job".
+
+## Phase 3 checklist (kept for reference)
 Phase 3 tasks from `BUILD_PLAN.md`.
 
 - [x] 1. `0005_nearby.sql` and `supabase/seed/pune_seed.sql` (14 mechanics, 3 with fuel delivery, the mockup characters). Coordinates checked against OpenStreetMap; three area centres changed (see below)
@@ -88,11 +126,11 @@ Use two phones or one phone plus the Demo menu. Demo profile, position Baner Roa
 Fill in during Phase 1 and keep current.
 - Flutter and Dart versions: Flutter 3.50.3 stable, Dart 3.14.3
 - Demo phone model and Android version: Samsung SM-S936B, Android 17, 1080x2340
-- Emulator image: an emulator (`emulator-5554`) is available; not used yet
+- Emulator image: `atg_p4` (Android 36 google_apis x86_64, Pixel 6, 3 GB RAM) was created for Phase 4 and run on port 5560 (`emulator -avd atg_p4 -port 5560 -no-snapshot -no-audio -gpu swiftshader_indirect`); the other emulators belong to other sessions
 - Supabase project name and region (no keys here): "ATG", Frankfurt (eu-central-1). Config lives in the ignored `env/dev.json`
-- Migrations applied up to: 0004 (reported by the human). 0005 and 0006 are written and tested locally, not yet applied
+- Migrations applied: **unverified**. The human reported 0003 and 0004 applied, but on 2026-12-16 the connector listed only `profiles` and `sms_outbox` (migrations 0001 and 0002) on project `vgdljlcflhznrzkphrra`. 0005 to 0008 are written and tested locally, not applied
 - SQL tools: `tools/sql_local/README.md` (PGlite and embedded PostgreSQL 17 in a scratch folder, set `ATG_SQL_TOOLS`)
-- Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker; Phase 3 added none (OSRM uses `dart:io`)
+- Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker; Phase 3 added none (OSRM uses `dart:io`); Phase 4 added pdf and printing (R-024, R-025)
 - Build notes: use `flutter build apk --profile --dart-define-from-file=env/dev.json` for honest frame timings; `android/gradle.properties` has `kotlin.incremental=false`
 - Auth settings: "Confirm email" is off (verified: `mailer_autoconfirm` true). Supabase rejects `example.com` test emails
 - A throwaway test account (Priya Test) exists in the project; delete it when no longer needed
@@ -137,6 +175,8 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-16 | 3 | Top pill row on the nearby map and the status chips on the request screen overflowed on a 360 px width | Found by the widget tests; fixed (rows and `Wrap`) |
 | 2026-12-16 | 3 | SQL: a mechanic with no history got response speed 1.0 | Fixed (`case when count(*) = 0`); regression check in 0006 test 14 |
 | 2026-12-16 | 3 | Parallel test hung: the winner's transaction stayed open while losers waited | Fixed in `accept_race.mjs` (each connection finishes at once); stray PostgreSQL processes from crashed runs were stopped by PID |
+| 2026-12-16 | 4 | Hosted project has only `profiles` and `sms_outbox`, though this file said 0003 and 0004 were applied | Open: the human should check which project holds the data; nothing was applied by me |
+| 2026-12-16 | 4 | Widget tests found: duplicate keys on the start-code digits, `ref` read in `dispose`, header row overflow | Fixed (see `PHASE-04.md` section 8) |
 | 2026-12-15 | 1 | While testing I sent sign-up requests to `atg.p1.check@gmail.com`; a confirmation email may have been attempted | No leftover rows (checked). Use obviously fake addresses from now on |
 
 ## Deferred items
@@ -145,14 +185,16 @@ Things consciously pushed back (Later list, polish leftovers).
 | Item | From phase | Reason | Revisit in |
 |---|---|---|---|
 | Add remaining vetted packages | 1 | Not needed yet | Phases 4 to 6 |
-| `SimMover` | 1 | Needed only for live job tracking | Phase 4 |
+| `SimMover` | 1 | Built in Phase 4 | Done |
 | Server-side OTP check | 1 | Simulated scope (L-004) | Later, optional |
 | Integration tests (`integration_test/`) | 1 | Fake-backend flow tests cover Phases 1 and 2 | Phase 7 |
 | Avatar upload screen (`avatars` bucket is ready) | 2 | Not needed for the demo flow (L-012) | Phase 7 polish |
 | Public read of approved mechanics | 2 | Done in Phase 3 through `nearby_mechanics`, no table policy (D-020, D-028) | Done |
 | Mini map behind the mechanic's incoming card | 3 | Mockup C has a map; the card shows the area as text (L-021) | Phase 7 polish |
-| Move `ErrorCard` and `YouAreHere` to `lib/core/widgets` | 3 | Three files import them from other features (D-038) | Phase 7 |
-| Status buttons for the mechanic (en route, arrived) and the start code screen | 3 | `set_request_status` is built and tested; the screens belong to Phase 4 | Phase 4 |
+| Move `ErrorCard` and `YouAreHere` to `lib/core/widgets` | 3 | Now about ten files import them from other features (D-038, D-050) | Phase 7 |
+| Private `loc:{id}` channel with policies | 4 | Policies on a Supabase-owned schema need approval (D-045, L-022) | Phase 7, optional |
+| Move the trip to the live GPS path on a real drive | 4 | Live branch is built, only the demo path was tested | Phase 7 |
+| Status buttons for the mechanic (en route, arrived) and the start code screen | 3 | Built in Phase 4 | Done |
 | `expired` request status | 3 | Unused; request stays open until the client cancels (D-032) | Optional |
 | Draggable map pin | 2 | Tap-to-move is enough (D-022) | Optional |
 | Re-check the three Phase 2 layout fixes on the phone | 2 | Found on the phone, fixed after the last build | Next device session |
@@ -162,6 +204,7 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 
 | Date | Phase | Summary | Next |
 |---|---|---|---|
+| 2026-12-16 | 4 | Built the whole phase. SQL tests first (they failed first), then 0007 and 0008 (21 checks pass locally, 9 mutations caught), `SimMover`, realtime broadcast, the client and mechanic job screens, chat, quote builder, simulated payment, review, PDF invoice, history with rebook, time warp. 298 Dart tests pass (238 before), analyze and format clean. Debug APK builds and opens on the phone (History shows a calm error because the hosted project lacks the migrations). Not run end to end on two devices. | Human: check the hosted project, apply 0003 to 0008 and the seed, run the four SQL tests, hand-test, take S-P4-01 to 08. Then Phase 5 |
 | 2026-12-16 | 3 | Built the whole phase. SQL tests first (they failed first), then 0005 and 0006 (24 checks pass, 7 mutations caught, six-way parallel accept on PostgreSQL 17 gives one winner and fails without the row lock). Seed of 14 mechanics with coordinates checked on OpenStreetMap (three area centres moved). Nearby map, request builder, SOS, searching with escalation, mechanic incoming card, unlock after accept, demo bot and timer. 238 Dart tests pass (55 new), analyze and format clean. Not applied or run on the hosted project, not run on the phone | Human applies 0005, 0006 and the seed, runs the tests and hand tests; then Phase 4 |
 | 2026-12-15 | 2 | Built the whole phase: migrations 0003 and 0004 with SQL tests (18 checks pass on a local PostgreSQL engine, mutation-checked), vehicles and garage, Home per mockup A, live map, mechanic wizard and status screens, admin queue and detail, official logo and launcher icon, profile links. 183 Dart tests pass, analyze and format clean. Debug build checked on the phone against the hosted project before the migrations: Home and map render, missing-table screens fail calmly; found and fixed three layout bugs. Not applied or run on the hosted project: migrations 0003 and 0004 | Human applies the migrations and runs the hand tests; then Phase 3 |
 | 2026-12-15 | 1 | Built the whole phase: theme and glass kit, gallery, config and services, router, migrations 0001 and 0002 applied and SQL-tested, auth, inbox, profile, roles, map spike, demo menu. 117 tests pass, analyze and format clean. Profile APK installed on the demo phone; welcome and sign-up render correctly. Then, with "Confirm email" off and the phone unlocked: real sign-up, wrong code, real code, restart and `ping()` all pass on the phone; fixed a missed-Realtime-event bug in the inbox and a `GlassCard` width bug; measured the map (blur kept). Screenshots captured; phase note final. 118 tests pass | Start Phase 2 |
@@ -175,3 +218,8 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 | 3 Crash on the road | | | |
 | 4 Out of fuel | | | |
 | 5 Mechanic onboarding | | | |
+| 2026-12-16 | 4 | Completed-needs-accepted-quote rule is in 0008, not 0007 | The rule reads `quotes`, created in 0008; migrations are append-only (D-040) | Pending human review |
+| 2026-12-16 | 4 | A wrong start code is returned as an answer, with a try counter and a 60 s lock | A raised error would roll back the counter (D-039) | Pending human review |
+| 2026-12-16 | 4 | `loc:{id}` broadcast channel is public, protected by the request id; the payload adds `eta_min` and `left_km` | A private channel needs policies on a Supabase-owned schema (D-045, L-022) | Pending human review |
+| 2026-12-16 | 4 | Added `pdf` and `printing` | The invoice; vetted in Phase 1 (R-024, R-025) | Pending human review |
+| 2026-12-16 | 4 | Migrations 0007 and 0008 were not applied by me | Same rule as D-024; the hosted project also lacks 0003 to 0006 | Per `CLAUDE.md` |
