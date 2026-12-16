@@ -77,7 +77,9 @@ D-039 wrong code is an answer, D-040 completed rule in 0008, D-041 one live quot
 | TC-P4-005, 006 | 42 unit tests: walker, ETA, mover with time warp, broadcaster, models, invoice PDF text, quote rules | Pass |
 | TC-P4-007 to 011 | 18 widget flows: mechanic job, client live job, chat, payment, review, history, rebook, earnings, time warp | Pass |
 | TC-P4-012 | Whole suite, analyze, format | 298 tests pass (238 before) |
-| TC-P4-013, 014 | Hosted SQL run; two-device hand test | Not run |
+| TC-P4-013 | Hosted SQL run, 0005 to 0008 | Pass (no exception, nothing left behind) |
+| TC-P4-014 | Two-device hand test | Not run (mechanic side) |
+| TC-P4-016 | Client side on the real phone with the demo bot | Pass (partial) |
 | TC-P4-015 | Debug build smoke test on the phone | Partial: app opens, History shows a calm error because 0008 is missing on the hosted project |
 
 ## 8. Issues and fixes
@@ -115,5 +117,11 @@ L-022 to L-029: public broadcast channel, simulated payment, simulated trip and 
 
 
 ## Update, 2026-12-16 (hosted run)
-The hosted project only had 0001 and 0002, so 0003 to 0008 were applied (this also settles the open finding above: the connector sees the right project, the migrations were simply missing). `0007_messages_job.test.sql` (9 checks) and `0008_billing.test.sql` (12 sections) passed there. TC-P4-013 is now Pass; TC-P4-014 (two devices) and TC-P4-015 (phone) are still open.
+The hosted project only had 0001 and 0002, so 0003 to 0008 were applied (this also settles the open finding above: the connector sees the right project, the migrations were simply missing). `0007_messages_job.test.sql` (9 checks) and `0008_billing.test.sql` (12 sections) passed there. TC-P4-013 is Pass.
 SQL result on the hosted ATG project: every test file ended with its checks passing (each run inside a transaction that was forced to roll back, so nothing was saved). Hand tests on the phone and a second device are still the human's.
+
+
+## Update, 2026-12-16 (second hosted run and phone)
+- SQL tests 0005, 0006, 0007 and 0008 were sent whole through the Supabase connector. The connector hides `raise notice`, so the proof is that no `FAIL:` exception was raised; each run was followed by a check that 14 mechanics were still online, no test users remained and no requests, messages, quotes or payments were added. The 14 seeded online mechanics were set offline inside each transaction (rolled back by the test's own `rollback`).
+- The two-device test was not run: no approved real mechanic exists on the hosted project and creating a throw-away login there was not permitted in this session. What was run: the client on the real phone (SM-S936B) with Demo menu "Bot accepts" (TC-P4-016). It exposed one layout bug (ETA pill clipped on a 1080 px wide phone), fixed in `live_job_map.dart`.
+- Still open for the human: the mechanic side (Start driving, arrived, start code and wrong codes, quote, mark done), then payment, review, invoice, history with a paid job, Rebook, and screenshots S-P4-02, 04 to 08.

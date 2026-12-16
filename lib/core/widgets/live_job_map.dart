@@ -199,33 +199,47 @@ class _LiveJobMapState extends ConsumerState<LiveJobMap>
               right: 10,
               child: Row(
                 children: [
-                  Flexible(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: GlassPill(
-                        label: eta,
-                        icon: widget.arrived
-                            ? Icons.check_circle_rounded
-                            : Icons.timer_rounded,
-                        color: widget.arrived ? AtgColors.ok : AtgColors.azure,
-                        iconColor: widget.arrived
-                            ? AtgColors.ok
-                            : AtgColors.azure,
+                  // The pills take every pixel the Fit button leaves, so the
+                  // ETA never shrinks to "ETA 5 mi…" on a narrow phone.
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Semantics(
+                              liveRegion: true,
+                              child: GlassPill(
+                                label: eta,
+                                icon: widget.arrived
+                                    ? Icons.check_circle_rounded
+                                    : Icons.timer_rounded,
+                                color: widget.arrived
+                                    ? AtgColors.ok
+                                    : AtgColors.azure,
+                                iconColor: widget.arrived
+                                    ? AtgColors.ok
+                                    : AtgColors.azure,
+                              ),
+                            ),
+                          ),
+                          if (widget.stale && mechanic != null) ...[
+                            const SizedBox(width: 6),
+                            const Flexible(
+                              child: GlassPill(
+                                label: 'Signal lost',
+                                icon: Icons.signal_wifi_off_rounded,
+                                color: AtgColors.warn,
+                                iconColor: AtgColors.warn,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),
-                  if (widget.stale && mechanic != null) ...[
-                    const SizedBox(width: 6),
-                    const Flexible(
-                      child: GlassPill(
-                        label: 'Signal lost',
-                        icon: Icons.signal_wifi_off_rounded,
-                        color: AtgColors.warn,
-                        iconColor: AtgColors.warn,
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
+                  const SizedBox(width: 6),
                   GlassPill(
                     label: 'Fit',
                     icon: Icons.center_focus_strong_rounded,

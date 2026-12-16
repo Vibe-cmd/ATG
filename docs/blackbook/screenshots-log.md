@@ -22,9 +22,9 @@ List each screenshot when its screen is built. The human captures it (see `BLACK
 | S-P3-04 | 3 | Searching screen with radar and the widening countdown | SOS searching | 5 | `screenshots/S-P3-04.png` | To capture |
 | S-P3-05 | 3 | Mechanic dashboard with the incoming request card (mockup C) | Mechanic incoming request | 5 | `screenshots/S-P3-05.png` | To capture |
 | S-P3-06 | 3 | Client screen after accept (mechanic details, timeline) | Request accepted | 5 | `screenshots/S-P3-06.png` | To capture |
-| S-P4-01 | 4 | Client tracking: map with both markers, route and the falling ETA pill | Client live job | 5 | `screenshots/S-P4-01.png` | To capture |
+| S-P4-01 | 4 | Client live view: map with route, ETA pill, mechanic card (the marker is static: taken with the demo bot, not a moving mechanic) | Client live job | 5 | `screenshots/S-P4-01.png` | Captured 2026-12-16 with `adb`; retake with a real mover for the falling ETA |
 | S-P4-02 | 4 | Client start-code card with four big digits | Start code | 5 | `screenshots/S-P4-02.png` | To capture |
-| S-P4-03 | 4 | Chat with glass bubbles and read ticks | Chat | 5 | `screenshots/S-P4-03.png` | To capture |
+| S-P4-03 | 4 | Chat with a glass bubble and one tick (sent, not yet read) | Chat | 5 | `screenshots/S-P4-03.png` | Captured 2026-12-16 with `adb`; retake with two parties for the double tick |
 | S-P4-04 | 4 | Mechanic job screen (client pin, status buttons, code entry) | Mechanic job | 5 | `screenshots/S-P4-04.png` | To capture |
 | S-P4-05 | 4 | Quote: the mechanic's quote builder, or the client's quote with Accept and Decline | Quote | 5 | `screenshots/S-P4-05.png` | To capture |
 | S-P4-06 | 4 | Simulated payment: method choice and the receipt | Payment | 5 | `screenshots/S-P4-06.png` | To capture |
