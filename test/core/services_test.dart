@@ -79,31 +79,24 @@ void main() {
       expect(c.read(crashSensorServiceProvider), isA<SimulatedImpactSensor>());
     });
 
-    test(
-      'live implementations that are not built yet throw UnimplementedError',
-      () {
-        final c = containerFor(SimProfile.live);
-        expect(c.read(locationServiceProvider), isA<LiveLocationService>());
-        // Routing is built in Phase 3: OSRM with a straight-line fallback.
-        expect(c.read(routingServiceProvider), isA<FallbackRoutingService>());
-        expect(
-          () => c
-              .read(placesServiceProvider)
-              .nearby(PlaceKind.fuel, const LatLng(0, 0)),
-          throwsUnimplementedError,
-        );
-        expect(
-          () => c
-              .read(paymentServiceProvider)
-              .pay(amount: 1, method: PayMethod.cash),
-          throwsUnimplementedError,
-        );
-        expect(
-          () => c.read(crashSensorServiceProvider).gForce,
-          throwsUnimplementedError,
-        );
-      },
-    );
+    test('live implementations that are not built yet throw UnimplementedError', () {
+      final c = containerFor(SimProfile.live);
+      expect(c.read(locationServiceProvider), isA<LiveLocationService>());
+      // Routing is built in Phase 3: OSRM with a straight-line fallback.
+      expect(c.read(routingServiceProvider), isA<FallbackRoutingService>());
+      // Places are built in Phase 5: Overpass with the bundled list behind it.
+      expect(c.read(placesServiceProvider), isA<FallbackPlacesService>());
+      expect(
+        () => c
+            .read(paymentServiceProvider)
+            .pay(amount: 1, method: PayMethod.cash),
+        throwsUnimplementedError,
+      );
+      expect(
+        () => c.read(crashSensorServiceProvider).gForce,
+        throwsUnimplementedError,
+      );
+    });
   });
 
   group('SimLocationService', () {

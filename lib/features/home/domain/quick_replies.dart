@@ -1,6 +1,7 @@
-/// The one-tap replies on the Home chatbot bubble (mockup A). They are static
-/// in Phase 2; Phase 5 loads the flows from `assets/chatbot/flows.json` and
-/// each reply opens its flow.
+/// A one-tap reply on the Home chatbot bubble (mockup A). Its [id] is the id of
+/// the flow it opens. Home shows the starts read from
+/// `assets/chatbot/flows.json`; the list below is only the built-in set used
+/// until that file has loaded (or if it cannot).
 class QuickReply {
   const QuickReply(this.id, this.label);
 

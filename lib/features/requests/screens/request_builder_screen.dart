@@ -34,6 +34,8 @@ const _builderProblems = <Problem>[
 ///   the default vehicle and the current position.
 /// - `mechanic` and `name`: a booking aimed at one mechanic chosen on the map.
 /// - `problem`: a problem already chosen on the map.
+/// - `extra` (a map): the chatbot's triage note. It chooses the problem and is
+///   shown as chips before the request is sent.
 class RequestBuilderScreen extends ConsumerStatefulWidget {
   const RequestBuilderScreen({
     super.key,
@@ -41,7 +43,12 @@ class RequestBuilderScreen extends ConsumerStatefulWidget {
     this.mechanicId,
     this.mechanicName,
     this.problem,
+    this.triage = const {},
   });
+
+  /// The assistant's triage note (`likely_cause`, `symptoms`, `problem`), sent
+  /// with the request so the mechanic sees it as chips.
+  final Map<String, dynamic> triage;
 
   final bool sos;
   final String? mechanicId;
@@ -66,7 +73,7 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
   @override
   void initState() {
     super.initState();
-    _problem = widget.problem;
+    _problem = widget.problem ?? Problem.tryParse(widget.triage['problem']);
   }
 
   @override
@@ -114,6 +121,7 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
             description: sos ? null : _description.text,
             // The locality only: mechanics see it on the approximate card.
             addressText: location.areaText,
+            triage: widget.triage,
             estMin: price.min,
             estMax: price.max,
             targetMechanicId: widget.mechanicId,
@@ -198,6 +206,18 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
                           'and number stay hidden until one accepts.',
                 style: AtgText.caption(size: 13.5),
               ),
+              if (triageChipsFrom(widget.triage).isNotEmpty) ...[
+                const _Label('From the assistant'),
+                Wrap(
+                  key: const ValueKey('builder-triage-chips'),
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final chip in triageChipsFrom(widget.triage))
+                      StatusChip(label: chip, color: AtgColors.azure),
+                  ],
+                ),
+              ],
               const _Label('What is wrong?'),
               Wrap(
                 spacing: 8,

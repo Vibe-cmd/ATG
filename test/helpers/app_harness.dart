@@ -1,19 +1,27 @@
 import 'package:atg/app.dart';
 import 'package:atg/core/config/app_config.dart';
+import 'package:atg/core/services/emergency_providers.dart';
 import 'package:atg/core/services/garage_providers.dart';
 import 'package:atg/core/services/job_providers.dart';
 import 'package:atg/core/services/mechanic_providers.dart';
+import 'package:atg/core/services/places_service.dart';
 import 'package:atg/core/services/providers.dart';
 import 'package:atg/core/services/request_providers.dart';
 import 'package:atg/core/services/realtime_service.dart';
 import 'package:atg/core/services/routing_service.dart';
 import 'package:atg/core/services/session_providers.dart';
+import 'package:atg/features/chatbot/domain/chatbot_flows.dart';
+import 'package:atg/features/chatbot/providers/chatbot_providers.dart';
+
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_jobs.dart';
+import 'fake_places.dart';
 import 'fake_requests.dart';
 import 'fakes.dart';
 
@@ -33,6 +41,9 @@ class AppHarness {
 
   /// The job rules (chat, quotes, payments) in memory.
   late final jobRepo = FakeJobRepository(backend, requestRepo);
+
+  /// The emergency numbers and the log of emergency calls.
+  late final emergencyRepo = FakeEmergencyRepository();
 
   /// What the broadcast channel carried, and a way to inject positions.
   final realtime = InMemoryRealtimeService();
@@ -59,8 +70,19 @@ class AppHarness {
     requestRepositoryProvider.overrideWithValue(requestRepo),
     jobRepositoryProvider.overrideWithValue(jobRepo),
     realtimeServiceProvider.overrideWithValue(realtime),
+    emergencyRepositoryProvider.overrideWithValue(emergencyRepo),
+    placesServiceProvider.overrideWithValue(
+      CachedPlacesService.fixed(samplePlaces()),
+    ),
     jobRoutingServiceProvider.overrideWithValue(
       const StraightLineRoutingService(),
+    ),
+    // Read the file directly: the asset bundle needs real time that the
+    // widget tests do not give it. A separate test checks the bundle itself.
+    chatbotFlowsProvider.overrideWith(
+      (ref) async => ChatbotFlows.parse(
+        File('assets/chatbot/flows.json').readAsStringSync(),
+      ),
     ),
   ];
 

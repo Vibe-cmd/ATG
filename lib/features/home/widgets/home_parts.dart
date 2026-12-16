@@ -75,9 +75,17 @@ class DockTile extends StatelessWidget {
 
 /// The chatbot bubble: a question and one-tap replies, no typing.
 class ChatbotBubble extends StatelessWidget {
-  const ChatbotBubble({super.key, required this.onReply});
+  const ChatbotBubble({
+    super.key,
+    required this.onReply,
+    this.replies = homeQuickReplies,
+  });
 
   final ValueChanged<QuickReply> onReply;
+
+  /// The one-tap replies: the starts of the chatbot flows once they are
+  /// loaded, a built-in set until then.
+  final List<QuickReply> replies;
 
   @override
   Widget build(BuildContext context) {
@@ -128,12 +136,12 @@ class ChatbotBubble extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (var i = 0; i < homeQuickReplies.length; i++)
+              for (var i = 0; i < replies.length; i++)
                 QuickReplyChip(
-                  label: homeQuickReplies[i].label,
+                  label: replies[i].label,
                   // The mockup highlights the first suggestion.
                   selected: i == 0,
-                  onTap: () => onReply(homeQuickReplies[i]),
+                  onTap: () => onReply(replies[i]),
                 ),
             ],
           ),

@@ -24,6 +24,10 @@ abstract final class AppRoutes {
   static const garage = '/garage';
   static const nearbyMechanics = '/map/mechanics';
   static const newRequest = '/request/new';
+  static const chatbot = '/chatbot';
+  static const emergency = '/emergency';
+  static const fuelStations = '/fuel/stations';
+  static const fuelDelivery = '/fuel/delivery';
 
   /// The searching, accepted and live-job screen of one request.
   static String request(String id) => '/request/$id';
@@ -79,10 +83,6 @@ class FutureRoute {
 
 /// Routes whose screens arrive in later phases.
 const futureRoutes = <FutureRoute>[
-  FutureRoute('/fuel/stations', 'Fuel stations', 5),
-  FutureRoute('/fuel/delivery', 'Fuel delivery', 5),
-  FutureRoute('/emergency', 'Emergency', 5),
-  FutureRoute('/chatbot', 'Chatbot', 5),
   FutureRoute('/settings/crash', 'Crash detection', 6),
   FutureRoute('/a/analytics', 'Analytics', 6),
   FutureRoute('/a/requests', 'All requests', 6),

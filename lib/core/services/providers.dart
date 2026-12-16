@@ -56,10 +56,13 @@ final routingServiceProvider = Provider<RoutingService>((ref) {
   };
 });
 
+/// Demo: the bundled list only, so it behaves the same with the network on or
+/// off. Live: Overpass first, the bundled list when it is slow or unreachable.
 final placesServiceProvider = Provider<PlacesService>((ref) {
+  final bundled = CachedPlacesService.bundled();
   return switch (ref.watch(simProfileProvider)) {
-    SimProfile.demo => const CachedPlacesService(),
-    SimProfile.live => OverpassPlacesService(),
+    SimProfile.demo => bundled,
+    SimProfile.live => FallbackPlacesService(OverpassPlacesService(), bundled),
   };
 });
 

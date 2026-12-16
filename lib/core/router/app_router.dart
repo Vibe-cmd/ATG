@@ -11,8 +11,11 @@ import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/welcome_screen.dart';
 import '../../features/billing/screens/payment_screen.dart';
 import '../../features/chat/screens/chat_screen.dart';
+import '../../features/chatbot/screens/chatbot_screen.dart';
 import '../../features/demo/screens/demo_menu_screen.dart';
+import '../../features/emergency/screens/emergency_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
+import '../../features/fuel/screens/fuel_stations_screen.dart';
 import '../../features/garage/screens/garage_screen.dart';
 import '../../features/garage/screens/vehicle_screen.dart';
 import '../../features/history/screens/history_detail_screen.dart';
@@ -31,6 +34,7 @@ import '../../features/mechanic/screens/quote_builder_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/requests/screens/request_builder_screen.dart';
 import '../../features/requests/screens/request_screen.dart';
+import '../models/place.dart';
 import '../models/request_models.dart';
 import '../services/session_providers.dart';
 import '../widgets/coming_soon_screen.dart';
@@ -109,13 +113,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.newRequest,
         builder: (_, state) {
           final q = state.uri.queryParameters;
+          final extra = state.extra;
           return RequestBuilderScreen(
             sos: q['sos'] == '1',
             mechanicId: q['mechanic'],
             mechanicName: q['name'],
             problem: Problem.tryParse(q['problem']),
+            // The chatbot hands its triage note over as `extra`.
+            triage: extra is Map<String, dynamic> ? extra : const {},
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.fuelStations,
+        builder: (_, state) => FuelStationsScreen(
+          initial: FuelOption.tryParse(state.uri.queryParameters['fuel']),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.emergency,
+        builder: (_, _) => const EmergencyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.chatbot,
+        builder: (_, state) =>
+            ChatbotScreen(start: state.uri.queryParameters['start']),
       ),
       GoRoute(
         path: '/request/:id',

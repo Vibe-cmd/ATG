@@ -31,6 +31,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/
+    - assets/chatbot/
     - assets/images/
   fonts:
     - family: PlusJakartaSans

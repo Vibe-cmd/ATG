@@ -17,11 +17,16 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/utils/invoice.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../garage/widgets/vehicle_card.dart' show vehicleIcon;
+import '../../chatbot/providers/chatbot_providers.dart';
 import '../../inbox/providers/inbox_providers.dart';
 import '../domain/quick_replies.dart';
 import '../widgets/home_parts.dart';
 
 export '../domain/quick_replies.dart' show greetingFor;
+
+extension on List<QuickReply> {
+  List<QuickReply> ifEmpty(List<QuickReply> other) => isEmpty ? other : this;
+}
 
 /// `/home`: client Home and SOS (mockup A). Greeting and avatar, the default
 /// vehicle with where you are, the SOS button, a four-tile dock and the
@@ -136,8 +141,16 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
                       ChatbotBubble(
-                        onReply: (reply) =>
-                            context.push('/chatbot?start=${reply.id}'),
+                        replies: [
+                          ...?ref
+                              .watch(chatbotFlowsProvider)
+                              .value
+                              ?.starts
+                              .map((s) => QuickReply(s.flow, s.label)),
+                        ].ifEmpty(homeQuickReplies),
+                        onReply: (reply) => context.push(
+                          '${AppRoutes.chatbot}?start=${reply.id}',
+                        ),
                       ),
                     ],
                   ),

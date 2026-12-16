@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "disclaimer": "General guidance only. It does not replace professional help.",
+  "greeting": "What’s happening with the car?",
+  "starts": [
+    { "label": "Won’t start", "flow": "wont_start" },
+    { "label": "Flat tyre", "flow": "flat_tyre" },
+    { "label": "Out of fuel", "flow": "out_of_fuel" },
+    { "label": "Accident", "flow": "accident" },
+    { "label": "Warning light", "flow": "warning_light" }
+  ],
+  "tags": {
+    "clicks_no_crank": "Clicks, engine will not turn",
+    "no_power": "No power at all",
+    "dim_lights": "Dim lights",
+    "lights_bright": "Lights stay bright",
+    "cranks_no_start": "Turns over but will not start",
+    "fuel_low": "Fuel gauge low",
+    "fuel_ok": "Fuel gauge fine",
+    "smoke": "Smoke or burning smell",
+    "puncture": "Flat but tyre looks whole",
+    "damaged_tyre": "Tyre torn or bulging",
+    "has_spare": "Has a spare and tools",
+    "no_spare": "No spare or tools",
+    "not_safe": "Stopped in an unsafe spot",
+    "fuel_petrol": "Petrol",
+    "fuel_diesel": "Diesel",
+    "fuel_cng": "CNG",
+    "fuel_ev": "Electric, battery empty",
+    "injury": "Someone may be hurt",
+    "cant_drive": "Cannot be driven",
+    "can_drive": "Can be driven",
+    "light_battery": "Battery light on",
+    "light_oil": "Red oil light on",
+    "light_engine": "Check-engine light on",
+    "light_temp": "Temperature light on",
+    "light_brake": "Brake light on",
+    "light_tpms": "Tyre pressure light on",
+    "rough_running": "Shaking or losing power",
+    "runs_normal": "Runs normally"
+  },
+  "flows": {
+    "wont_start": {
+      "problem": "wont_start",
+      "start": "ws_1",
+      "nodes": {
+        "ws_1": {
+          "text": "What happens when you turn the key or press Start?",
+          "options": [
+            { "label": "Clicks, no crank", "tag": "clicks_no_crank", "next": "ws_end_click" },
+            { "label": "Nothing at all", "tag": "no_power", "next": "ws_lights" },
+            { "label": "Turns over, won’t catch", "tag": "cranks_no_start", "next": "ws_fuel" },
+            { "label": "Smoke or burning smell", "tag": "smoke", "next": "ws_smoke" }
+          ]
+        },
+        "ws_lights": {
+          "text": "Do the headlights and dashboard come on?",
+          "options": [
+            { "label": "Dim or flickering", "tag": "dim_lights", "next": "ws_end_power" },
+            { "label": "Not at all", "next": "ws_end_power" },
+            { "label": "Bright and normal", "tag": "lights_bright", "next": "ws_end_power" }
+          ]
+        },
+        "ws_fuel": {
+          "text": "What does the fuel gauge show?",
+          "options": [
+            { "label": "Empty or very low", "tag": "fuel_low", "next": "ws_end_fuel" },
+            { "label": "Plenty of fuel", "tag": "fuel_ok", "next": "ws_end_fuelok" }
+          ]
+        },
+        "ws_smoke": {
+          "text": "Switch the engine off and get everyone out and away from the car. Do not open the bonnet. If you see flames or the smoke is thick, call 112.",
+          "options": [
+            { "label": "Open emergency numbers", "next": "ws_end_smoke" },
+            { "label": "It’s not serious, find me a mechanic", "next": "ws_end_smoke_req" }
+          ]
+        },
+        "ws_end_click": { "end": { "type": "create_request" } },
+        "ws_end_power": { "end": { "type": "create_request" } },
+        "ws_end_fuel": { "end": { "type": "create_request" } },
+        "ws_end_fuelok": { "end": { "type": "create_request" } },
+        "ws_end_smoke": { "end": { "type": "open_emergency" } },
+        "ws_end_smoke_req": { "end": { "type": "create_request" } }
+      }
+    },
+    "flat_tyre": {
+      "problem": "flat_tyre",
+      "start": "ft_1",
+      "nodes": {
+        "ft_1": {
+          "text": "Are you stopped somewhere safe, off the road?",
+          "options": [
+            { "label": "Yes, I’m safe", "next": "ft_2" },
+            { "label": "No, I’m on the road", "tag": "not_safe", "next": "ft_unsafe" }
+          ]
+        },
+        "ft_unsafe": {
+          "text": "Hazard lights on. If you can, roll slowly to the shoulder or a flat, wide spot. Do not change a tyre here.",
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "Switch on the hazard lights.",
+              "Get everyone out on the side away from traffic and stand behind the barrier.",
+              "Do not jack up the car on a slope or on the road.",
+              "Send a request: a mechanic can come to you."
+            ],
+            "then": [{ "label": "Find me a mechanic", "next": "ft_2" }]
+          }
+        },
+        "ft_2": {
+          "text": "What does the tyre look like?",
+          "options": [
+            { "label": "Flat, but looks whole", "tag": "puncture", "next": "ft_3" },
+            { "label": "Torn or bulging", "tag": "damaged_tyre", "next": "ft_3" }
+          ]
+        },
+        "ft_3": {
+          "text": "Do you have a spare tyre and a jack?",
+          "options": [
+            { "label": "Yes, both", "tag": "has_spare", "next": "ft_end_spare" },
+            { "label": "No, or not sure", "tag": "no_spare", "next": "ft_end_nospare" }
+          ]
+        },
+        "ft_end_spare": {
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "Park on firm, flat ground, handbrake on, in gear (or Park).",
+              "Loosen the wheel nuts a little before you jack the car up.",
+              "Jack at the marked point, remove the nuts, swap the wheel, tighten in a star pattern.",
+              "A temporary spare is for slow driving only. Get the tyre fixed soon."
+            ],
+            "then": [{ "label": "I still want a mechanic", "next": "ft_end_spare_req" }]
+          }
+        },
+        "ft_end_spare_req": { "end": { "type": "create_request" } },
+        "ft_end_nospare": { "end": { "type": "create_request" } }
+      }
+    },
+    "out_of_fuel": {
+      "problem": "out_of_fuel",
+      "start": "of_1",
+      "nodes": {
+        "of_1": {
+          "text": "What does the car run on?",
+          "options": [
+            { "label": "Petrol", "tag": "fuel_petrol", "next": "of_end_petrol" },
+            { "label": "Diesel", "tag": "fuel_diesel", "next": "of_end_diesel" },
+            { "label": "CNG", "tag": "fuel_cng", "next": "of_end_cng" },
+            { "label": "Electric", "tag": "fuel_ev", "next": "of_end_ev" }
+          ]
+        },
+        "of_end_petrol": { "end": { "type": "open_fuel_delivery", "fuel": "petrol" } },
+        "of_end_diesel": { "end": { "type": "open_fuel_delivery", "fuel": "diesel" } },
+        "of_end_cng": {
+          "text": "CNG cannot be delivered to the roadside. Look for the nearest CNG pump, or ask a mechanic to tow you.",
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "Many CNG cars can switch to petrol. Try the switch on the dashboard.",
+              "Otherwise see the nearest CNG pumps on the map, or ask for a tow."
+            ],
+            "then": [
+              { "label": "Show CNG pumps", "next": "of_end_cng_map" },
+              { "label": "Find me a mechanic", "next": "of_end_cng_req" }
+            ]
+          }
+        },
+        "of_end_cng_map": { "end": { "type": "open_fuel_stations", "fuel": "cng" } },
+        "of_end_cng_req": { "end": { "type": "create_request" } },
+        "of_end_ev": {
+          "text": "Roadside charging is not available. A mechanic can arrange a tow to the nearest charger.",
+          "end": { "type": "create_request" }
+        }
+      }
+    },
+    "accident": {
+      "problem": "accident",
+      "start": "ac_1",
+      "nodes": {
+        "ac_1": {
+          "text": "Is anyone hurt, or is there fire or smoke?",
+          "options": [
+            { "label": "Yes, or I’m not sure", "tag": "injury", "next": "ac_emergency" },
+            { "label": "No, everyone is okay", "next": "ac_2" }
+          ]
+        },
+        "ac_emergency": {
+          "text": "Call 112 now (108 for an ambulance, 101 for fire). Do not move anyone who may be badly hurt unless there is fire.",
+          "end": { "type": "open_emergency" }
+        },
+        "ac_2": {
+          "text": "Can the car be driven?",
+          "options": [
+            { "label": "No", "tag": "cant_drive", "next": "ac_end_towing" },
+            { "label": "Yes, it seems fine", "tag": "can_drive", "next": "ac_end_ok" }
+          ]
+        },
+        "ac_end_towing": { "end": { "type": "create_request" } },
+        "ac_end_ok": {
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "Move to a safe spot, hazard lights on.",
+              "Take photos of the cars, the road and the damage.",
+              "Note the other driver’s name, number and registration.",
+              "Call your insurer before you repair anything."
+            ],
+            "then": [{ "label": "I still want a mechanic", "next": "ac_end_ok_req" }]
+          }
+        },
+        "ac_end_ok_req": { "end": { "type": "create_request" } }
+      }
+    },
+    "warning_light": {
+      "problem": "warning_light",
+      "start": "wl_1",
+      "nodes": {
+        "wl_1": {
+          "text": "Which warning light is on?",
+          "options": [
+            { "label": "Battery", "tag": "light_battery", "next": "wl_end_battery" },
+            { "label": "Red oil can", "tag": "light_oil", "next": "wl_end_oil" },
+            { "label": "Check engine", "tag": "light_engine", "next": "wl_2" },
+            { "label": "Temperature", "tag": "light_temp", "next": "wl_end_temp" },
+            { "label": "Brake", "tag": "light_brake", "next": "wl_end_brake" },
+            { "label": "Tyre pressure", "tag": "light_tpms", "next": "ft_1" }
+          ]
+        },
+        "wl_2": {
+          "text": "How does the car feel?",
+          "options": [
+            { "label": "Shaking or losing power", "tag": "rough_running", "next": "wl_end_rough" },
+            { "label": "Runs normally", "tag": "runs_normal", "next": "wl_end_normal" }
+          ]
+        },
+        "wl_end_battery": { "end": { "type": "create_request" } },
+        "wl_end_oil": {
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "Pull over safely and switch the engine off now. Driving on can wreck the engine.",
+              "Wait a few minutes, then check the oil level on the dipstick if you know how.",
+              "Do not restart if the level is very low. A mechanic can come to you."
+            ],
+            "then": [{ "label": "Find me a mechanic", "next": "wl_end_oil_req" }]
+          }
+        },
+        "wl_end_oil_req": { "end": { "type": "create_request" } },
+        "wl_end_temp": {
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "Pull over and switch the engine off. Turn the heater to full to shed some heat.",
+              "Do not open the radiator or coolant cap while it is hot. It can scald.",
+              "Let it cool for at least 30 minutes before checking anything."
+            ],
+            "then": [{ "label": "Find me a mechanic", "next": "wl_end_temp_req" }]
+          }
+        },
+        "wl_end_temp_req": { "end": { "type": "create_request" } },
+        "wl_end_brake": { "end": { "type": "create_request" } },
+        "wl_end_rough": { "end": { "type": "create_request" } },
+        "wl_end_normal": {
+          "end": {
+            "type": "show_steps",
+            "steps": [
+              "A steady check-engine light with a normal car is usually not urgent.",
+              "Drive gently and get it scanned at a workshop soon.",
+              "If the light starts to flash, stop driving and ask for help."
+            ],
+            "then": [{ "label": "Book a mechanic anyway", "next": "wl_end_normal_req" }]
+          }
+        },
+        "wl_end_normal_req": { "end": { "type": "create_request" } }
+      }
+    }
+  },
+  "rules": [
+    { "id": "r1", "flow": "wont_start", "requires": ["clicks_no_crank"], "cause": "Likely dead battery", "problem": "dead_battery" },
+    { "id": "r2", "flow": "wont_start", "requires": ["no_power", "dim_lights"], "cause": "Likely dead battery", "problem": "dead_battery" },
+    { "id": "r3", "flow": "wont_start", "requires": ["no_power", "lights_bright"], "cause": "Possible starter or ignition fault", "problem": "engine_trouble" },
+    { "id": "r4", "flow": "wont_start", "requires": ["no_power"], "cause": "Possible flat battery or loose battery terminal", "problem": "dead_battery" },
+    { "id": "r5", "flow": "wont_start", "requires": ["cranks_no_start", "fuel_low"], "cause": "Possibly out of fuel", "problem": "out_of_fuel" },
+    { "id": "r6", "flow": "wont_start", "requires": ["cranks_no_start", "fuel_ok"], "cause": "Possible fuel or ignition fault", "problem": "engine_trouble" },
+    { "id": "r7", "flow": "wont_start", "requires": ["smoke"], "cause": "Possible overheating or electrical fault", "problem": "engine_trouble" },
+    { "id": "r8", "flow": "flat_tyre", "requires": ["damaged_tyre"], "cause": "Tyre damaged, likely needs replacing", "problem": "flat_tyre" },
+    { "id": "r9", "flow": "flat_tyre", "requires": ["puncture", "no_spare"], "cause": "Puncture, no spare", "problem": "flat_tyre" },
+    { "id": "r10", "flow": "flat_tyre", "requires": ["puncture", "has_spare"], "cause": "Puncture, has a spare", "problem": "flat_tyre" },
+    { "id": "r11", "flow": "out_of_fuel", "requires": ["fuel_ev"], "cause": "Electric car, battery empty. Tow to a charger", "problem": "towing" },
+    { "id": "r12", "flow": "accident", "requires": ["cant_drive"], "cause": "Accident, car cannot be driven. Tow likely", "problem": "accident" },
+    { "id": "r13", "flow": "warning_light", "requires": ["light_battery"], "cause": "Charging fault: alternator or battery", "problem": "warning_light" },
+    { "id": "r14", "flow": "warning_light", "requires": ["light_brake"], "cause": "Brake warning. Do not drive", "problem": "warning_light" },
+    { "id": "r15", "flow": "warning_light", "requires": ["light_engine", "rough_running"], "cause": "Possible engine fault", "problem": "engine_trouble" },
+    { "id": "r16", "flow": "warning_light", "requires": ["light_oil"], "cause": "Low oil pressure. Do not drive", "problem": "engine_trouble" },
+    { "id": "r17", "flow": "warning_light", "requires": ["light_temp"], "cause": "Overheating", "problem": "engine_trouble" },
+    { "id": "r18", "flow": "warning_light", "requires": ["light_engine", "runs_normal"], "cause": "Check-engine light, runs normally", "problem": "warning_light" }
+  ]
+}

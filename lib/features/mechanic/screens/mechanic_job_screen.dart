@@ -585,6 +585,18 @@ class _ClientCard extends ConsumerWidget {
               StatusChip(label: request.problem.label, color: AtgColors.red),
             ],
           ),
+          if (triageChipsFrom(request.triage).isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              key: const ValueKey('job-triage-chips'),
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final chip in triageChipsFrom(request.triage))
+                  StatusChip(label: chip, color: AtgColors.ink),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
