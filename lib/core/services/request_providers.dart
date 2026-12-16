@@ -1,16 +1,24 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/nearby_mechanic.dart';
 import '../models/request_models.dart';
 import 'nearby_repository.dart';
+import 'request_media_repository.dart';
 import 'providers.dart';
 import 'request_repository.dart';
 import 'routing_service.dart';
 import 'session_providers.dart';
+import '../utils/result.dart';
 
 final nearbyRepositoryProvider = Provider<NearbyRepository>(
   (ref) => SupabaseNearbyRepository(ref.watch(supabaseClientProvider)),
+);
+
+final requestMediaRepositoryProvider = Provider<RequestMediaRepository>(
+  (ref) => SupabaseRequestMediaRepository(ref.watch(supabaseClientProvider)),
 );
 
 final requestRepositoryProvider = Provider<RequestRepository>(
@@ -136,3 +144,10 @@ final activeJobProvider = StreamProvider<ServiceRequest?>((ref) async* {
   }
   yield* ref.watch(requestRepositoryProvider).watchActiveJob(uid);
 });
+
+/// The bytes of a stored photo or voice note, loaded once per path. A failure
+/// stays a [Result] so the screen can say so and offer a retry.
+final requestMediaProvider = FutureProvider.autoDispose
+    .family<Result<Uint8List>, String>(
+      (ref, path) => ref.watch(requestMediaRepositoryProvider).download(path),
+    );

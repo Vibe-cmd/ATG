@@ -1,0 +1,100 @@
+%% Generated from assets/chatbot/flows.json (Phase 5). Re-generate if the flows change.
+%% Rounded boxes are questions; hexagons are where a flow ends. Dashed arrows jump into another flow.
+flowchart TD
+  subgraph wont_start["wont start  (problem: wont_start)"]
+    direction TB
+    wont_start_ws_1("What happens when you turn the key or press Start?")
+    wont_start_ws_lights("Do the headlights and dashboard come on?")
+    wont_start_ws_fuel("What does the fuel gauge show?")
+    wont_start_ws_smoke("Switch the engine off and get everyone out and away from…")
+    wont_start_ws_end_click{{"Find a mechanic (request with triage note)"}}
+    wont_start_ws_end_power{{"Find a mechanic (request with triage note)"}}
+    wont_start_ws_end_fuel{{"Find a mechanic (request with triage note)"}}
+    wont_start_ws_end_fuelok{{"Find a mechanic (request with triage note)"}}
+    wont_start_ws_end_smoke{{"Open emergency numbers"}}
+    wont_start_ws_end_smoke_req{{"Find a mechanic (request with triage note)"}}
+    wont_start_ws_1 -->|"Clicks, no crank"| wont_start_ws_end_click
+    wont_start_ws_1 -->|"Nothing at all"| wont_start_ws_lights
+    wont_start_ws_1 -->|"Turns over, won’t catch"| wont_start_ws_fuel
+    wont_start_ws_1 -->|"Smoke or burning smell"| wont_start_ws_smoke
+    wont_start_ws_lights -->|"Dim or flickering"| wont_start_ws_end_power
+    wont_start_ws_lights -->|"Not at all"| wont_start_ws_end_power
+    wont_start_ws_lights -->|"Bright and normal"| wont_start_ws_end_power
+    wont_start_ws_fuel -->|"Empty or very low"| wont_start_ws_end_fuel
+    wont_start_ws_fuel -->|"Plenty of fuel"| wont_start_ws_end_fuelok
+    wont_start_ws_smoke -->|"Open emergency numbers"| wont_start_ws_end_smoke
+    wont_start_ws_smoke -->|"It’s not serious, find me a mechanic"| wont_start_ws_end_smoke_req
+  end
+  subgraph flat_tyre["flat tyre  (problem: flat_tyre)"]
+    direction TB
+    flat_tyre_ft_1("Are you stopped somewhere safe, off the road?")
+    flat_tyre_ft_unsafe{{"Hazard lights on. If you can, roll slowly to the shoulder…<br/>Show steps"}}
+    flat_tyre_ft_2("What does the tyre look like?")
+    flat_tyre_ft_3("Do you have a spare tyre and a jack?")
+    flat_tyre_ft_end_spare{{"Show steps"}}
+    flat_tyre_ft_end_spare_req{{"Find a mechanic (request with triage note)"}}
+    flat_tyre_ft_end_nospare{{"Find a mechanic (request with triage note)"}}
+    flat_tyre_ft_1 -->|"Yes, I’m safe"| flat_tyre_ft_2
+    flat_tyre_ft_1 -->|"No, I’m on the road"| flat_tyre_ft_unsafe
+    flat_tyre_ft_unsafe -->|"Find me a mechanic"| flat_tyre_ft_2
+    flat_tyre_ft_2 -->|"Flat, but looks whole"| flat_tyre_ft_3
+    flat_tyre_ft_2 -->|"Torn or bulging"| flat_tyre_ft_3
+    flat_tyre_ft_3 -->|"Yes, both"| flat_tyre_ft_end_spare
+    flat_tyre_ft_3 -->|"No, or not sure"| flat_tyre_ft_end_nospare
+    flat_tyre_ft_end_spare -->|"I still want a mechanic"| flat_tyre_ft_end_spare_req
+  end
+  subgraph out_of_fuel["out of fuel  (problem: out_of_fuel)"]
+    direction TB
+    out_of_fuel_of_1("What does the car run on?")
+    out_of_fuel_of_end_petrol{{"Open fuel delivery (petrol)"}}
+    out_of_fuel_of_end_diesel{{"Open fuel delivery (diesel)"}}
+    out_of_fuel_of_end_cng{{"CNG cannot be delivered to the roadside. Look for the nea…<br/>Show steps"}}
+    out_of_fuel_of_end_cng_map{{"Open fuel stations (cng)"}}
+    out_of_fuel_of_end_cng_req{{"Find a mechanic (request with triage note)"}}
+    out_of_fuel_of_end_ev{{"Roadside charging is not available. A mechanic can arrang…<br/>Find a mechanic (request with triage note)"}}
+    out_of_fuel_of_1 -->|"Petrol"| out_of_fuel_of_end_petrol
+    out_of_fuel_of_1 -->|"Diesel"| out_of_fuel_of_end_diesel
+    out_of_fuel_of_1 -->|"CNG"| out_of_fuel_of_end_cng
+    out_of_fuel_of_1 -->|"Electric"| out_of_fuel_of_end_ev
+    out_of_fuel_of_end_cng -->|"Show CNG pumps"| out_of_fuel_of_end_cng_map
+    out_of_fuel_of_end_cng -->|"Find me a mechanic"| out_of_fuel_of_end_cng_req
+  end
+  subgraph accident["accident  (problem: accident)"]
+    direction TB
+    accident_ac_1("Is anyone hurt, or is there fire or smoke?")
+    accident_ac_emergency{{"Call 112 now (108 for an ambulance, 101 for fire). Do not…<br/>Open emergency numbers"}}
+    accident_ac_2("Can the car be driven?")
+    accident_ac_end_towing{{"Find a mechanic (request with triage note)"}}
+    accident_ac_end_ok{{"Show steps"}}
+    accident_ac_end_ok_req{{"Find a mechanic (request with triage note)"}}
+    accident_ac_1 -->|"Yes, or I’m not sure"| accident_ac_emergency
+    accident_ac_1 -->|"No, everyone is okay"| accident_ac_2
+    accident_ac_2 -->|"No"| accident_ac_end_towing
+    accident_ac_2 -->|"Yes, it seems fine"| accident_ac_end_ok
+    accident_ac_end_ok -->|"I still want a mechanic"| accident_ac_end_ok_req
+  end
+  subgraph warning_light["warning light  (problem: warning_light)"]
+    direction TB
+    warning_light_wl_1("Which warning light is on?")
+    warning_light_wl_2("How does the car feel?")
+    warning_light_wl_end_battery{{"Find a mechanic (request with triage note)"}}
+    warning_light_wl_end_oil{{"Show steps"}}
+    warning_light_wl_end_oil_req{{"Find a mechanic (request with triage note)"}}
+    warning_light_wl_end_temp{{"Show steps"}}
+    warning_light_wl_end_temp_req{{"Find a mechanic (request with triage note)"}}
+    warning_light_wl_end_brake{{"Find a mechanic (request with triage note)"}}
+    warning_light_wl_end_rough{{"Find a mechanic (request with triage note)"}}
+    warning_light_wl_end_normal{{"Show steps"}}
+    warning_light_wl_end_normal_req{{"Find a mechanic (request with triage note)"}}
+    warning_light_wl_1 -->|"Battery"| warning_light_wl_end_battery
+    warning_light_wl_1 -->|"Red oil can"| warning_light_wl_end_oil
+    warning_light_wl_1 -->|"Check engine"| warning_light_wl_2
+    warning_light_wl_1 -->|"Temperature"| warning_light_wl_end_temp
+    warning_light_wl_1 -->|"Brake"| warning_light_wl_end_brake
+    warning_light_wl_1 -.->|"Tyre pressure (jumps to the flat tyre flow)"| flat_tyre_ft_1
+    warning_light_wl_2 -->|"Shaking or losing power"| warning_light_wl_end_rough
+    warning_light_wl_2 -->|"Runs normally"| warning_light_wl_end_normal
+    warning_light_wl_end_oil -->|"Find me a mechanic"| warning_light_wl_end_oil_req
+    warning_light_wl_end_temp -->|"Find me a mechanic"| warning_light_wl_end_temp_req
+    warning_light_wl_end_normal -->|"Book a mechanic anyway"| warning_light_wl_end_normal_req
+  end

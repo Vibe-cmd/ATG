@@ -3,27 +3,60 @@
 > Single source of truth for project state. Every session reads this first and updates it before ending. Keep entries short and factual.
 
 ## Current state
-- **Current phase:** Phase 4 — Live job, chat and billing
-- **Phase status:** Built and verified locally (298 Dart tests, 21 SQL checks on a local PostgreSQL engine with 9 of 9 mutations caught, analyze and format clean, debug APK builds and opens on the phone). On 2026-12-16 Claude applied 0003 to 0008 and `seed/pune_seed.sql` to the hosted ATG project (`vgdljlcflhznrzkphrra`, the one `env/dev.json` points at) and ran every SQL test there: 0003 to 0008 all passed (see the session log). On 2026-12-16 the SQL tests 0005 to 0008 were re-run through the connector (all ran to the end, nothing left behind), and the client side was run on the real phone with the demo bot as the mechanic (TC-P4-016: SOS, accept, live view, chat send, cancel). **The mechanic side was not run end to end** (no approved real mechanic exists on the hosted project; creating a throw-away login there was not allowed). The phase is complete once the human has done the hand tests below with a real approved mechanic account.
-- **Next action:** Human: do the Phase 4 hand tests below and capture S-P4-01 to 08 (S-P3-01 to 06 are still to capture too; they no longer block anything). Then start Phase 5 (chatbot, emergency, fuel and media) with the Phase 5 prompt from `BUILD_PLAN.md`. Also: in the Supabase dashboard (Auth, Passwords) switch on "Leaked password protection" (advisor warning; it is an Auth setting, not SQL).
+- **Current phase:** Phase 5 — Chatbot, emergency, fuel and media
+- **Phase status:** Built and verified locally on 2026-12-16 (421 Dart tests, 21 new SQL checks on the local engine with 8 of 10 and 15 of 15 mutations caught (the two survivors are equivalent), `flutter analyze` and `dart format` clean, debug APK builds with the two new native packages). **Not applied to the hosted project** (migrations 0009 and 0010 and `seed/places_seed.sql`; storage policies are on the "ask before" list) and **not run on the phone**. The phase is complete once the human has applied them and done the hand tests below. Phase 4's own mechanic-side hand tests are still open (see the Phase 4 checklist).
+- **Next action:** Human: (1) apply `0009`, `0010` and `seed/places_seed.sql` in the SQL editor and run the two SQL tests (steps in `supabase/README.md`); (2) confirm the emergency numbers for Maharashtra; (3) do the Phase 5 hand tests below and capture S-P5-01 to S-P5-06 (S-P3 and S-P4 are still open too); (4) in the Supabase dashboard (Auth, Passwords) switch on "Leaked password protection". Then start Phase 6 (crash detection and Demo Director) with the Phase 6 prompt from `BUILD_PLAN.md`.
 - **Blockers:** None for the backend. Pushed to https://github.com/Vibe-cmd/ATG (main and the four phase tags) on 2026-12-16.
 - **Last updated:** 2026-12-16
 
 ## Phase tracker
 | Phase | Name | Size | Status | Started | Done | Tag |
 |---|---|---|---|---|---|---|
-| 2026-12-16 | 3 and 4 | Applied 0003 to 0008 and the seed to the hosted ATG project through the Supabase connector (human's request) and ran all six SQL test files there, each wrapped in a transaction that is forced to roll back so nothing was saved: 0003 (7 sections), 0004 (11), 0005 (9), 0006 (15 incl. 5b), 0007 (9), 0008 (12) all passed. Afterwards: 13 public tables, all with RLS; Realtime carries messages, payments, quotes, request_candidates, service_requests, sms_outbox; seed gives 14 simulated mechanics, 3 with fuel delivery, 3 within 5 km and 8 within 10 km of Baner Road (same as the local run). Security advisor: no anon findings; 27 warnings are the intended signed-in RPCs; leaked-password protection is off (Auth setting, left to the human). | Human: hand tests on the phone and a second device, screenshots, then Phase 5 |
 | 1 | Foundation, auth and roles | L | Done | 2026-12-15 | 2026-12-15 | `phase-1-done` |
 | 2 | Client home, garage and mechanic verification | L | Done | 2026-12-15 | 2026-12-15 | `phase-2-done` |
 | 3 | Nearby mechanics and request engine | L | Done | 2026-12-16 | 2026-12-16 | `phase-3-done` (local tag) |
 | 4 | Live job, chat and billing | L | Built, SQL verified on hosted; hand tests pending | 2026-12-16 | | `phase-4-done` (local tag) |
-| 5 | Chatbot, emergency, fuel and media | L | Not started | | | |
+| 5 | Chatbot, emergency, fuel and media | L | Built, local checks pass; hosted apply and hand tests pending | 2026-12-16 | | `phase-5-done` (local tag) |
 | 6 | Crash detection and Demo Director | L | Not started | | | |
 | 7 | Testing, release and blackbook | M | Not started | | | |
 
 Status values: Not started, In progress, Blocked, Done.
 
 ## Current phase checklist
+Phase 5 tasks from `BUILD_PLAN.md`.
+
+- [x] 1. Chatbot: `flows.json` (five flows, shown to the human and approved before wiring), engine, screen, Home replies, triage handoff to the request and the mechanic's chips
+- [x] 2. `0009_emergency_places.sql` and the Emergency screen (demo call sheet, logged taps, nearest hospital). SQL test written first
+- [x] 3. `tools/fetch_pune_places.dart` (1,037 real OpenStreetMap places bundled) and the fuel stations screen (works with no network)
+- [x] 4. `0010_fuel_media.sql` (`fuel_prices` demo rates, `request-media` bucket), the fuel delivery screen, routing only to fuel mechanics, no quote on a fuel job, the admin Master data screen. SQL test written first
+- [x] 5. Photo and voice note in the request builder, uploaded to `request-media`, visible to the mechanic only after accept; the chatbot's Out of fuel path opens fuel delivery
+- [x] Tests: 421 Dart tests (298 before), 21 new SQL checks (7 and 14), mutations 8 of 10 (2 equivalent) and 15 of 15; `flutter analyze` and `dart format` clean; debug APK builds
+- [x] Blackbook: `PHASE-05.md`, registers (D-051 to D-066, R-026 to R-029, TC-P5-001 to 017, L-030 to L-039, S-P5-01 to 06), new diagrams `chatbot-flow.mmd` and `fuel-order-sequence.mmd`, updated ER and job lifecycle
+- [x] `DESIGN.md`, `supabase/README.md`, `tools/sql_local/README.md` updated
+- [ ] Apply `0009`, `0010` and `seed/places_seed.sql` on the hosted project and run both SQL tests (human)
+- [ ] Hand tests on the phone (below), with the hosted backend (human)
+- [ ] Screenshots S-P5-01 to S-P5-06 (human or `adb`)
+- [x] Commit `P5:` and tag `phase-5-done` (local; the open boxes above are the human's)
+
+### Phase 5 deviations worth reading
+- The app reads the bundled places file, not `places_cache` (D-056).
+- Fuel types at stations without tags are guessed (D-057, L-032); hospitals include clinics (L-033).
+- Emergency numbers were not verified against an official source (R-029, L-036).
+- The photo and voice note are simulated in the demo profile; the live camera and microphone were not run (L-034).
+- This file had two stray blocks (a session row inside the phase tracker and four deviation rows after the Demo readiness table); they were moved to the session log and the deviations table.
+
+### Hand tests for the human (Phase 5)
+Apply the two migrations and the seed first. Demo profile, position Baner Road. Admin steps need an admin account (`supabase/README.md`).
+1. Chatbot: Home bubble, tap Won’t start, then Clicks, no crank. The end panel says "Likely dead battery" under "What mechanics will see". Find a mechanic: the builder opens with that chip and Dead battery chosen. Send. On a mechanic device the card shows the chip.
+2. Chatbot paths: Out of fuel then Petrol opens Fuel delivery; Out of fuel then CNG offers the pumps; Accident then "Yes" opens the Emergency screen; Warning light then Tyre pressure continues in the flat-tyre questions.
+3. Emergency: Home, Ambulance tile. Tap Ambulance: the fake call sheet appears and nothing is dialled. Put the phone in airplane mode and tap another tile: it still works. In Supabase, `select * from emergency_events` has your taps.
+4. Fuel stations: Home, Fuel tile. With airplane mode on, the list and pins still load. Tap Diesel, CNG, EV: the list changes. Tap a station: a route and a time appear; Clear removes it.
+5. Fuel delivery: open Fuel delivery (chatbot Out of fuel, or `/fuel/delivery`), pick Petrol and 5 L: 5 × ₹104.50 + ₹50 = ₹572.50, labelled "Demo rates". Order. Only a mechanic who offers fuel delivery sees the card (the seed has three). The mechanic accepts, drives, arrives, enters the start code: there is no quote button and the screen says the price is fixed. Mark job done; the client sees ₹572.50 and pays. History shows the order.
+6. Rates: as admin open Master data (button on the queue screen), change petrol to 110 and the fee to 60, Save. The next fuel order reads ₹610. An order already placed keeps ₹572.50.
+7. Media: in the request builder add a photo and record a short voice note, send. The mechanic's card does not show them. After accept, the job screen shows the photo and a Play button. A second mechanic who was offered the request cannot open them.
+8. Emergency numbers: as admin, change a number in Master data and reopen Emergency: the tile shows it. Put it back.
+
+## Phase 4 checklist (kept for reference)
 Phase 4 tasks from `BUILD_PLAN.md`.
 
 - [x] 1. `0007_messages_job.sql` (messages, `verify_start_otp` with the lock, `save_mechanic_position`); the tightened `set_request_status` is in 0008 (D-040). SQL tests written first
@@ -129,9 +162,9 @@ Fill in during Phase 1 and keep current.
 - Demo phone model and Android version: Samsung SM-S936B, Android 17, 1080x2340
 - Emulator image: `atg_p4` (Android 36 google_apis x86_64, Pixel 6, 3 GB RAM) was created for Phase 4 and run on port 5560 (`emulator -avd atg_p4 -port 5560 -no-snapshot -no-audio -gpu swiftshader_indirect`); the other emulators belong to other sessions
 - Supabase project name and region (no keys here): "ATG", Frankfurt (eu-central-1). Config lives in the ignored `env/dev.json`
-- Migrations applied: 0001 to 0008, confirmed through the connector on 2026-12-16 (the earlier list showing only 0001 and 0002 was taken before the human applied 0003 to 0008). The seed is in (14 simulated mechanics). SQL tests 0005 to 0008 were run on the hosted project through the connector on 2026-12-16: all four ran to the end with no exception and left nothing behind (TC-P4-013)
+- Migrations applied: 0001 to 0008, confirmed through the connector on 2026-12-16; 0009 and 0010 and `seed/places_seed.sql` are NOT applied (Phase 5, the human applies them) (the earlier list showing only 0001 and 0002 was taken before the human applied 0003 to 0008). The seed is in (14 simulated mechanics). SQL tests 0005 to 0008 were run on the hosted project through the connector on 2026-12-16: all four ran to the end with no exception and left nothing behind (TC-P4-013)
 - SQL tools: `tools/sql_local/README.md` (PGlite and embedded PostgreSQL 17 in a scratch folder, set `ATG_SQL_TOOLS`)
-- Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker; Phase 3 added none (OSRM uses `dart:io`); Phase 4 added pdf and printing (R-024, R-025)
+- Packages added (name, reason): see `docs/blackbook/references.md` (R-004 to R-016); Phase 2 added geolocator and image_picker; Phase 3 added none (OSRM uses `dart:io`); Phase 4 added pdf and printing (R-024, R-025); Phase 5 added record and audioplayers (R-026, R-027)
 - Build notes: use `flutter build apk --profile --dart-define-from-file=env/dev.json` for honest frame timings; `android/gradle.properties` has `kotlin.incremental=false`
 - Auth settings: "Confirm email" is off (verified: `mailer_autoconfirm` true). Supabase rejects `example.com` test emails
 - A throwaway test account (Priya Test) exists in the project; delete it when no longer needed
@@ -161,6 +194,18 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-16 | 3 | `tools/sql_local/` added (Node scripts, no project dependency) | The accept race needs real parallel connections; the engines are installed in a scratch folder (D-036) | Pending human review |
 | 2026-12-16 | 3 | The mechanic card shows no map and hides the registration that mockup C shows; the nearby map puts the area pill on its own row | DESIGN.md section 2 privacy rule; a 360 px width (L-021) | Per DESIGN.md |
 | 2026-12-16 | 3 | Three files import `ErrorCard` and `YouAreHere` from other features | Phase 2 precedent (D-038) | Pending human review |
+| 2026-12-16 | 4 | Completed-needs-accepted-quote rule is in 0008, not 0007 | The rule reads `quotes`, created in 0008; migrations are append-only (D-040) | Pending human review |
+| 2026-12-16 | 4 | A wrong start code is returned as an answer, with a try counter and a 60 s lock | A raised error would roll back the counter (D-039) | Pending human review |
+| 2026-12-16 | 4 | `loc:{id}` broadcast channel is public, protected by the request id; the payload adds `eta_min` and `left_km` | A private channel needs policies on a Supabase-owned schema (D-045, L-022) | Pending human review |
+| 2026-12-16 | 4 | Added `pdf` and `printing` | The invoice; vetted in Phase 1 (R-024, R-025) | Pending human review |
+| 2026-12-16 | 4 | Migrations 0003 to 0008 and the seed were applied by Claude through the Supabase connector, at the human's request | The hosted project only had 0001 and 0002 (see the issue above); the human asked for it | Done; all SQL tests passed |
+| 2026-12-16 | 5 | The app reads `assets/data/pune_places.json`, not the `places_cache` table; the table and a seed file exist | The demo must work with the network off and the data is a one-off fetch (D-056) | Pending human review |
+| 2026-12-16 | 5 | Added an `open_fuel_stations` end action to the chatbot, and EV maps to a `towing` request | Fuel delivery cannot serve CNG or EV (D-052) | Approved by the human with the flows |
+| 2026-12-16 | 5 | Added `record` and `audioplayers` (both vetted in Phase 1 and re-checked) | Voice note recording and playback (R-026, R-027) | Pending human review |
+| 2026-12-16 | 5 | In the demo profile the photo and the voice note come from a bundled sample picture and a generated tone | An indoor demo needs no permissions or noise; same pattern as the mechanic documents (D-062, L-034) | Pending human review |
+| 2026-12-16 | 5 | Two more columns on `service_requests` (`fuel_rate`, `fuel_fee`), a trigger on `quotes`, and `set_request_status` replaced in `0010` | The price is fixed at order time and a fuel job has no quote (D-058, D-060); all inside this phase's migration | Pending human review |
+| 2026-12-16 | 5 | Migrations 0009 and 0010 and the places seed were not applied to the hosted project | Storage policies are on the "ask before" list (D-024); the human applies them | Per `CLAUDE.md` |
+| 2026-12-16 | 5 | `ServiceRequest.copyWith` added to the model | The test fakes copied the object field by field (D-066) | Pending human review |
 
 ## Issues and fixes
 | Date | Phase | Issue | Fix or status |
@@ -179,6 +224,8 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-16 | 4 | Hosted project had only `profiles` and `sms_outbox` (0001, 0002), though this file said 0003 and 0004 were applied | Resolved: the connector sees the right project (ATG, the one in `env/dev.json`); 0003 to 0008 were missing and are now applied |
 | 2026-12-16 | 4 | Widget tests found: duplicate keys on the start-code digits, `ref` read in `dispose`, header row overflow | Fixed (see `PHASE-04.md` section 8) |
 | 2026-12-16 | 4 | On the real phone the ETA pill on the live map was cut to "ETA 5 mi…" (pill and `Spacer` shared the row 50/50) | Fixed in `live_job_map.dart` (pills take the space left of Fit); re-run on the phone shows "ETA 5 min · 1.9 km"; 298 tests still pass |
+| 2026-12-16 | 5 | The Overpass fetch failed three times (busy public servers, a 25 s timeout that ignored the patience setting, one query too heavy) | Fixed: one query per kind, a doubling pause, a second server; the fourth run wrote 1,037 places |
+| 2026-12-16 | 5 | Widget tests found two overflows: the emergency tile in a grid cell (29 px) and the voice-note row on a 360 px width (76 px) | Fixed (two-tile rows in `IntrinsicHeight`; `Wrap`); tests pass |
 | 2026-12-15 | 1 | While testing I sent sign-up requests to `atg.p1.check@gmail.com`; a confirmation email may have been attempted | No leftover rows (checked). Use obviously fake addresses from now on |
 
 ## Deferred items
@@ -206,6 +253,8 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 
 | Date | Phase | Summary | Next |
 |---|---|---|---|
+| 2026-12-16 | 5 | Built the whole phase. Showed the five chatbot flows for review first; the human approved them as drafted. SQL tests first for 0009 (7 checks) and 0010 (14 checks), both mutation-checked (8 of 10 with 2 equivalent; 15 of 15). Chatbot engine, screen and triage handoff; Emergency screen; the OpenStreetMap fetch tool (1,037 places bundled) and the fuel stations screen; fuel delivery with a server-priced fixed price and no quote; photo and voice note with an after-accept read rule; the Master data admin screen. Added `record` and `audioplayers`. 421 Dart tests pass (298 before), analyze and format clean, debug APK builds. Not applied to the hosted project, not run on the phone, live camera and microphone not run | Human: apply 0009, 0010 and the places seed, run the two SQL tests, confirm the emergency numbers, hand-test, take S-P5-01 to 06. Then Phase 6 |
+| 2026-12-16 | 3 and 4 | Applied 0003 to 0008 and the seed to the hosted ATG project through the Supabase connector (human's request) and ran all six SQL test files there, each wrapped in a transaction that is forced to roll back so nothing was saved: 0003 (7 sections), 0004 (11), 0005 (9), 0006 (15 incl. 5b), 0007 (9), 0008 (12) all passed. Afterwards: 13 public tables, all with RLS; Realtime carries messages, payments, quotes, request_candidates, service_requests, sms_outbox; seed gives 14 simulated mechanics, 3 with fuel delivery, 3 within 5 km and 8 within 10 km of Baner Road (same as the local run). Security advisor: no anon findings; 27 warnings are the intended signed-in RPCs; leaked-password protection is off (Auth setting, left to the human). | Human: hand tests on the phone and a second device, screenshots, then Phase 5 |
 | 2026-12-16 | 4 (hosted check) | Re-ran SQL tests 0005 to 0008 on the hosted project through the connector (the 14 seeded online mechanics set offline inside each rolled-back transaction; every file ran to the end; afterwards 14 online, no test users, requests still 2, 0 messages, quotes and payments). Restarted the emulator `atg_p4` (it had died), installed the debug build on both devices. Tried to create a throw-away mechanic login on the hosted project for the two-device run: the action was blocked, so I did not create one by another route. Ran the client side on the phone with the demo bot twice (SOS, accept, live view, chat message, cancel; TC-P4-016), found and fixed the clipped ETA pill, captured S-P4-01 and S-P4-03, stopped the emulator I had started. Left on the hosted project: two cancelled requests by Priya Test and one chat message on the first of them | Human: do the mechanic-side hand tests with a real approved mechanic (register through the wizard and approve as admin), then Phase 5 |
 | 2026-12-16 | 4 | Built the whole phase. SQL tests first (they failed first), then 0007 and 0008 (21 checks pass locally, 9 mutations caught), `SimMover`, realtime broadcast, the client and mechanic job screens, chat, quote builder, simulated payment, review, PDF invoice, history with rebook, time warp. 298 Dart tests pass (238 before), analyze and format clean. Debug APK builds and opens on the phone (History shows a calm error because the hosted project lacks the migrations). Not run end to end on two devices. | Human: check the hosted project, apply 0003 to 0008 and the seed, run the four SQL tests, hand-test, take S-P4-01 to 08. Then Phase 5 |
 | 2026-12-16 | 3 | Built the whole phase. SQL tests first (they failed first), then 0005 and 0006 (24 checks pass, 7 mutations caught, six-way parallel accept on PostgreSQL 17 gives one winner and fails without the row lock). Seed of 14 mechanics with coordinates checked on OpenStreetMap (three area centres moved). Nearby map, request builder, SOS, searching with escalation, mechanic incoming card, unlock after accept, demo bot and timer. 238 Dart tests pass (55 new), analyze and format clean. Not applied or run on the hosted project, not run on the phone | Human applies 0005, 0006 and the seed, runs the tests and hand tests; then Phase 4 |
@@ -221,8 +270,3 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 | 3 Crash on the road | | | |
 | 4 Out of fuel | | | |
 | 5 Mechanic onboarding | | | |
-| 2026-12-16 | 4 | Completed-needs-accepted-quote rule is in 0008, not 0007 | The rule reads `quotes`, created in 0008; migrations are append-only (D-040) | Pending human review |
-| 2026-12-16 | 4 | A wrong start code is returned as an answer, with a try counter and a 60 s lock | A raised error would roll back the counter (D-039) | Pending human review |
-| 2026-12-16 | 4 | `loc:{id}` broadcast channel is public, protected by the request id; the payload adds `eta_min` and `left_km` | A private channel needs policies on a Supabase-owned schema (D-045, L-022) | Pending human review |
-| 2026-12-16 | 4 | Added `pdf` and `printing` | The invoice; vetted in Phase 1 (R-024, R-025) | Pending human review |
-| 2026-12-16 | 4 | Migrations 0003 to 0008 and the seed were applied by Claude through the Supabase connector, at the human's request | The hosted project only had 0001 and 0002 (see the issue above); the human asked for it | Done; all SQL tests passed |

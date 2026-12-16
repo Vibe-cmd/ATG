@@ -6,14 +6,18 @@ import '../../../core/models/request_models.dart';
 import '../../../core/models/vehicle.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/garage_providers.dart';
+import '../../../core/services/document_image_source.dart';
 import '../../../core/services/location_providers.dart';
+import '../../../core/services/media_service.dart';
 import '../../../core/services/request_providers.dart';
+import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/result.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../auth/widgets/auth_scaffold.dart' show ErrorCard;
 import '../domain/price_estimator.dart';
+import '../widgets/attach_media_card.dart';
 
 const _builderProblems = <Problem>[
   Problem.wontStart,
@@ -67,6 +71,8 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
   bool _sending = false;
   String? _error;
   bool _autoStarted = false;
+  PickedImage? _photo;
+  RecordedAudio? _voice;
 
   bool get _targeted => widget.mechanicId != null;
 
@@ -130,12 +136,41 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
     if (!mounted) return;
     switch (result) {
       case Ok(:final value):
+        await _attachMedia(value);
+        if (!mounted) return;
         context.pushReplacement(AppRoutes.request(value));
       case Err(:final failure):
         setState(() {
           _sending = false;
           _error = failure.message;
         });
+    }
+  }
+
+  /// Uploads the photo and voice note for the request just made. The request
+  /// stands either way; a failure is said out loud rather than swallowed.
+  Future<void> _attachMedia(String requestId) async {
+    if (_photo == null && _voice == null) return;
+    final userId = ref.read(sessionUserIdProvider).value;
+    if (userId == null) return;
+    final result = await ref
+        .read(requestMediaRepositoryProvider)
+        .upload(
+          userId: userId,
+          requestId: requestId,
+          photo: _photo,
+          voice: _voice,
+        );
+    if (!mounted) return;
+    if (result case Err(:final failure)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Your request was sent, but the photo or voice note was not: '
+            '${failure.message}',
+          ),
+        ),
+      );
     }
   }
 
@@ -241,6 +276,14 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
                 decoration: const InputDecoration(
                   hintText: 'For example: clicking sound, no lights',
                 ),
+              ),
+              const SizedBox(height: 14),
+              AttachMediaCard(
+                photo: _photo,
+                voice: _voice,
+                enabled: !_sending,
+                onPhoto: (p) => setState(() => _photo = p),
+                onVoice: (v) => setState(() => _voice = v),
               ),
               const _Label('Vehicle'),
               if (garage.isEmpty)

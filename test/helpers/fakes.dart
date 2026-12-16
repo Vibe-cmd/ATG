@@ -573,7 +573,7 @@ class FakeAdminRepository implements AdminRepository {
 }
 
 /// A valid 1x1 PNG, so previews decode without touching the asset bundle.
-final _tinyPng = base64Decode(
+final tinyPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
 );
 
@@ -587,7 +587,7 @@ class FakeImageSource implements DocumentImageSource {
   @override
   Future<PickedImage?> pick(ImageOrigin origin, {bool selfie = false}) async =>
       PickedImage(
-        bytes: Uint8List.fromList(_tinyPng),
+        bytes: Uint8List.fromList(tinyPng),
         extension: 'png',
         name: selfie ? 'selfie.png' : 'doc.png',
       );

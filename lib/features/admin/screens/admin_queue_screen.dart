@@ -85,6 +85,11 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
                   runSpacing: 10,
                   children: [
                     GlassPill(
+                      label: 'Master data',
+                      icon: Icons.tune_rounded,
+                      onTap: () => context.push(AppRoutes.adminMaster),
+                    ),
+                    GlassPill(
                       label: 'Switch role',
                       icon: Icons.swap_horiz_rounded,
                       onTap: () => showRoleSwitchSheet(context),

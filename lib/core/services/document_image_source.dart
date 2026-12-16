@@ -78,23 +78,33 @@ class LiveDocumentImageSource implements DocumentImageSource {
     if (origin == ImageOrigin.sample) {
       return const SimulatedDocumentImageSource().pick(origin, selfie: selfie);
     }
-    final file = await _picker.pickImage(
-      source: origin == ImageOrigin.camera
-          ? ImageSource.camera
-          : ImageSource.gallery,
-      maxWidth: 1600,
-      imageQuality: 85,
-      preferredCameraDevice: selfie ? CameraDevice.front : CameraDevice.rear,
-    );
-    if (file == null) return null;
-    final dot = file.name.lastIndexOf('.');
-    final ext = dot < 0 ? 'jpg' : file.name.substring(dot + 1).toLowerCase();
-    return PickedImage(
-      bytes: await file.readAsBytes(),
-      extension: const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)
-          ? (ext == 'jpeg' ? 'jpg' : ext)
-          : 'jpg',
-      name: file.name,
-    );
+    return pickDeviceImage(_picker, origin, selfie: selfie);
   }
+}
+
+/// Gallery or camera through `image_picker`; null when the user cancels. Shared
+/// by the document source and the request photo picker.
+Future<PickedImage?> pickDeviceImage(
+  ImagePicker picker,
+  ImageOrigin origin, {
+  bool selfie = false,
+}) async {
+  final file = await picker.pickImage(
+    source: origin == ImageOrigin.camera
+        ? ImageSource.camera
+        : ImageSource.gallery,
+    maxWidth: 1600,
+    imageQuality: 85,
+    preferredCameraDevice: selfie ? CameraDevice.front : CameraDevice.rear,
+  );
+  if (file == null) return null;
+  final dot = file.name.lastIndexOf('.');
+  final ext = dot < 0 ? 'jpg' : file.name.substring(dot + 1).toLowerCase();
+  return PickedImage(
+    bytes: await file.readAsBytes(),
+    extension: const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)
+        ? (ext == 'jpeg' ? 'jpg' : ext)
+        : 'jpg',
+    name: file.name,
+  );
 }

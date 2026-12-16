@@ -15,10 +15,8 @@ Numbered SQL files in `migrations/`. Apply in order, either with the Supabase CL
 | `0006_requests.sql` | 3 | `service_requests`, `request_candidates`, `request_start_codes`, the request RPCs (`create_request`, `accept_request`, `decline_request`, `escalate_request`, `cancel_request`, `set_request_status`, `request_counterpart`, `demo_bot_act`) (apply by hand, see below) |
 | `0007_messages_job.sql` | 4 | `messages`, `send_message`, `mark_messages_read`, `verify_start_otp` (with the 5-try lock), `save_mechanic_position` (apply by hand, see below) |
 | `0008_billing.sql` | 4 | `quotes`, `payments`, `reviews`, `propose_quote`, `respond_quote`, `pay_request`, `submit_review`, `job_history`, `mechanic_earnings_today`, and the new `set_request_status` rule (apply by hand, see below) |
-| `0007_messages_job.sql` | 4 | `messages`, `verify_start_otp` |
-| `0008_billing.sql` | 4 | `quotes`, `payments`, `reviews` |
-| `0009_emergency_places.sql` | 5 | `emergency_events`, `emergency_numbers`, `places_cache` |
-| `0010_fuel_media.sql` | 5 | `fuel_prices`, `request-media` bucket |
+| `0009_emergency_places.sql` | 5 | `emergency_numbers` (seeded 112, 108, 100, 101, 1033), `emergency_events` and `log_emergency_event`, `places_cache`, `admin_set_emergency_number`; adds `general` to `emergency_kind_t` (apply by hand, see below) |
+| `0010_fuel_media.sql` | 5 | `fuel_prices` (demo rates) and `admin_set_fuel_price`, `create_fuel_request`, `fuel_rate` and `fuel_fee` on `service_requests`, the fixed-price rule (replaces `set_request_status`), the `request-media` bucket with its policies and `attach_request_media` (apply by hand, see below) |
 | `0011_crash.sql` | 6 | `crash_settings`, `crash_events` |
 | `0012_demo.sql` | 6 | demo seed, reset and bot functions |
 | `0013_admin_stats.sql` | 6 (optional) | `admin_stats` |
@@ -58,6 +56,18 @@ Sign out and in again (or pull to refresh on the profile screen) and the role sw
 `0007_messages_job.test.sql` (9 checks) covers who reads messages, sending only while the job is active, read marks, the start-code lock and the single-party rule. `0008_billing.test.sql` (12 sections) covers who reads quotes and payments, line validation and server totals, one live quote, the completed rule, one payment per job with the quoted amount, reviews and rating updates, history and earnings. Run locally on 2026-12-16 (all passed, 9 of 9 mutations caught); run on the hosted project on 2026-12-16 (all passed).
 
 Local checks of these files (PGlite and a parallel run on a real PostgreSQL 17) are described in `tools/sql_local/README.md`. They are not a substitute for step 2 on the hosted project.
+
+## Applying the Phase 5 migrations and the places seed
+Not applied by the build session (storage policies are on the "ask before" list, D-024). Do these in the SQL editor, in this order, each once:
+1. They need 0001 to 0008 applied first.
+2. Paste `migrations/0009_emergency_places.sql`, **Run**. Then `migrations/0010_fuel_media.sql`.
+3. Paste `tests/0009_emergency_places.test.sql`, run it, expect `ALL PASSED`. Then `tests/0010_fuel_media.test.sql`, same. They roll back and leave no data.
+4. Paste `seed/places_seed.sql` and run it (about 112 KB, 1,037 OpenStreetMap places). It is safe to run again (`on conflict` updates). The app does not read this table; it reads `assets/data/pune_places.json`.
+5. Storage: check that **`request-media`** is listed with the lock icon (private), limit 5 MB, and that **Storage, Policies** shows three policies for it (client insert, client update, parties select).
+6. Check the emergency numbers against the state before the demo (`select * from emergency_numbers`, or the admin screen **Master data**). 108 is entered as Maharashtra's ambulance number and 1033 as the NHAI highway helpline; they are not verified (R-029).
+7. The fuel rates are demo values (petrol 104.50, diesel 92.00, fee 50). An admin changes them on the **Master data** screen.
+
+`0009_emergency_places.test.sql` (7 checks) and `0010_fuel_media.test.sql` (14 checks) were run on the local engine on 2026-12-16 (all passed; 8 of 10 and 15 of 15 mutations caught, the two survivors being equivalent). They have not been run on the hosted project.
 
 ## Storage buckets (Phase 2)
 Migration 0004 creates both buckets and their policies. Check them in the dashboard, **Storage**:

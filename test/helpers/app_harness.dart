@@ -1,6 +1,7 @@
 import 'package:atg/app.dart';
 import 'package:atg/core/config/app_config.dart';
 import 'package:atg/core/services/emergency_providers.dart';
+import 'package:atg/core/services/fuel_providers.dart';
 import 'package:atg/core/services/garage_providers.dart';
 import 'package:atg/core/services/job_providers.dart';
 import 'package:atg/core/services/mechanic_providers.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_jobs.dart';
+import 'fake_media.dart';
 import 'fake_places.dart';
 import 'fake_requests.dart';
 import 'fakes.dart';
@@ -44,6 +46,15 @@ class AppHarness {
 
   /// The emergency numbers and the log of emergency calls.
   late final emergencyRepo = FakeEmergencyRepository();
+
+  /// The demo fuel rates; they are the rates the fake requests charge.
+  late final fuelRepo = FakeFuelRepository(requestRepo);
+
+  /// Photos and voice notes in the request-media bucket.
+  late final mediaRepo = FakeRequestMediaRepository(backend, requestRepo);
+  final photoPicker = FakePhotoPicker();
+  final voiceRecorder = FakeVoiceRecorder();
+  final voicePlayer = FakeVoicePlayer();
 
   /// What the broadcast channel carried, and a way to inject positions.
   final realtime = InMemoryRealtimeService();
@@ -71,6 +82,11 @@ class AppHarness {
     jobRepositoryProvider.overrideWithValue(jobRepo),
     realtimeServiceProvider.overrideWithValue(realtime),
     emergencyRepositoryProvider.overrideWithValue(emergencyRepo),
+    fuelRepositoryProvider.overrideWithValue(fuelRepo),
+    requestMediaRepositoryProvider.overrideWithValue(mediaRepo),
+    photoPickerProvider.overrideWithValue(photoPicker),
+    voiceRecorderFactoryProvider.overrideWithValue(() => voiceRecorder),
+    voicePlayerFactoryProvider.overrideWithValue(() => voicePlayer),
     placesServiceProvider.overrideWithValue(
       CachedPlacesService.fixed(samplePlaces()),
     ),

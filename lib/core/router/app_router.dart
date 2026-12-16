@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/admin/screens/admin_master_screen.dart';
 import '../../features/admin/screens/admin_mechanic_screen.dart';
 import '../../features/admin/screens/admin_queue_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
@@ -15,6 +16,7 @@ import '../../features/chatbot/screens/chatbot_screen.dart';
 import '../../features/demo/screens/demo_menu_screen.dart';
 import '../../features/emergency/screens/emergency_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
+import '../../features/fuel/screens/fuel_delivery_screen.dart';
 import '../../features/fuel/screens/fuel_stations_screen.dart';
 import '../../features/garage/screens/garage_screen.dart';
 import '../../features/garage/screens/vehicle_screen.dart';
@@ -125,6 +127,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.fuelDelivery,
+        builder: (_, state) => FuelDeliveryScreen(
+          initial: FuelOption.tryParse(state.uri.queryParameters['fuel']),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.fuelStations,
         builder: (_, state) => FuelStationsScreen(
           initial: FuelOption.tryParse(state.uri.queryParameters['fuel']),
@@ -211,6 +219,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.adminQueue,
         builder: (_, _) => const AdminQueueScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminMaster,
+        builder: (_, _) => const AdminMasterScreen(),
       ),
       GoRoute(
         path: '/a/mechanic/:id',

@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:atg/core/models/fuel.dart';
 import 'package:atg/core/models/nearby_mechanic.dart';
+import 'package:atg/core/models/place.dart' show FuelOption;
 import 'package:atg/core/models/request_models.dart';
 import 'package:atg/core/services/nearby_repository.dart';
 import 'package:atg/core/services/request_repository.dart';
@@ -160,6 +162,7 @@ class FakeRequestRepository implements RequestRepository {
       area: r.addressText,
       estMin: r.estMin,
       estMax: r.estMax,
+      fuel: r.fuel,
       approxPoint: LatLng(
         (r.position.latitude * 100).round() / 100,
         (r.position.longitude * 100).round() / 100,
@@ -167,12 +170,13 @@ class FakeRequestRepository implements RequestRepository {
     );
   }
 
-  void _addCandidates(ServiceRequest r) {
+  void _addCandidates(ServiceRequest r, {bool fuelOnly = false}) {
     final radius = r.searchRadiusKm;
     final ranked =
         [
           for (final m in mechanics)
             if (haversineKm(r.position, m.point) <= radius &&
+                (!fuelOnly || m.offersFuelDelivery) &&
                 !_cands.any(
                   (c) => c.requestId == r.id && c.mechanicId == m.userId,
                 ))
@@ -235,6 +239,74 @@ class FakeRequestRepository implements RequestRepository {
     return Ok(id);
   }
 
+  /// Demo rates, like the seed of migration 0010.
+  final rates = <FuelOption, FuelRate>{
+    FuelOption.petrol: const FuelRate(
+      fuel: FuelOption.petrol,
+      pricePerLitre: 104.50,
+      deliveryFee: 50,
+    ),
+    FuelOption.diesel: const FuelRate(
+      fuel: FuelOption.diesel,
+      pricePerLitre: 92,
+      deliveryFee: 50,
+    ),
+  };
+
+  @override
+  Future<Result<String>> createFuel(NewFuelRequest request) async {
+    if (!deliverableFuels.contains(request.fuel) ||
+        !fuelLitreChoices.contains(request.litres)) {
+      return const Err(
+        Failure(FailureKind.invalid, 'Choose 2, 5 or 10 litres.'),
+      );
+    }
+    if (_rows.any(
+      (r) => r.request.clientId == _uid && r.request.status.isOpen,
+    )) {
+      return const Err(
+        Failure(
+          FailureKind.invalid,
+          'You already have a request in progress. Cancel it first.',
+        ),
+      );
+    }
+    final rate = rates[request.fuel]!;
+    final amount = rate.total(request.litres);
+    final id = 'req-${_n++}';
+    final r = ServiceRequest(
+      id: id,
+      clientId: _uid,
+      kind: RequestKind.fuelDelivery,
+      problem: Problem.outOfFuel,
+      status: RequestStatus.searching,
+      position: request.position,
+      vehicleId: request.vehicleId,
+      triage: request.triage,
+      addressText: request.addressText,
+      estMin: amount.round(),
+      estMax: amount.round(),
+      createdAt: DateTime.now(),
+      fuel: FuelOrder(
+        fuel: request.fuel,
+        litres: request.litres,
+        amount: amount,
+      ),
+    );
+    _rows.add(_Row(r));
+    // Only mechanics who deliver fuel are offered an order.
+    _addCandidates(r, fuelOnly: true);
+    _notify();
+    return Ok(id);
+  }
+
+  /// `attach_request_media`, for the tests that need a request with media.
+  void attachMedia(String requestId, {String? photo, String? voice}) {
+    final row = _row(requestId);
+    row.request = row.request.copyWith(photoPath: photo, voicePath: voice);
+    _notify();
+  }
+
   _Row _row(String id) => _rows.firstWhere((r) => r.request.id == id);
 
   /// Every request this fake holds, for the job fake's history.
@@ -248,27 +320,11 @@ class FakeRequestRepository implements RequestRepository {
     final row = _row(requestId);
     final old = row.request;
     final now = DateTime.now();
-    row.request = ServiceRequest(
-      id: old.id,
-      clientId: old.clientId,
-      mechanicId: old.mechanicId,
-      vehicleId: old.vehicleId,
-      kind: old.kind,
-      problem: old.problem,
+    row.request = old.copyWith(
       status: status,
-      position: old.position,
-      description: old.description,
-      triage: old.triage,
-      addressText: old.addressText,
-      searchRadiusKm: old.searchRadiusKm,
-      escalationLevel: old.escalationLevel,
-      estMin: old.estMin,
-      estMax: old.estMax,
-      createdAt: old.createdAt,
-      acceptedAt: old.acceptedAt,
-      arrivedAt: status == RequestStatus.arrived ? now : old.arrivedAt,
-      startedAt: status == RequestStatus.inService ? now : old.startedAt,
-      completedAt: status == RequestStatus.completed ? now : old.completedAt,
+      arrivedAt: status == RequestStatus.arrived ? now : null,
+      startedAt: status == RequestStatus.inService ? now : null,
+      completedAt: status == RequestStatus.completed ? now : null,
     );
     _notify();
   }
@@ -303,23 +359,9 @@ class FakeRequestRepository implements RequestRepository {
       );
     }
     final old = row.request;
-    row.request = ServiceRequest(
-      id: old.id,
-      clientId: old.clientId,
+    row.request = old.copyWith(
       mechanicId: mechanicId,
-      vehicleId: old.vehicleId,
-      kind: old.kind,
-      problem: old.problem,
       status: RequestStatus.accepted,
-      position: old.position,
-      description: old.description,
-      triage: old.triage,
-      addressText: old.addressText,
-      searchRadiusKm: old.searchRadiusKm,
-      escalationLevel: old.escalationLevel,
-      estMin: old.estMin,
-      estMax: old.estMax,
-      createdAt: old.createdAt,
       acceptedAt: DateTime.now(),
     );
     row.startCode = '4821';
@@ -359,26 +401,10 @@ class FakeRequestRepository implements RequestRepository {
       level++;
       if (level == 1) radius = (radius * 2).clamp(0, 25).toDouble();
     }
-    row.request = ServiceRequest(
-      id: old.id,
-      clientId: old.clientId,
-      vehicleId: old.vehicleId,
-      kind: old.kind,
-      problem: old.problem,
-      status: old.status,
-      position: old.position,
-      description: old.description,
-      triage: old.triage,
-      addressText: old.addressText,
-      searchRadiusKm: radius,
-      escalationLevel: level,
-      estMin: old.estMin,
-      estMax: old.estMax,
-      createdAt: old.createdAt,
-    );
+    row.request = old.copyWith(searchRadiusKm: radius, escalationLevel: level);
     if (level == 1) {
       final before = _cands.length;
-      _addCandidates(row.request);
+      _addCandidates(row.request, fuelOnly: row.request.isFuelDelivery);
       added = _cands.length - before;
     }
     _notify();
@@ -391,16 +417,7 @@ class FakeRequestRepository implements RequestRepository {
   Future<Result<void>> cancel(String requestId, {String? reason}) async {
     final row = _row(requestId);
     final old = row.request;
-    row.request = ServiceRequest(
-      id: old.id,
-      clientId: old.clientId,
-      kind: old.kind,
-      problem: old.problem,
-      status: RequestStatus.cancelled,
-      position: old.position,
-      searchRadiusKm: old.searchRadiusKm,
-      escalationLevel: old.escalationLevel,
-    );
+    row.request = old.copyWith(status: RequestStatus.cancelled);
     for (final c in _cands.where((c) => c.requestId == requestId)) {
       if (c.response == CandidateResponse.pending) {
         c.response = CandidateResponse.expired;

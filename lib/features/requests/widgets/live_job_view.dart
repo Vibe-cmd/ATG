@@ -18,6 +18,7 @@ import '../../../core/widgets/glass/glass.dart';
 import '../../../core/widgets/live_job_map.dart';
 import '../../auth/widgets/auth_scaffold.dart' show ErrorCard;
 import 'assigned_mechanic_card.dart';
+import '../../../core/widgets/fuel_order_card.dart';
 import 'quote_panel.dart';
 import 'start_code_card.dart';
 
@@ -188,6 +189,10 @@ class _LiveJobViewState extends ConsumerState<LiveJobView> {
           ),
           data: (c) => AssignedMechanicCard(details: c),
         ),
+        if (r.fuel != null) ...[
+          const SizedBox(height: 12),
+          FuelOrderCard(order: r.fuel!),
+        ],
         const SizedBox(height: 12),
         Wrap(
           spacing: 10,
@@ -203,7 +208,8 @@ class _LiveJobViewState extends ConsumerState<LiveJobView> {
           const SizedBox(height: 14),
           StartCodeCard(requestId: r.id),
         ],
-        if (r.status == RequestStatus.inService) ...[
+        // A fuel delivery has a fixed price, so there is no quote to answer.
+        if (r.status == RequestStatus.inService && !r.isFuelDelivery) ...[
           const SizedBox(height: 14),
           QuotePanel(requestId: r.id),
         ],

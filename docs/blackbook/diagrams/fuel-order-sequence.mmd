@@ -1,0 +1,24 @@
+%% Fuel delivery order (Phase 5): the server prices it, only fuel mechanics are offered it, the bill is written on finish.
+sequenceDiagram
+  actor C as Client
+  participant App as App (fuel screen)
+  participant DB as Postgres (RPCs, RLS)
+  actor M as Fuel mechanic
+
+  C->>App: Open fuel delivery (from Home, or the chatbot "Out of fuel")
+  App->>DB: select fuel_prices
+  DB-->>App: petrol 104.50 + 50, diesel 92.00 + 50 (demo rates)
+  C->>App: Pick petrol, 5 L
+  App->>DB: create_fuel_request(petrol, 5, position)
+  Note over DB: amount = 5 x rate + fee, kept with the rate and fee on the request
+  DB->>DB: _add_candidates, problem out_of_fuel, offers_fuel_delivery only
+  DB-->>M: Card: 5 L of petrol, fixed price, approximate area
+  M->>DB: accept_request
+  Note over DB: photo and voice note readable by M from now on
+  M->>DB: en_route, arrived, verify_start_otp
+  M-xDB: propose_quote refused, a fuel delivery has a fixed price
+  M->>DB: set_request_status(completed)
+  Note over DB: writes an accepted bill: Petrol (5 L) + Delivery fee
+  C->>App: Pay (simulated UPI, card or cash)
+  App->>DB: pay_request, amount from the bill
+  DB-->>C: Receipt, invoice, history

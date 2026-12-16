@@ -71,6 +71,13 @@ erDiagram
     int escalation_level "0, 1, 2"
     int est_min
     int est_max
+    text fuel_type "fuel delivery only"
+    int fuel_litres "2, 5 or 10"
+    numeric fuel_amount "price fixed at order time"
+    numeric fuel_rate "rate used, kept so a later change cannot touch it"
+    numeric fuel_fee "delivery fee used"
+    text photo_path "request-media bucket"
+    text voice_path "request-media bucket"
   }
   REQUEST_START_CODES {
     uuid request_id PK
@@ -148,16 +155,24 @@ erDiagram
     text note
   }
   FUEL_PRICES {
-    text fuel_type PK
+    text fuel_type PK "petrol or diesel (demo rates)"
     numeric price_per_litre
+    numeric delivery_fee
+    timestamptz updated_at
   }
   EMERGENCY_NUMBERS {
     uuid id PK
-    text kind
-    text number
+    text kind "general, ambulance, police, fire, highway_helpline"
+    text label
+    text number "3 to 5 digits, edited by an admin"
+    text region
   }
   PLACES_CACHE {
-    bigint osm_id PK
-    text kind
+    text osm_id PK "node/123 or way/456"
+    text kind "fuel, charging, hospital"
     text name
+    text brand
+    numeric lat
+    numeric lng
+    jsonb tags
   }

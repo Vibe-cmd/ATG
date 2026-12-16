@@ -30,3 +30,9 @@ List each screenshot when its screen is built. The human captures it (see `BLACK
 | S-P4-06 | 4 | Simulated payment: method choice and the receipt | Payment | 5 | `screenshots/S-P4-06.png` | To capture |
 | S-P4-07 | 4 | Invoice PDF preview | Invoice | 5 | `screenshots/S-P4-07.png` | To capture |
 | S-P4-08 | 4 | History list (client or mechanic) with a paid job | History | 5 | `screenshots/S-P4-08.png` | To capture |
+| S-P5-01 | 5 | Chatbot mid-conversation: a bot question and the user's choice (Won’t start, then Clicks, no crank) | Rule-based chatbot | 5 | `screenshots/S-P5-01.png` | To capture |
+| S-P5-02 | 5 | Chatbot end of a triage: "WHAT MECHANICS WILL SEE" with Likely dead battery and Find a mechanic | Triage note for the mechanic | 5 | `screenshots/S-P5-02.png` | To capture |
+| S-P5-03 | 5 | Emergency screen with the five numbers and the nearest hospital | Emergency numbers | 5 | `screenshots/S-P5-03.png` | To capture |
+| S-P5-04 | 5 | Fuel stations: filter chips, map with pins and a drawn route, list with distances | Fuel stations | 5 | `screenshots/S-P5-04.png` | To capture |
+| S-P5-05 | 5 | Fuel delivery: the price breakdown with the Demo rates label | Fuel delivery order | 5 | `screenshots/S-P5-05.png` | To capture |
+| S-P5-06 | 5 | The mechanic's job screen after accept with the client's photo and the voice-note button | Photo and voice note | 5 | `screenshots/S-P5-06.png` | To capture |

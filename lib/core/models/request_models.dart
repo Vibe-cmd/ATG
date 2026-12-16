@@ -1,5 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
+import 'fuel.dart';
+
 /// Mirrors the `problem_t` Postgres enum.
 enum Problem {
   flatTyre('flat_tyre', 'Flat tyre'),
@@ -114,7 +116,8 @@ const serviceRequestColumns =
     'id, client_id, vehicle_id, mechanic_id, kind, problem, description, '
     'triage_note, client_lat, client_lng, address_text, status, '
     'search_radius_km, escalation_level, est_min, est_max, created_at, '
-    'accepted_at, arrived_at, started_at, completed_at, cancelled_reason';
+    'accepted_at, arrived_at, started_at, completed_at, cancelled_reason, '
+    'fuel_type, fuel_litres, fuel_amount, photo_path, voice_path';
 
 /// One row of `service_requests`, as the client or the assigned mechanic reads
 /// it. Candidates never read this row; they read a [RequestCard].
@@ -141,6 +144,9 @@ class ServiceRequest {
     this.startedAt,
     this.completedAt,
     this.cancelledReason,
+    this.fuel,
+    this.photoPath,
+    this.voicePath,
   });
 
   final String id;
@@ -165,7 +171,59 @@ class ServiceRequest {
   final DateTime? completedAt;
   final String? cancelledReason;
 
+  /// Set for a fuel delivery: what was ordered and the price fixed when it was
+  /// placed. The mechanic cannot quote one.
+  final FuelOrder? fuel;
+
+  /// Storage paths in `request-media`. Readable by the client, and by the
+  /// assigned mechanic once the request is accepted.
+  final String? photoPath;
+  final String? voicePath;
+
+  bool get isFuelDelivery => kind == RequestKind.fuelDelivery;
+
+  bool get hasMedia => photoPath != null || voicePath != null;
+
   bool get isSearching => status == RequestStatus.searching;
+
+  /// A copy with a few fields changed. Fields not named stay as they are.
+  ServiceRequest copyWith({
+    RequestStatus? status,
+    String? mechanicId,
+    double? searchRadiusKm,
+    int? escalationLevel,
+    DateTime? acceptedAt,
+    DateTime? arrivedAt,
+    DateTime? startedAt,
+    DateTime? completedAt,
+    String? photoPath,
+    String? voicePath,
+  }) => ServiceRequest(
+    id: id,
+    clientId: clientId,
+    kind: kind,
+    problem: problem,
+    status: status ?? this.status,
+    position: position,
+    mechanicId: mechanicId ?? this.mechanicId,
+    vehicleId: vehicleId,
+    description: description,
+    triage: triage,
+    addressText: addressText,
+    searchRadiusKm: searchRadiusKm ?? this.searchRadiusKm,
+    escalationLevel: escalationLevel ?? this.escalationLevel,
+    estMin: estMin,
+    estMax: estMax,
+    createdAt: createdAt,
+    acceptedAt: acceptedAt ?? this.acceptedAt,
+    arrivedAt: arrivedAt ?? this.arrivedAt,
+    startedAt: startedAt ?? this.startedAt,
+    completedAt: completedAt ?? this.completedAt,
+    cancelledReason: cancelledReason,
+    fuel: fuel,
+    photoPath: photoPath ?? this.photoPath,
+    voicePath: voicePath ?? this.voicePath,
+  );
 
   factory ServiceRequest.fromJson(Map<String, dynamic> json) => ServiceRequest(
     id: json['id'] as String,
@@ -194,6 +252,13 @@ class ServiceRequest {
     startedAt: DateTime.tryParse('${json['started_at']}')?.toLocal(),
     completedAt: DateTime.tryParse('${json['completed_at']}')?.toLocal(),
     cancelledReason: json['cancelled_reason'] as String?,
+    fuel: FuelOrder.tryParse(
+      type: json['fuel_type'],
+      litres: json['fuel_litres'],
+      amount: json['fuel_amount'],
+    ),
+    photoPath: json['photo_path'] as String?,
+    voicePath: json['voice_path'] as String?,
   );
 }
 
@@ -216,6 +281,7 @@ class RequestCard {
     this.estMin,
     this.estMax,
     this.approxPoint,
+    this.fuel,
   });
 
   final String clientName;
@@ -236,6 +302,9 @@ class RequestCard {
 
   /// The client's position rounded to about 1 km. Never the exact pin.
   final LatLng? approxPoint;
+
+  /// A fuel order's contents (`card.fuel`); null on ordinary requests.
+  final FuelOrder? fuel;
 
   /// "Swift" or "Maruti Swift"; empty when the client has no vehicle saved.
   String get vehicleLabel => vehicleModel ?? vehicleMake ?? '';
@@ -261,6 +330,13 @@ class RequestCard {
       estMin: (json['est_min'] as num?)?.toInt(),
       estMax: (json['est_max'] as num?)?.toInt(),
       approxPoint: lat == null || lng == null ? null : LatLng(lat, lng),
+      fuel: json['fuel'] is Map
+          ? FuelOrder.tryParse(
+              type: (json['fuel'] as Map)['type'],
+              litres: (json['fuel'] as Map)['litres'],
+              amount: (json['fuel'] as Map)['amount'],
+            )
+          : null,
     );
   }
 }

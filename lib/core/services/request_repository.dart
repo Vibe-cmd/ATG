@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/fuel.dart';
 import '../models/request_models.dart';
 import '../utils/result.dart';
 import 'failure_mapper.dart';
@@ -12,6 +13,9 @@ import 'realtime_watch.dart';
 abstract interface class RequestRepository {
   /// `create_request`. Returns the new request's id.
   Future<Result<String>> create(NewRequest request);
+
+  /// `create_fuel_request`: the server prices the order. Returns the id.
+  Future<Result<String>> createFuel(NewFuelRequest request);
 
   /// `accept_request`: the first mechanic wins, the rest are told it was taken.
   Future<Result<void>> accept(String requestId);
@@ -73,6 +77,15 @@ class SupabaseRequestRepository implements RequestRepository {
     );
     return id as String;
   }, fallback: 'We could not send your request.');
+
+  @override
+  Future<Result<String>> createFuel(NewFuelRequest request) => _guard(() async {
+    final id = await _client.rpc(
+      'create_fuel_request',
+      params: request.toRpcParams(),
+    );
+    return id as String;
+  }, fallback: 'We could not send your fuel order.');
 
   @override
   Future<Result<void>> accept(String requestId) => _guard(

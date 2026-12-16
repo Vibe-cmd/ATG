@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/request_models.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/invoice.dart';
 import '../../../core/widgets/glass/glass.dart';
 
 /// The incoming-request card of mockup C. It shows only the approximate data
@@ -32,7 +33,10 @@ class IncomingRequestCard extends StatelessWidget {
       if ((card.vehicleFuel ?? '').isNotEmpty) _capitalise(card.vehicleFuel!),
       if ((card.area ?? '').isNotEmpty) '${card.area} (approx.)',
     ].join(' · ');
-    final quote = card.estMin == null || card.estMax == null
+    final fuel = card.fuel;
+    final quote = fuel != null
+        ? rupeeText(fuel.amount)
+        : card.estMin == null || card.estMax == null
         ? '—'
         : '₹${card.estMin}–${card.estMax}';
 
@@ -87,7 +91,10 @@ class IncomingRequestCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: KvTile(label: 'Quote', value: quote),
+                child: KvTile(
+                  label: fuel != null ? 'Fixed price' : 'Quote',
+                  value: quote,
+                ),
               ),
             ],
           ),
@@ -101,6 +108,12 @@ class IncomingRequestCard extends StatelessWidget {
                 color: AtgColors.red,
                 icon: Icons.bolt_rounded,
               ),
+              if (fuel != null)
+                _InfoChip(
+                  label: fuel.label,
+                  color: AtgColors.azure,
+                  icon: Icons.local_gas_station_rounded,
+                ),
               for (final chip in card.triageChips)
                 _InfoChip(label: chip, color: AtgColors.ink),
             ],

@@ -66,12 +66,34 @@ class FakeJobRepository implements JobRepository {
       }
       return _no('That step is not allowed right now.');
     }
+    if (status == RequestStatus.completed && r.fuel != null) {
+      // A fuel order is billed at the price shown when it was ordered.
+      final f = r.fuel!;
+      final rate = (f.amount / f.litres);
+      quotes.add(
+        Quote(
+          id: 'quote-${_n++}',
+          requestId: requestId,
+          items: [
+            QuoteItem(
+              label: '${f.fuel.label} (${f.litres} L)',
+              qty: f.litres,
+              price: rate,
+            ),
+          ],
+          total: f.amount,
+          status: QuoteStatus.accepted,
+          createdAt: DateTime.now(),
+        ),
+      );
+    }
     requests.moveTo(requestId, status);
     _notify();
     return const Ok(null);
   }
 
   bool _canComplete(String requestId) {
+    if (_req(requestId)?.isFuelDelivery ?? false) return true;
     final live = _liveQuote(requestId);
     return live == null || live.isAccepted;
   }
@@ -199,6 +221,9 @@ class FakeJobRepository implements JobRepository {
     final r = _req(requestId);
     if (r == null || r.mechanicId != _uid) {
       return _no('Only the assigned mechanic can send a quote.');
+    }
+    if (r.isFuelDelivery) {
+      return _no('A fuel delivery has a fixed price. No quote is needed.');
     }
     if (r.status != RequestStatus.inService) {
       return _no('Start the job before sending a quote.');

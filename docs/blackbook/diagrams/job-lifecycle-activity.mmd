@@ -9,6 +9,7 @@ flowchart TD
   G -- no --> F
   G -- yes --> H[Locked for 60 s] --> F
   F -- right --> I[Status in_service]
+  I -- fuel delivery --> L2[Fixed price: no quote, the bill is written when the job is marked done] --> M
   I --> J[Mechanic sends a quote]
   J --> K{Client answers}
   K -- declines --> J

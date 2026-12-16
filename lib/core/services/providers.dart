@@ -6,6 +6,7 @@ import 'crash_sensor_service.dart';
 import 'dialer_service.dart';
 import 'document_image_source.dart';
 import 'location_service.dart';
+import 'media_service.dart';
 import 'otp_service.dart';
 import 'payment_service.dart';
 import 'places_service.dart';
@@ -140,3 +141,26 @@ final documentImageSourceProvider = Provider<DocumentImageSource>((ref) {
     SimProfile.live => LiveDocumentImageSource(),
   };
 });
+
+// Request photo and voice note ------------------------------------------------
+
+/// Demo profile: a bundled sample photo and a generated voice note, so the
+/// flow can be shown indoors. Live profile: the camera, gallery and microphone.
+final photoPickerProvider = Provider<PhotoPicker>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => const SimulatedPhotoPicker(),
+    SimProfile.live => LivePhotoPicker(),
+  };
+});
+
+/// A new recorder for each use; it is disposed with its owner.
+final voiceRecorderFactoryProvider = Provider<VoiceRecorder Function()>((ref) {
+  return switch (ref.watch(simProfileProvider)) {
+    SimProfile.demo => SimulatedVoiceRecorder.new,
+    SimProfile.live => LiveVoiceRecorder.new,
+  };
+});
+
+final voicePlayerFactoryProvider = Provider<VoicePlayer Function()>(
+  (ref) => AudioplayersVoicePlayer.new,
+);

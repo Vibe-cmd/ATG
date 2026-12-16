@@ -28,7 +28,9 @@ import '../../../core/widgets/chat_pill.dart';
 import '../../../core/widgets/glass/glass.dart';
 import '../../../core/widgets/invoice_pill.dart';
 import '../../../core/widgets/live_job_map.dart';
+import '../../../core/widgets/fuel_order_card.dart';
 import '../../../core/widgets/quote_lines.dart';
+import '../../../core/widgets/request_media_view.dart';
 import '../../auth/widgets/auth_scaffold.dart' show ErrorCard;
 import '../domain/trip_broadcaster.dart';
 
@@ -176,8 +178,10 @@ class _MechanicJobScreenState extends ConsumerState<MechanicJobScreen> {
     if (mounted && _error == null) _stopTrip();
   }
 
-  Future<void> _finish(Quote? quote) async {
-    if (quote == null) {
+  Future<void> _finish(Quote? quote, {bool fixedPrice = false}) async {
+    // A fuel delivery is billed at the price shown when it was ordered, so
+    // there is no quote to warn about.
+    if (quote == null && !fixedPrice) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -392,6 +396,18 @@ class _MechanicJobScreenState extends ConsumerState<MechanicJobScreen> {
               : const SizedBox.shrink(),
           data: (c) => _ClientCard(request: r, details: c),
         ),
+        if (r.fuel != null) ...[
+          const SizedBox(height: 12),
+          FuelOrderCard(
+            order: r.fuel!,
+            note: 'Fixed price. You cannot change it, and no quote is needed.',
+          ),
+        ],
+        // Unlocked by accepting: the storage policy refuses a candidate.
+        if (r.status.isAssigned && r.hasMedia) ...[
+          const SizedBox(height: 12),
+          RequestMediaView(photoPath: r.photoPath, voicePath: r.voicePath),
+        ],
         if (r.status.isAssigned) ...[
           const SizedBox(height: 12),
           Wrap(
@@ -519,15 +535,20 @@ class _MechanicJobScreenState extends ConsumerState<MechanicJobScreen> {
           ),
         ];
       case RequestStatus.inService:
-        final canFinish = quote == null || quote.isAccepted;
+        final fixed = r.isFuelDelivery;
+        final canFinish = fixed || quote == null || quote.isAccepted;
         return [
-          _QuoteStatus(request: r, quote: quote),
-          const SizedBox(height: 12),
+          if (!fixed) ...[
+            _QuoteStatus(request: r, quote: quote),
+            const SizedBox(height: 12),
+          ],
           PrimaryCta(
             label: _busy ? 'Saving…' : 'Mark job done',
             icon: Icons.check_circle_rounded,
             loading: _busy,
-            onPressed: _busy || !canFinish ? null : () => _finish(quote),
+            onPressed: _busy || !canFinish
+                ? null
+                : () => _finish(quote, fixedPrice: fixed),
           ),
           if (!canFinish) ...[
             const SizedBox(height: 8),

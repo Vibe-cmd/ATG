@@ -63,6 +63,7 @@ abstract final class AppRoutes {
 
   // Admin
   static const adminQueue = '/a/queue';
+  static const adminMaster = '/a/master';
   static String adminMechanic(String id) => '/a/mechanic/$id';
 
   /// The landing route for each active role.
@@ -86,5 +87,4 @@ const futureRoutes = <FutureRoute>[
   FutureRoute('/settings/crash', 'Crash detection', 6),
   FutureRoute('/a/analytics', 'Analytics', 6),
   FutureRoute('/a/requests', 'All requests', 6),
-  FutureRoute('/a/master', 'Master data', 5),
 ];

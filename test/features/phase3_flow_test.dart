@@ -233,6 +233,7 @@ void main() {
       // The button waits for a problem; the estimate follows the problem.
       expect(find.text('ESTIMATE'), findsNothing);
       await tapText(tester, 'Flat tyre');
+      await scrollTo(tester, '₹200–500');
       expect(find.text('₹200–500'), findsOneWidget);
       await tapText(tester, 'Send request to Rahul');
 

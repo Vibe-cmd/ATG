@@ -29,6 +29,9 @@ node tools/sql_local/run.mjs . 6 supabase/tests/0005_nearby.test.sql supabase/te
 # Migrations 0001 to 0008, then the two Phase 4 tests
 node tools/sql_local/run.mjs . 8 supabase/tests/0007_messages_job.test.sql supabase/tests/0008_billing.test.sql
 
+# Migrations 0001 to 0010, then the two Phase 5 tests
+node tools/sql_local/run.mjs . 10 supabase/tests/0009_emergency_places.test.sql supabase/tests/0010_fuel_media.test.sql
+
 # Add the seed, then your own checks
 node tools/sql_local/run.mjs . 6 --seed supabase/seed/pune_seed.sql
 
