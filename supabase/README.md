@@ -18,9 +18,9 @@ Numbered SQL files in `migrations/`. Apply in order, either with the Supabase CL
 | `0009_emergency_places.sql` | 5 | `emergency_numbers` (seeded 112, 108, 100, 101, 1033), `emergency_events` and `log_emergency_event`, `places_cache`, `admin_set_emergency_number`; adds `general` to `emergency_kind_t` (apply by hand, see below) |
 | `0010_fuel_media.sql` | 5 | `fuel_prices` (demo rates) and `admin_set_fuel_price`, `create_fuel_request`, `fuel_rate` and `fuel_fee` on `service_requests`, the fixed-price rule (replaces `set_request_status`), the `request-media` bucket with its policies and `attach_request_media` (apply by hand, see below) |
 | `0011_revoke_fuel_trigger_execute.sql` | 5 | one `revoke` on the fuel quote trigger helper, found by the security advisor (already applied) |
-| `0012_crash.sql` | 6 (planned) | `crash_settings`, `crash_events` (`BUILD_PLAN.md` still calls it 0011) |
-| `0013_demo.sql` | 6 (planned) | demo seed, reset and bot functions (`BUILD_PLAN.md`: 0012) |
-| `0014_admin_stats.sql` | 6 (optional, planned) | `admin_stats` (`BUILD_PLAN.md`: 0013) |
+| `0012_crash.sql` | 6 | `crash_settings`, `crash_events`, `save_crash_settings`, `log_crash_event` (`BUILD_PLAN.md` still calls it 0011). Not yet applied to the hosted project |
+| `0013_demo.sql` | 6 | `demo_registry`, `demo_seed`, `demo_reset`, and `demo_bot_act` (replaces the 0006 two-argument version) (`BUILD_PLAN.md`: 0012). Not yet applied to the hosted project |
+| `0014_admin_stats.sql` | 6 (optional, **not built**) | `admin_stats` (`BUILD_PLAN.md`: 0013). Phase 6 item 6 was left out on purpose |
 
 ## Dashboard settings to change by hand
 - Authentication, Sign In / Providers, Email: turn off "Confirm email" and press Save changes (Phase 1). To check it took effect, the public settings endpoint must report `mailer_autoconfirm: true`: `GET <SUPABASE_URL>/auth/v1/settings` with the `apikey` header. With it on, sign-up fails with `over_email_send_rate_limit` after a couple of tries.
@@ -69,6 +69,16 @@ Local checks of these files (PGlite and a parallel run on a real PostgreSQL 17) 
 7. The fuel rates are demo values (petrol 104.50, diesel 92.00, fee 50). An admin changes them on the **Master data** screen.
 
 `0009_emergency_places.test.sql` (7 checks) and `0010_fuel_media.test.sql` (14 checks) were run on the local engine on 2026-12-16 (all passed; 8 of 10 and 15 of 15 mutations caught, the two survivors being equivalent). They have not been run on the hosted project.
+
+## Applying the Phase 6 migrations and the demo accounts
+**Not applied to the hosted project yet.** Run these in order in the SQL editor:
+1. Paste `migrations/0012_crash.sql`, **Run**. Then `migrations/0013_demo.sql`.
+2. Paste `tests/0012_crash.test.sql`, run it, expect `ALL PASSED`. Then `tests/0013_demo.test.sql`, same. They roll back and leave no data. (Run them on a project with no important data in the demo tables: `0013_demo.test.sql` calls `demo_reset`, inside its rolled-back transaction.)
+3. Open the app, set `DEMO_PASSWORD` in `env/dev.json` first, long-press the logo, Demo accounts, **Sign in** for each of the four accounts (the first sign-in creates it).
+4. Paste and run `seed/demo_accounts.sql` once. It verifies the phones, sets the roles, registers the accounts in `demo_registry` and gives Demo Client two vehicles and a contact and Demo Mechanic an approved workshop in Baner. It is safe to run twice.
+5. Sign in as Demo Admin or Demo Presenter and tap **Set up demo mechanics** in the Director once.
+
+`0012_crash.test.sql` (7 sections) and `0013_demo.test.sql` (13 checks, including each of the five scenes run twice with a reset between) were run on the local engine on 2026-12-17: all passed; mutation checks caught 16 of 17 and 19 of 19 (the one survivor in 0012 is equivalent: the column type rounds the threshold anyway). Not run on the hosted project.
 
 ## Storage buckets (Phase 2)
 Migration 0004 creates both buckets and their policies. Check them in the dashboard, **Storage**:

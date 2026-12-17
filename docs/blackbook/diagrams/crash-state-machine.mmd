@@ -1,0 +1,21 @@
+%% Crash detection state machine: lib/features/crash/domain/crash_detector.dart.
+%% Pure Dart: time and speed are passed in, so every path is a unit test.
+%% Preset numbers (threshold / stillness / countdown / speed gate):
+%%   Low 6.0 g / 8 s / 30 s / 20 km/h   Medium 4.0 / 6 / 20 / 15
+%%   High 3.0 / 4 / 15 / 10             Demo 2.0 / 2 / 10 / none
+%% A hit gets "stillness time + 10 s" to be followed by stillness; otherwise it was
+%% a drop and the detector goes back to idle. Foreground only (limitation L-040).
+stateDiagram-v2
+  [*] --> idle
+  idle --> candidate: a sample at or above the threshold (and, if the preset asks, speed at or above the minimum)
+  idle --> idle: a hit below the speed gate is ignored (reason: not driving)
+  candidate --> candidate: another hit (the stillness count restarts) or the phone is still moving about
+  candidate --> confirming: a quiet sample (about 1 g, within 0.15 g)
+  confirming --> candidate: a hit or movement (the quiet count restarts)
+  confirming --> countdown: quiet for the stillness time
+  candidate --> idle: no stillness within the window (reason: no stillness, a drop)
+  confirming --> idle: no stillness within the window
+  countdown --> cancelled: the driver taps "I'm OK"
+  countdown --> sosSent: the countdown reaches zero (the controller creates the accident SOS, the crash_detect emergency event, the crash event and the SMS to the trusted contact; in test mode the outcome is "test" and nothing is sent)
+  cancelled --> idle: the controller resets
+  sosSent --> idle: the controller resets

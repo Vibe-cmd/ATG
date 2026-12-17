@@ -15,6 +15,7 @@ abstract final class AppRoutes {
   static const inbox = '/inbox';
   static const profile = '/profile';
   static const demo = '/demo';
+  static const demoChecklist = '/demo/checklist';
   static const gallery = '/gallery';
   static const mapSpike = '/map/spike';
   static const mapLive = '/map/live';

@@ -3,11 +3,11 @@
 > Single source of truth for project state. Every session reads this first and updates it before ending. Keep entries short and factual.
 
 ## Current state
-- **Current phase:** Phase 5 — Chatbot, emergency, fuel and media
-- **Phase status:** Built and verified locally on 2026-12-16 (421 Dart tests, 21 new SQL checks on the local engine with 8 of 10 and 15 of 15 mutations caught (the two survivors are equivalent), `flutter analyze` and `dart format` clean, debug APK builds with the two new native packages). **Applied to the hosted project on 2026-12-16 at the human's request:** migrations 0009, 0010 and 0011 (0011 is new, see the deviations) and `seed/places_seed.sql` (1,037 places; row counts and a checksum match the file). Checked there: tables have RLS, all 9 new or replaced functions match the repo files byte for byte, the three `request-media` policies and the private 5 MB bucket exist, seeded rates and numbers are as designed. **The two SQL test files were not run on the hosted project** (run locally only) and the phase is **not run on the phone**. The phase is complete once the human has done the hand tests below. Phase 4's own mechanic-side hand tests are still open (see the Phase 4 checklist).
-- **Next action:** Human: (1) confirm the emergency numbers for Maharashtra; (2) do the Phase 5 hand tests below and capture S-P5-01 to S-P5-06 (S-P3 and S-P4 are still open too); (3) in the Supabase dashboard (Auth, Passwords) switch on "Leaked password protection"; optionally (4) run the two SQL test files in the SQL editor for a hosted check (they roll back). Then start Phase 6 (crash detection and Demo Director) with the Phase 6 prompt from `BUILD_PLAN.md`. **Numbering note for Phase 6:** `0011` is now taken (the Phase 5 revoke), so the Phase 6 migrations that `BUILD_PLAN.md` calls 0011, 0012 and 0013 become `0012_crash`, `0013_demo` and `0014_admin_stats`. Tell the Phase 6 session; `supabase/README.md` already shows the new numbers.
-- **Blockers:** None for the backend. Pushed to https://github.com/Vibe-cmd/ATG (main and the four phase tags) on 2026-12-16.
-- **Last updated:** 2026-12-16
+- **Current phase:** Phase 6 — Crash detection and Demo Director
+- **Phase status:** Built and verified locally on 2026-12-17 (580 Dart tests, 7 and 13 new SQL sections on the local engine with 16 of 17 and 19 of 19 mutations caught (the one survivor is equivalent), `flutter analyze` and `dart format` clean, debug APK builds). **Item 6 (`admin_stats`, seeded history, analytics) was not built** because the human said to do it only if told to. **Migrations 0012 and 0013, the demo accounts and `seed/demo_accounts.sql` are NOT applied to the hosted project, and nothing was run on the phone.** The phase is complete once the human has applied them and done the hand tests below. Phase 5's and Phase 4's own hand tests are still open.
+- **Next action:** Human: (1) set `DEMO_PASSWORD` in `env/dev.json`; (2) say the word and I apply `0012_crash.sql`, `0013_demo.sql` to the hosted project (or paste them in the SQL editor in order, `supabase/README.md`); (3) sign in once as each of the four demo accounts from the Demo Director, then run `supabase/seed/demo_accounts.sql`; (4) do the Phase 6 hand tests below, capture S-P6-01 to S-P6-06 (S-P3, S-P4 and S-P5 are still open too) and fill the Demo readiness table; (5) decide whether to build item 6 now. Then start Phase 7 (testing, release and blackbook) with the Phase 7 prompt from `BUILD_PLAN.md`.
+- **Blockers:** None for the code. The hosted apply needs the human's go-ahead (migrations are applied only on request). Pushed to https://github.com/Vibe-cmd/ATG up to Phase 5's tag; Phase 6 is committed locally only.
+- **Last updated:** 2026-12-17
 
 ## Phase tracker
 | Phase | Name | Size | Status | Started | Done | Tag |
@@ -17,12 +17,47 @@
 | 3 | Nearby mechanics and request engine | L | Done | 2026-12-16 | 2026-12-16 | `phase-3-done` (local tag) |
 | 4 | Live job, chat and billing | L | Built, SQL verified on hosted; hand tests pending | 2026-12-16 | | `phase-4-done` (local tag) |
 | 5 | Chatbot, emergency, fuel and media | L | Built, local checks pass; hosted apply and hand tests pending | 2026-12-16 | | `phase-5-done` (local tag) |
-| 6 | Crash detection and Demo Director | L | Not started | | | |
+| 6 | Crash detection and Demo Director | L | Built, local checks pass (item 6 not built); hosted apply and hand tests pending | 2026-12-17 | | `phase-6-done` (local tag) |
 | 7 | Testing, release and blackbook | M | Not started | | | |
 
 Status values: Not started, In progress, Blocked, Done.
 
 ## Current phase checklist
+Phase 6 tasks from `BUILD_PLAN.md`.
+
+- [x] 1. `0012_crash.sql` (`crash_settings`, `crash_events`, `save_crash_settings`, `log_crash_event`) and the `crash_detector.dart` state machine, tests first (30 detector tests, 7 SQL sections)
+- [x] 2. Accelerometer and simulated impact sensors (merged in the demo profile), settings screen with presets and thresholds, live g-force graph and test mode, Drive mode tile on Home
+- [x] 3. Countdown screen; on zero: accident SOS, `emergency_events` (source `crash_detect`), `crash_events`, trusted-contact SMS with a map link in the simulated inbox; the same contact alert on an ordinary SOS when enabled
+- [x] 4. `0013_demo.sql` (`demo_registry`, `demo_seed`, `demo_reset` admin only, `demo_bot_act` simulated mechanics only; SQL test first) and the `BotEngine`/`BotHost` that play a mechanic through every step with configurable delays
+- [x] 5. Demo Director: Scenes (five), Bot, Triggers (simulate impact, force no-accept, fake SMS), Data (reset, set up bots), Demo accounts, Environment; presenter checklist; `docs/DEMO_SCRIPT.md`. Every scene prepared twice in a row in SQL, in the scene tests, and the bot driven through two complete jobs in a row in a widget test
+- [ ] 6. **Not built (not requested):** `admin_stats`, seeded history, analytics, S-P6-07
+- [x] Tests: 580 Dart tests (421 before), 20 new SQL sections on the local engine, mutations 16 of 17 (1 equivalent) and 19 of 19; `flutter analyze` and `dart format` clean; debug APK builds
+- [x] Blackbook: `PHASE-06.md`, registers (D-067 to D-080, R-030 and R-031, TC-P6-001 to 014, L-040 to L-046, S-P6-01 to 06), new diagram `crash-state-machine.mmd`, updated ER diagram
+- [x] `DESIGN.md`, `BUILD_PLAN.md` numbering note, `supabase/README.md`, `tools/sql_local/README.md` updated
+- [ ] Apply `0012`, `0013` and run `seed/demo_accounts.sql` on the hosted project (the human's go-ahead; I did not apply anything)
+- [ ] Hand tests on the phone (below), with the hosted backend (human)
+- [ ] Screenshots S-P6-01 to S-P6-06 (human or `adb`)
+- [x] Commit `P6:` and tag `phase-6-done` (local; the open boxes above are the human's)
+
+### Phase 6 deviations worth reading
+- `demo_registry` is a 20th table (DESIGN.md said 19) and `demo_bot_act` has a new three-argument signature that replaces the 0006 one (D-073, D-074).
+- The presenter account is a client and an admin at rest, not all three roles; it gains the mechanic role in scene 5 and Reset removes it, so scene 5 can run twice (D-076).
+- Demo accounts are created by signing in from the Director with `DEMO_PASSWORD` from the gitignored `env/dev.json`; `seed/demo_accounts.sql` is then run once by hand (D-077, L-044).
+- Migrations are numbered 0012 and 0013 (the plan says 0011 and 0012) because 0011 was used in Phase 5; 0014 is unused.
+- Reset leaves photos and voice notes that were uploaded to storage; crash settings and vehicles persist across a reset (L-045).
+- Added `sensors_plus` 7.1.1 and `fl_chart` 1.3.2 (R-030, R-031).
+- `BUILD_PLAN.md` suggests splitting the phase after item 3; the request covered the whole phase, so it was built in one go with a separate commit for the crash part.
+
+### Hand tests for the human (Phase 6)
+Apply the two migrations first, set `DEMO_PASSWORD`, sign in once as each demo account, run `seed/demo_accounts.sql` (`supabase/README.md`, `docs/DEMO_SCRIPT.md` section 1).
+1. Crash, real sensor: Profile, Crash detection, turn on, pick Demo. Test mode: shake the phone firmly and watch the graph. Home: turn Drive mode on, shake firmly, hold still: the countdown opens. Tap "I'm OK": it stops and a `cancelled` row is logged. Do it again and wait: an accident SOS is created and the SMS appears in the inbox (S-P6-01 to 04).
+2. Crash, button: Demo Director, Triggers, Simulate impact: same result without shaking.
+3. Director: Prepare each of the five scenes in turn (signed in as Demo Presenter) and run it from `docs/DEMO_SCRIPT.md`. After each, Prepare the same scene again and run it a second time: it must start clean with no manual database edits. Time the reset (it must be under 10 seconds).
+4. Two phones: Phone A as Demo Client, Phone B as Demo Mechanic (online), Bot mode off, scene 1 with a person as the mechanic.
+5. Refusal: in the SQL editor `select public.demo_bot_act(...)` against a request held by Demo Mechanic is refused (the SQL test covers it; this is the hosted check).
+6. Fill in the Demo readiness table below.
+
+## Phase 5 checklist (kept for reference)
 Phase 5 tasks from `BUILD_PLAN.md`.
 
 - [x] 1. Chatbot: `flows.json` (five flows, shown to the human and approved before wiring), engine, screen, Home replies, triage handoff to the request and the mechanic's chips
@@ -209,6 +244,12 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-16 | 5 | Added `0011_revoke_fuel_trigger_execute.sql` (one `revoke`) after the security advisor flagged `_quotes_fuel_fixed()` as callable by anon and signed-in users; 0010 was left as applied | A trigger needs no EXECUTE at fire time; other trigger helpers are already revoked. Local tests still pass with 0011 | Pending human review |
 | 2026-12-16 | 5 | When applying 0010 I sent a copy without the comments, typed from the repo file after a context reset without re-reading it first; I then compared every function body by hash against the repo files and the policies and bucket by eye | A mismatch would have meant the hosted schema differs from the tested file. All 9 hashes match | Checked, no change needed |
 | 2026-12-16 | 5 | `ServiceRequest.copyWith` added to the model | The test fakes copied the object field by field (D-066) | Pending human review |
+| 2026-12-17 | 6 | `demo_registry` added (20 tables, not 19); `demo_bot_act` now takes (request, action, payload) and the 0006 two-argument function is dropped | Reset must know which accounts are the demo's; the bot needs a quote payload (D-073, D-074) | Pending human review |
+| 2026-12-17 | 6 | The presenter account is a client and an admin at rest, not all three roles | Scene 5 must start from a client who is not yet a mechanic (D-076) | Pending human review |
+| 2026-12-17 | 6 | Migrations numbered 0012 and 0013; 0014 unused | 0011 was taken in Phase 5; item 6 was not requested (D-072 to D-079) | Per the Phase 5 numbering note |
+| 2026-12-17 | 6 | Added `sensors_plus` and `fl_chart` | Accelerometer and the live graph (R-030, R-031) | Pending human review |
+| 2026-12-17 | 6 | Phase 6 item 6 (`admin_stats`, analytics, S-P6-07) not built | The human said to do it only if told to (D-079) | Per the request |
+| 2026-12-17 | 6 | 0012, 0013 and the demo seed were not applied to the hosted project | Migrations are applied only on request | Per `CLAUDE.md` |
 
 ## Issues and fixes
 | Date | Phase | Issue | Fix or status |
@@ -229,6 +270,9 @@ Anything built differently from `DESIGN.md` or `BUILD_PLAN.md`, with the reason.
 | 2026-12-16 | 4 | On the real phone the ETA pill on the live map was cut to "ETA 5 mi…" (pill and `Spacer` shared the row 50/50) | Fixed in `live_job_map.dart` (pills take the space left of Fit); re-run on the phone shows "ETA 5 min · 1.9 km"; 298 tests still pass |
 | 2026-12-16 | 5 | The Overpass fetch failed three times (busy public servers, a 25 s timeout that ignored the patience setting, one query too heavy) | Fixed: one query per kind, a doubling pause, a second server; the fourth run wrote 1,037 places |
 | 2026-12-16 | 5 | Widget tests found two overflows: the emergency tile in a grid cell (29 px) and the voice-note row on a 360 px width (76 px) | Fixed (two-tile rows in `IntrinsicHeight`; `Wrap`); tests pass |
+| 2026-12-17 | 6 | Widget tests found: the full-width Drive card pushed the "Won't start" chip off screen; `UnmountedRefException` from a notifier set in `dispose` | Fixed (compact Drive tile beside the vehicle chip; `ref.mounted` guard) |
+| 2026-12-17 | 6 | Bot mode test: the bot stalled after "En route" (`await sub.cancel()` on a finished stream never completed under fake time) and stopped when the finished job left the active slot | Fixed (`unawaited(sub.cancel())`; a one-second grace before stopping on a missing request); the bot is now driven through two complete jobs in a test |
+| 2026-12-17 | 6 | Mutation checks found two untested guards: the caller's identity after a refused bot step, and the "no user" guard in the crash RPCs | Tests strengthened; 19 of 19 and 16 of 17 caught (the survivor rounds the threshold, which the column type does anyway) |
 | 2026-12-15 | 1 | While testing I sent sign-up requests to `atg.p1.check@gmail.com`; a confirmation email may have been attempted | No leftover rows (checked). Use obviously fake addresses from now on |
 
 ## Deferred items
@@ -256,6 +300,7 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 
 | Date | Phase | Summary | Next |
 |---|---|---|---|
+| 2026-12-17 | 6 | Built the whole phase except item 6 (not requested). Crash part first (committed as `afe5b4c`): detector state machine with 30 tests written first, models and presets, sensors, contact alert, controller, settings with live graph and test mode, countdown, Drive tile, `0012` with 7 SQL sections. Then the Director: `0013` with a SQL test written first (registry, seed, bot chain, refusal of a non-simulated mechanic, fuel, reset, each scene run twice), mutation-checked to 19 of 19; `BotEngine`, `BotHost`, scenes and `SceneRunner`, Director sections, presenter checklist, demo accounts and `seed/demo_accounts.sql` (also run locally, twice); `docs/DEMO_SCRIPT.md`. 580 Dart tests pass, analyze and format clean, debug APK builds. Nothing applied to the hosted project and nothing run on the phone. | Human: set `DEMO_PASSWORD`, give the go-ahead to apply 0012 and 0013, run the seed, do the hand tests, capture the screenshots; then Phase 7 |
 | 2026-12-16 | 5 | Built the whole phase. Showed the five chatbot flows for review first; the human approved them as drafted. SQL tests first for 0009 (7 checks) and 0010 (14 checks), both mutation-checked (8 of 10 with 2 equivalent; 15 of 15). Chatbot engine, screen and triage handoff; Emergency screen; the OpenStreetMap fetch tool (1,037 places bundled) and the fuel stations screen; fuel delivery with a server-priced fixed price and no quote; photo and voice note with an after-accept read rule; the Master data admin screen. Added `record` and `audioplayers`. 421 Dart tests pass (298 before), analyze and format clean, debug APK builds. Not applied to the hosted project, not run on the phone, live camera and microphone not run | Human: apply 0009, 0010 and the places seed, run the two SQL tests, confirm the emergency numbers, hand-test, take S-P5-01 to 06. Then Phase 6 |
 | 2026-12-16 | 3 and 4 | Applied 0003 to 0008 and the seed to the hosted ATG project through the Supabase connector (human's request) and ran all six SQL test files there, each wrapped in a transaction that is forced to roll back so nothing was saved: 0003 (7 sections), 0004 (11), 0005 (9), 0006 (15 incl. 5b), 0007 (9), 0008 (12) all passed. Afterwards: 13 public tables, all with RLS; Realtime carries messages, payments, quotes, request_candidates, service_requests, sms_outbox; seed gives 14 simulated mechanics, 3 with fuel delivery, 3 within 5 km and 8 within 10 km of Baner Road (same as the local run). Security advisor: no anon findings; 27 warnings are the intended signed-in RPCs; leaked-password protection is off (Auth setting, left to the human). | Human: hand tests on the phone and a second device, screenshots, then Phase 5 |
 | 2026-12-16 | 4 (hosted check) | Re-ran SQL tests 0005 to 0008 on the hosted project through the connector (the 14 seeded online mechanics set offline inside each rolled-back transaction; every file ran to the end; afterwards 14 online, no test users, requests still 2, 0 messages, quotes and payments). Restarted the emulator `atg_p4` (it had died), installed the debug build on both devices. Tried to create a throw-away mechanic login on the hosted project for the two-device run: the action was blocked, so I did not create one by another route. Ran the client side on the phone with the demo bot twice (SOS, accept, live view, chat message, cancel; TC-P4-016), found and fixed the clipped ETA pill, captured S-P4-01 and S-P4-03, stopped the emulator I had started. Left on the hosted project: two cancelled requests by Priya Test and one chat message on the first of them | Human: do the mechanic-side hand tests with a real approved mechanic (register through the wizard and approve as admin), then Phase 5 |
@@ -268,8 +313,8 @@ Newest first. One entry per session: date, phase, what changed, what is next.
 ## Demo readiness (updated from Phase 6)
 | Scene | Works on one device | Works on two devices | Last rehearsed |
 |---|---|---|---|
-| 1 Flat tyre on Baner Road | | | |
-| 2 Nobody accepts | | | |
-| 3 Crash on the road | | | |
-| 4 Out of fuel | | | |
-| 5 Mechanic onboarding | | | |
+| 1 Flat tyre on Baner Road | Not run on a phone (bot mode tested with fakes, two jobs in a row) | Not run | |
+| 2 Nobody accepts | Not run on a phone (hold-back tested with fakes) | Not run | |
+| 3 Crash on the road | Not run on a phone (simulated impact tested with fakes) | Not run | |
+| 4 Out of fuel | Not run on a phone (fuel chain tested in SQL and with fakes) | Not run | |
+| 5 Mechanic onboarding | Not run on a phone (reset of the presenter's mechanic role tested in SQL) | Not run | |

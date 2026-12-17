@@ -16,6 +16,7 @@ import '../../features/chatbot/screens/chatbot_screen.dart';
 import '../../features/crash/screens/crash_countdown_screen.dart';
 import '../../features/crash/screens/crash_settings_screen.dart';
 import '../../features/demo/screens/demo_menu_screen.dart';
+import '../../features/demo/screens/presenter_checklist_screen.dart';
 import '../../features/emergency/screens/emergency_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
 import '../../features/fuel/screens/fuel_delivery_screen.dart';
@@ -89,6 +90,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ProfileScreen(),
       ),
       GoRoute(path: AppRoutes.demo, builder: (_, _) => const DemoMenuScreen()),
+      GoRoute(
+        path: AppRoutes.demoChecklist,
+        builder: (_, _) => const PresenterChecklistScreen(),
+      ),
       GoRoute(
         path: AppRoutes.gallery,
         builder: (_, _) => const GalleryScreen(),

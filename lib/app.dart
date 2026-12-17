@@ -7,6 +7,7 @@ import 'core/theme/glass_scope.dart';
 import 'core/theme/tokens.dart';
 import 'core/widgets/glass/glass.dart';
 import 'features/crash/widgets/crash_host.dart';
+import 'features/demo/widgets/bot_host.dart';
 import 'features/demo/widgets/demo_call_host.dart';
 import 'features/inbox/widgets/sms_toast_host.dart';
 
@@ -30,6 +31,7 @@ class AtgApp extends ConsumerWidget {
             const SmsToastHost(),
             const DemoCallHost(),
             const CrashHost(),
+            const BotHost(),
           ],
         ),
       ),

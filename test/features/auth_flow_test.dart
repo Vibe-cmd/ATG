@@ -456,7 +456,7 @@ void main() {
       // Reach /demo via a long press on the logo.
       await tester.longPress(find.byType(AtgLogo).first);
       await AppHarness.settle(tester);
-      expect(find.text('Demo menu'), findsOneWidget);
+      expect(find.text('Demo Director'), findsOneWidget);
       await scrollTo(tester, 'Test call to 112');
       await tester.tap(find.text('Test call to 112'));
       await AppHarness.settle(tester);

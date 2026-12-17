@@ -33,7 +33,9 @@ Add a row the moment you use any library, API, dataset, tutorial, document or to
 | R-027 | Package | audioplayers | https://pub.dev/packages/audioplayers | 6.8.1, vetted in Phase 1 and re-checked 2026-12-16: publisher blue-fire.xyz, 150 of 160 pub points, about 2.1 million downloads | MIT | Plays a voice note from memory (`AudioplayersVoicePlayer`) | 5 |
 | R-028 | API | Overpass API | https://overpass-api.de | Endpoints overpass-api.de and overpass.kumi.systems, used 2026-12-16 | Data under ODbL (attribution shown on the stations and hospital maps); free public service, no key | Fetches fuel stations, chargers and hospitals once for the bundled list, and on the live profile at run time. The User-Agent is generic (`com.atg.anytimegarage (diploma project)`) | 5 |
 | R-029 | Data | Indian emergency numbers 112, 108, 100, 101 | none checked | Entered from general knowledge on 2026-12-16, **not verified against an official source** | public information | Seed rows of `emergency_numbers`. 108 is shown as Maharashtra's ambulance number. The human is asked to confirm them before the demo | 5 |
+| R-030 | Package | sensors_plus | https://pub.dev/packages/sensors_plus | 7.1.1 (`pubspec.lock`), vetted in Phase 1, added in Phase 6 | BSD-3 | The accelerometer stream for crash detection (`AccelerometerCrashSensor`) | 6 |
+| R-031 | Package | fl_chart | https://pub.dev/packages/fl_chart | 1.3.2 (`pubspec.lock`), vetted in Phase 1, added in Phase 6 | MIT | The live g-force graph in crash test mode (`GForceChart`) | 6 |
 
-Packages vetted on pub.dev in Phase 1 but not yet added (added in their own phase): sensors_plus 7.1.1, fl_chart 1.3.2. (image_picker moved into the table in Phase 2; pdf and printing in Phase 4; record and audioplayers in Phase 5.) Their rows move into the table above when they are added.
+All the packages vetted in Phase 1 are now in the table. (image_picker moved into the table in Phase 2; pdf and printing in Phase 4; record and audioplayers in Phase 5; sensors_plus and fl_chart in Phase 6.)
 
 Types: Platform, Package, API, Data, Documentation, Paper, Tool, Design.

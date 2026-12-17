@@ -88,7 +88,7 @@ begin
   perform pg_temp.act('aaaaaaaa-0000-0000-0000-00000000000a');
   set local role authenticated;
   perform public.save_crash_settings(false, 'medium', 4.0, 6, 20, true, 15, true, true);
-  perform public.save_crash_settings(true, 'custom', 3.5, 4, 12, false, 0, false, false);
+  perform public.save_crash_settings(true, 'custom', 3.46, 4, 12, false, 0, false, false);
   select count(*) into n from public.crash_settings;
   select * into s from public.crash_settings;
   reset role;
@@ -101,7 +101,7 @@ begin
     raise exception 'FAIL: the latest values should be saved, got %', row_to_json(s);
   end if;
   if s.updated_at is null then raise exception 'FAIL: updated_at should be set'; end if;
-  raise notice 'PASS: saving twice keeps one row with the latest values';
+  raise notice 'PASS: saving twice keeps one row with the latest values (3.46 g is stored as 3.5)';
 end $$;
 
 -- 3. The server enforces every range, and a bad save changes nothing ---------------------
@@ -250,7 +250,20 @@ begin
     raise exception 'FAIL: anon saved crash settings';
   exception when sqlstate '42501' then null; end;
   reset role;
-  raise notice 'PASS: events record cancelled, sos_sent and test; only your own request can be linked; anon is refused';
+
+  -- Signed in as the authenticated role but with no user behind the token: the
+  -- function's own guard refuses (a second wall behind the grant).
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  set local role authenticated;
+  begin perform public.log_crash_event(5, true, 'cancelled');
+    raise exception 'FAIL: a token with no user logged a crash event';
+  exception when sqlstate '28000' then null; end;
+  begin perform public.save_crash_settings(true, 'medium', 4.0, 6, 20, true, 15, true, true);
+    raise exception 'FAIL: a token with no user saved crash settings';
+  exception when sqlstate '28000' then null; end;
+  reset role;
+  raise notice 'PASS: events record cancelled, sos_sent and test; only your own request can be linked; anon and a token with no user are refused';
 end $$;
 
 -- 6. A crash that starts an SOS is also an emergency event from crash_detect -------------------

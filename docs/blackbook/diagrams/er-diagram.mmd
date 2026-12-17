@@ -15,6 +15,7 @@ erDiagram
   PROFILES ||--o{ EMERGENCY_EVENTS : logs
   PROFILES ||--o| CRASH_SETTINGS : configures
   PROFILES ||--o{ CRASH_EVENTS : triggers
+  PROFILES ||--o| DEMO_REGISTRY : "listed as a demo account or bot"
   PROFILES ||--o{ SMS_OUTBOX : receives
   PROFILES ||--o{ ADMIN_ACTIONS : "admin performs"
 
@@ -175,4 +176,11 @@ erDiagram
     numeric lat
     numeric lng
     jsonb tags
+  }
+  DEMO_REGISTRY {
+    uuid user_id PK "references profiles, cascade"
+    text who "client, mechanic, admin, presenter, bot"
+    numeric base_rating "baseline Reset restores"
+    int base_jobs "baseline Reset restores"
+    timestamptz created_at
   }

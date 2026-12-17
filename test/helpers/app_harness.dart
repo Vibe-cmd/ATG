@@ -1,6 +1,8 @@
 import 'package:atg/app.dart';
 import 'package:atg/core/config/app_config.dart';
 import 'package:atg/core/services/crash_providers.dart';
+import 'package:atg/core/services/demo_providers.dart';
+import 'package:atg/core/services/demo_repository.dart';
 import 'package:atg/core/services/crash_sensor_service.dart';
 import 'package:atg/core/services/emergency_providers.dart';
 import 'package:atg/core/services/fuel_providers.dart';
@@ -24,6 +26,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_crash.dart';
+import 'fake_demo.dart';
 import 'fake_jobs.dart';
 import 'fake_media.dart';
 import 'fake_places.dart';
@@ -59,6 +62,15 @@ class AppHarness {
   /// replaces the phone accelerometer, which does not exist in a test.
   final impactSensor = SimulatedImpactSensor();
 
+  /// The Director's server calls (seed, reset, bot steps).
+  late DemoRepository demoRepo = FakeDemoRepository();
+
+  /// The shared password of the demo accounts (empty: not configured).
+  String demoPassword = '';
+
+  /// Overrides a test adds on top of the defaults (they win).
+  List<Override> extraOverrides = const [];
+
   /// The demo fuel rates; they are the rates the fake requests charge.
   late final fuelRepo = FakeFuelRepository(requestRepo);
 
@@ -73,10 +85,11 @@ class AppHarness {
 
   List<Override> get overrides => [
     appConfigProvider.overrideWithValue(
-      const AppConfig(
+      AppConfig(
         supabaseUrl: 'https://test.supabase.co',
         supabaseAnonKey: 'test-key',
         simProfile: SimProfile.demo,
+        demoPassword: demoPassword,
       ),
     ),
     authRepositoryProvider.overrideWithValue(FakeAuthRepository(backend)),
@@ -96,6 +109,7 @@ class AppHarness {
     emergencyRepositoryProvider.overrideWithValue(emergencyRepo),
     fuelRepositoryProvider.overrideWithValue(fuelRepo),
     crashRepositoryProvider.overrideWithValue(crashRepo),
+    demoRepositoryProvider.overrideWithValue(demoRepo),
     simImpactSensorProvider.overrideWithValue(impactSensor),
     crashSensorServiceProvider.overrideWithValue(impactSensor),
     crashClockProvider.overrideWithValue(() => crashNow),
@@ -116,6 +130,7 @@ class AppHarness {
         File('assets/chatbot/flows.json').readAsStringSync(),
       ),
     ),
+    ...extraOverrides,
   ];
 
   Future<void> pump(WidgetTester tester) async {

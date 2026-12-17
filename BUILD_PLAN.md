@@ -168,6 +168,8 @@ Read CLAUDE.md, PROGRESS.md and DESIGN.md. We are starting Phase 5 — Chatbot, 
 ## Phase 6 — Crash detection and Demo Director
 **Goal:** Configurable crash detection, and a Demo Director that runs five repeatable scenes on one device or two.
 
+> **Numbering (updated 2026-12-17):** `0011` was used in Phase 5 for a revoke, so the files below are `0012_crash.sql`, `0013_demo.sql` and (not built) `0014_admin_stats.sql`. Item 6 was not requested and was not built.
+
 **Build**
 1. `0011_crash.sql`: `crash_settings`, `crash_events`, RLS. `crash_detector.dart` state machine (`idle`, `candidate`, `confirming`, `countdown`, `sos_sent`, `cancelled`) with tests first: a hard impact then stillness triggers; a drop without stillness or a weak shake does not; the driving gate blocks at low speed.
 2. `AccelerometerCrashSensor` and `SimulatedImpactSensor`. Settings screen: presets (low, medium, high, custom, demo), threshold, stillness seconds, countdown seconds, require-driving and minimum speed, alert contact, auto-open SOS, enable. Live accelerometer graph with a threshold line and a test mode that sends nothing. Drive mode toggle on Home.

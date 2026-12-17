@@ -24,7 +24,13 @@ class AppConfig {
     required this.supabaseAnonKey,
     required this.simProfile,
     this.tileUrl = defaultTileUrl,
+    this.demoPassword = '',
+    this.demoEmailDomain = defaultDemoEmailDomain,
   });
+
+  /// Demo accounts are `demo_client@<this domain>` and so on. `example.com` is
+  /// reserved for documentation, so it can never be a real person's address.
+  static const defaultDemoEmailDomain = 'example.com';
 
   static const defaultTileUrl =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -36,6 +42,11 @@ class AppConfig {
   /// Map tile URL template. A config value so a paler style can be swapped in.
   final String tileUrl;
 
+  /// The one password shared by the demo accounts. Set only in the ignored
+  /// `env/dev.json`; empty means the Director cannot sign in as a demo account.
+  final String demoPassword;
+  final String demoEmailDomain;
+
   factory AppConfig.fromEnvironment() => AppConfig(
     supabaseUrl: const String.fromEnvironment('SUPABASE_URL'),
     supabaseAnonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
@@ -45,6 +56,11 @@ class AppConfig {
     tileUrl: const String.fromEnvironment(
       'TILE_URL',
       defaultValue: defaultTileUrl,
+    ),
+    demoPassword: const String.fromEnvironment('DEMO_PASSWORD'),
+    demoEmailDomain: const String.fromEnvironment(
+      'DEMO_EMAIL_DOMAIN',
+      defaultValue: defaultDemoEmailDomain,
     ),
   );
 

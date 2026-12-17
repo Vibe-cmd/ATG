@@ -1,5 +1,7 @@
 {
   "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co",
   "SUPABASE_ANON_KEY": "YOUR-ANON-KEY",
-  "SIM_PROFILE": "demo"
+  "SIM_PROFILE": "demo",
+  "DEMO_PASSWORD": "CHOOSE-A-DEMO-PASSWORD",
+  "DEMO_EMAIL_DOMAIN": "example.com"
 }

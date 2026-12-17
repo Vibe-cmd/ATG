@@ -17,10 +17,11 @@ import '../../../core/theme/glass_scope.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/result.dart';
 import '../../../core/widgets/glass/glass.dart';
+import '../widgets/director_sections.dart';
 
-/// Demo menu v0 (`/demo`, long-press the logo): simulation profile, simulated
-/// position, effects and a connection check. The full Demo Director (bots,
-/// scenes, time warp, reset) arrives in Phase 6.
+/// The Demo Director (`/demo`, long-press the logo): five scenes, the bot, the
+/// triggers (impact, nobody accepts, a text), the data reset, the demo accounts
+/// and the environment (profile, position, time warp, escalation timer).
 class DemoMenuScreen extends ConsumerStatefulWidget {
   const DemoMenuScreen({super.key});
 
@@ -141,12 +142,29 @@ class _DemoMenuScreenState extends ConsumerState<DemoMenuScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              Text('Demo menu', style: AtgText.headline(32)),
+              Text('Demo Director', style: AtgText.headline(32)),
               const SizedBox(height: 6),
               Text(
-                'Presenter controls. The full Demo Director arrives in Phase 6.',
+                'Presenter controls: scenes, the demo mechanic, triggers and '
+                'reset.',
                 style: AtgText.caption(size: 14),
               ),
+              const SizedBox(height: 12),
+              GlassPill(
+                label: 'Presenter checklist',
+                icon: Icons.checklist_rounded,
+                onTap: () => context.push(AppRoutes.demoChecklist),
+              ),
+              const _Section('Scenes'),
+              const DirectorScenes(),
+              const _Section('Bot'),
+              const DirectorBots(),
+              const _Section('Triggers'),
+              const DirectorTriggers(),
+              const _Section('Data'),
+              const DirectorData(),
+              const _Section('Demo accounts'),
+              const DirectorAccounts(),
               const _Section('Simulation profile'),
               GlassCard(
                 child: Column(

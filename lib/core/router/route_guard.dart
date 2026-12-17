@@ -39,7 +39,12 @@ const _entryPaths = {
 const _publicPaths = {AppRoutes.welcome, AppRoutes.signup, AppRoutes.login};
 
 /// Reachable in every state, for development and the presenter.
-const _alwaysPaths = {AppRoutes.demo, AppRoutes.gallery, AppRoutes.mapSpike};
+const _alwaysPaths = {
+  AppRoutes.demo,
+  AppRoutes.demoChecklist,
+  AppRoutes.gallery,
+  AppRoutes.mapSpike,
+};
 
 const _sharedPaths = {
   AppRoutes.inbox,
