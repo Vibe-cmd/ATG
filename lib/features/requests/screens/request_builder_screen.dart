@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/request_models.dart';
 import '../../../core/models/vehicle.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/crash_providers.dart';
 import '../../../core/services/garage_providers.dart';
 import '../../../core/services/document_image_source.dart';
 import '../../../core/services/location_providers.dart';
@@ -136,6 +139,8 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
     if (!mounted) return;
     switch (result) {
       case Ok(:final value):
+        // A normal SOS also tells the trusted contact, when asked to.
+        if (sos) unawaited(_alertContact(problem));
         await _attachMedia(value);
         if (!mounted) return;
         context.pushReplacement(AppRoutes.request(value));
@@ -145,6 +150,19 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen> {
           _error = failure.message;
         });
     }
+  }
+
+  /// Texts the trusted contact (a row in the simulated inbox) after an SOS.
+  /// Never blocks or fails the request.
+  Future<void> _alertContact(Problem problem) async {
+    // Everything is read before the first await: the screen is replaced by the
+    // request page right after, and a disposed `ref` cannot be read.
+    final settingsLoaded = ref.read(crashSettingsProvider.future);
+    final ctx = ref.read(alertContextProvider);
+    final service = ref.read(crashAlertServiceProvider);
+    if (ctx == null) return;
+    final settings = await settingsLoaded;
+    await service.onManualSos(settings, ctx, problem: problem.label);
   }
 
   /// Uploads the photo and voice note for the request just made. The request

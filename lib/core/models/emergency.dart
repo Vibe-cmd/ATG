@@ -5,7 +5,11 @@ enum EmergencyKind {
   ambulance('ambulance', 'Ambulance'),
   police('police', 'Police'),
   fire('fire', 'Fire brigade'),
-  highwayHelpline('highway_helpline', 'Highway helpline');
+  highwayHelpline('highway_helpline', 'Highway helpline'),
+
+  /// Logged when crash detection starts an SOS (Phase 6). It has no tile and no
+  /// row in the numbers list.
+  crash('crash', 'Crash detected');
 
   const EmergencyKind(this.db, this.label);
 
@@ -76,3 +80,13 @@ const defaultEmergencyNumbers = [
     number: '1033',
   ),
 ];
+
+/// Mirrors `source_t`: what started an emergency event.
+enum EmergencySource {
+  manual('manual'),
+  crashDetect('crash_detect');
+
+  const EmergencySource(this.db);
+
+  final String db;
+}

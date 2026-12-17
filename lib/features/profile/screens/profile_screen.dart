@@ -219,6 +219,13 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
         ),
         const SizedBox(height: 12),
         _LinkCard(
+          icon: Icons.car_crash_rounded,
+          title: 'Crash detection',
+          subtitle: 'Sensitivity, countdown, trusted contact and a test mode',
+          onTap: () => context.push(AppRoutes.crashSettings),
+        ),
+        const SizedBox(height: 12),
+        _LinkCard(
           icon: Icons.tune_rounded,
           title: 'Demo menu',
           subtitle: 'Simulation profile, position and tools',
@@ -245,7 +252,8 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     labelText: 'Trusted contact name',
-                    helperText: 'Alerted if a crash is detected (Phase 6)',
+                    helperText:
+                        'Alerted if a crash is detected or you send an SOS',
                   ),
                 ),
                 const SizedBox(height: 12),

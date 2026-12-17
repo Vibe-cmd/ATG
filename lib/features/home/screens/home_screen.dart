@@ -20,6 +20,7 @@ import '../../garage/widgets/vehicle_card.dart' show vehicleIcon;
 import '../../chatbot/providers/chatbot_providers.dart';
 import '../../inbox/providers/inbox_providers.dart';
 import '../domain/quick_replies.dart';
+import '../widgets/drive_mode_card.dart';
 import '../widgets/home_parts.dart';
 
 export '../domain/quick_replies.dart' show greetingFor;
@@ -86,12 +87,23 @@ class HomeScreen extends ConsumerWidget {
                         onAvatar: () => context.push(AppRoutes.profile),
                       ),
                       const SizedBox(height: 16),
-                      _VehicleChip(
-                        vehicle: vehicle,
-                        loading: garageLoading,
-                        location: location,
-                        onTap: () => context.push(AppRoutes.garage),
-                        onLive: () => context.push(AppRoutes.mapLive),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _VehicleChip(
+                                vehicle: vehicle,
+                                loading: garageLoading,
+                                location: location,
+                                onTap: () => context.push(AppRoutes.garage),
+                                onLive: () => context.push(AppRoutes.mapLive),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const DriveModeCard(),
+                          ],
+                        ),
                       ),
                       const _JobBanner(),
                       Expanded(

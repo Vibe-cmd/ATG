@@ -108,9 +108,14 @@ final simImpactSensorProvider = Provider<SimulatedImpactSensor>((ref) {
   return sensor;
 });
 
+/// Demo: the phone's own accelerometer (a firm shake counts) and the simulated
+/// sensor (the Demo Director's impact button). Live: the accelerometer only.
 final crashSensorServiceProvider = Provider<CrashSensorService>((ref) {
   return switch (ref.watch(simProfileProvider)) {
-    SimProfile.demo => ref.watch(simImpactSensorProvider),
+    SimProfile.demo => MergedCrashSensor([
+      ref.watch(simImpactSensorProvider),
+      AccelerometerCrashSensor(),
+    ]),
     SimProfile.live => AccelerometerCrashSensor(),
   };
 });

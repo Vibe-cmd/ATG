@@ -50,9 +50,14 @@ List<Place> samplePlaces() => const [
 ];
 
 class LoggedEvent {
-  const LoggedEvent(this.kind, this.position);
+  const LoggedEvent(
+    this.kind,
+    this.position, [
+    this.source = EmergencySource.manual,
+  ]);
 
   final EmergencyKind kind;
+  final EmergencySource source;
   final LatLng? position;
 }
 
@@ -77,10 +82,14 @@ class FakeEmergencyRepository implements EmergencyRepository {
   }
 
   @override
-  Future<Result<void>> logEvent(EmergencyKind kind, {LatLng? position}) async {
+  Future<Result<void>> logEvent(
+    EmergencyKind kind, {
+    LatLng? position,
+    EmergencySource source = EmergencySource.manual,
+  }) async {
     final f = logFailure;
     if (f != null) return Err(f);
-    events.add(LoggedEvent(kind, position));
+    events.add(LoggedEvent(kind, position, source));
     return const Ok(null);
   }
 

@@ -1,5 +1,7 @@
 import 'package:atg/app.dart';
 import 'package:atg/core/config/app_config.dart';
+import 'package:atg/core/services/crash_providers.dart';
+import 'package:atg/core/services/crash_sensor_service.dart';
 import 'package:atg/core/services/emergency_providers.dart';
 import 'package:atg/core/services/fuel_providers.dart';
 import 'package:atg/core/services/garage_providers.dart';
@@ -21,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_crash.dart';
 import 'fake_jobs.dart';
 import 'fake_media.dart';
 import 'fake_places.dart';
@@ -46,6 +49,15 @@ class AppHarness {
 
   /// The emergency numbers and the log of emergency calls.
   late final emergencyRepo = FakeEmergencyRepository();
+
+  /// Crash settings and the crash log, with a clock the tests move by hand:
+  /// [crashNow] advances only through [advanceCrashClock].
+  late final crashRepo = FakeCrashRepository();
+  DateTime crashNow = DateTime.utc(2026, 12, 17, 12);
+
+  /// The simulated sensor the Director button and the tests drive. It also
+  /// replaces the phone accelerometer, which does not exist in a test.
+  final impactSensor = SimulatedImpactSensor();
 
   /// The demo fuel rates; they are the rates the fake requests charge.
   late final fuelRepo = FakeFuelRepository(requestRepo);
@@ -83,6 +95,10 @@ class AppHarness {
     realtimeServiceProvider.overrideWithValue(realtime),
     emergencyRepositoryProvider.overrideWithValue(emergencyRepo),
     fuelRepositoryProvider.overrideWithValue(fuelRepo),
+    crashRepositoryProvider.overrideWithValue(crashRepo),
+    simImpactSensorProvider.overrideWithValue(impactSensor),
+    crashSensorServiceProvider.overrideWithValue(impactSensor),
+    crashClockProvider.overrideWithValue(() => crashNow),
     requestMediaRepositoryProvider.overrideWithValue(mediaRepo),
     photoPickerProvider.overrideWithValue(photoPicker),
     voiceRecorderFactoryProvider.overrideWithValue(() => voiceRecorder),
@@ -107,6 +123,7 @@ class AppHarness {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    addTearDown(impactSensor.dispose);
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
@@ -120,6 +137,15 @@ class AppHarness {
   /// Waits for async work and animations without hanging on spinners.
   static Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// Moves the crash clock and the widget clock forward together, in 100 ms
+  /// steps, so sensor timers, the controller ticker and the detector agree.
+  Future<void> advanceCrashClock(WidgetTester tester, double seconds) async {
+    for (var i = 0; i < (seconds * 10).round(); i++) {
+      crashNow = crashNow.add(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
     }
   }

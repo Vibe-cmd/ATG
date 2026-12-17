@@ -6,6 +6,7 @@ import 'core/theme/atg_theme.dart';
 import 'core/theme/glass_scope.dart';
 import 'core/theme/tokens.dart';
 import 'core/widgets/glass/glass.dart';
+import 'features/crash/widgets/crash_host.dart';
 import 'features/demo/widgets/demo_call_host.dart';
 import 'features/inbox/widgets/sms_toast_host.dart';
 
@@ -24,7 +25,12 @@ class AtgApp extends ConsumerWidget {
       builder: (context, child) => GlassScope(
         reduceEffects: reduce,
         child: Stack(
-          children: [?child, const SmsToastHost(), const DemoCallHost()],
+          children: [
+            ?child,
+            const SmsToastHost(),
+            const DemoCallHost(),
+            const CrashHost(),
+          ],
         ),
       ),
     );

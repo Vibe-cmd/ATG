@@ -13,6 +13,8 @@ import '../../features/auth/screens/welcome_screen.dart';
 import '../../features/billing/screens/payment_screen.dart';
 import '../../features/chat/screens/chat_screen.dart';
 import '../../features/chatbot/screens/chatbot_screen.dart';
+import '../../features/crash/screens/crash_countdown_screen.dart';
+import '../../features/crash/screens/crash_settings_screen.dart';
 import '../../features/demo/screens/demo_menu_screen.dart';
 import '../../features/emergency/screens/emergency_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
@@ -141,6 +143,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.emergency,
         builder: (_, _) => const EmergencyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.crashSettings,
+        builder: (_, _) => const CrashSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.crashCountdown,
+        builder: (_, _) => const CrashCountdownScreen(),
       ),
       GoRoute(
         path: AppRoutes.chatbot,

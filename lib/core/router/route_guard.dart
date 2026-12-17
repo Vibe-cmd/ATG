@@ -44,6 +44,10 @@ const _alwaysPaths = {AppRoutes.demo, AppRoutes.gallery, AppRoutes.mapSpike};
 const _sharedPaths = {
   AppRoutes.inbox,
   AppRoutes.profile,
+  // Crash detection acts on whichever role is active, so its two screens are
+  // shared.
+  AppRoutes.crashSettings,
+  AppRoutes.crashCountdown,
   // Any verified user may start (or fix) a mechanic registration, whichever
   // role is active; the server adds the role when it is submitted.
   AppRoutes.mechanicOnboarding,

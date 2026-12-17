@@ -13,7 +13,11 @@ abstract interface class EmergencyRepository {
 
   /// `log_emergency_event`: one row per tap on an emergency tile. The position
   /// is optional because a tile must work with no location.
-  Future<Result<void>> logEvent(EmergencyKind kind, {LatLng? position});
+  Future<Result<void>> logEvent(
+    EmergencyKind kind, {
+    LatLng? position,
+    EmergencySource source = EmergencySource.manual,
+  });
 
   /// `admin_set_emergency_number` (admins only).
   Future<Result<void>> setNumber(
@@ -49,18 +53,22 @@ class SupabaseEmergencyRepository implements EmergencyRepository {
   }, fallback: 'We could not load the emergency numbers.');
 
   @override
-  Future<Result<void>> logEvent(EmergencyKind kind, {LatLng? position}) =>
-      _guard(
-        () => _client.rpc(
-          'log_emergency_event',
-          params: {
-            'p_kind': kind.db,
-            'p_lat': position?.latitude,
-            'p_lng': position?.longitude,
-          },
-        ),
-        fallback: 'We could not save that call.',
-      );
+  Future<Result<void>> logEvent(
+    EmergencyKind kind, {
+    LatLng? position,
+    EmergencySource source = EmergencySource.manual,
+  }) => _guard(
+    () => _client.rpc(
+      'log_emergency_event',
+      params: {
+        'p_kind': kind.db,
+        'p_lat': position?.latitude,
+        'p_lng': position?.longitude,
+        'p_source': source.db,
+      },
+    ),
+    fallback: 'We could not save that call.',
+  );
 
   @override
   Future<Result<void>> setNumber(

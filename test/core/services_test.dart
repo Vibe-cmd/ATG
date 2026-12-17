@@ -76,10 +76,12 @@ void main() {
       expect(c.read(routingServiceProvider), isA<StraightLineRoutingService>());
       expect(c.read(placesServiceProvider), isA<CachedPlacesService>());
       expect(c.read(paymentServiceProvider), isA<SimulatedPaymentService>());
-      expect(c.read(crashSensorServiceProvider), isA<SimulatedImpactSensor>());
+      // Demo: the Director's simulated impacts merged with the real phone
+      // sensor, so a firm shake also works on a device.
+      expect(c.read(crashSensorServiceProvider), isA<MergedCrashSensor>());
     });
 
-    test('live implementations that are not built yet throw UnimplementedError', () {
+    test('live implementations: unbuilt ones throw, built ones are chosen', () {
       final c = containerFor(SimProfile.live);
       expect(c.read(locationServiceProvider), isA<LiveLocationService>());
       // Routing is built in Phase 3: OSRM with a straight-line fallback.
@@ -92,9 +94,10 @@ void main() {
             .pay(amount: 1, method: PayMethod.cash),
         throwsUnimplementedError,
       );
+      // The accelerometer is built in Phase 6.
       expect(
-        () => c.read(crashSensorServiceProvider).gForce,
-        throwsUnimplementedError,
+        c.read(crashSensorServiceProvider),
+        isA<AccelerometerCrashSensor>(),
       );
     });
   });

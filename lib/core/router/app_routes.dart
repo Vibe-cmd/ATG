@@ -28,6 +28,8 @@ abstract final class AppRoutes {
   static const emergency = '/emergency';
   static const fuelStations = '/fuel/stations';
   static const fuelDelivery = '/fuel/delivery';
+  static const crashSettings = '/settings/crash';
+  static const crashCountdown = '/crash/countdown';
 
   /// The searching, accepted and live-job screen of one request.
   static String request(String id) => '/request/$id';
@@ -84,7 +86,6 @@ class FutureRoute {
 
 /// Routes whose screens arrive in later phases.
 const futureRoutes = <FutureRoute>[
-  FutureRoute('/settings/crash', 'Crash detection', 6),
   FutureRoute('/a/analytics', 'Analytics', 6),
   FutureRoute('/a/requests', 'All requests', 6),
 ];

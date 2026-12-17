@@ -11,6 +11,7 @@ IconData emergencyIcon(EmergencyKind kind) => switch (kind) {
   EmergencyKind.police => Icons.local_police_rounded,
   EmergencyKind.fire => Icons.local_fire_department_rounded,
   EmergencyKind.highwayHelpline => Icons.add_road_rounded,
+  EmergencyKind.crash => Icons.car_crash_rounded,
 };
 
 /// A tile that calls one emergency number. Ambulance and the single emergency
