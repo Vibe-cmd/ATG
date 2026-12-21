@@ -42,6 +42,15 @@ class InMemoryRealtimeService implements RealtimeService {
 
 const _event = 'pos';
 
+/// How a job's channel is joined. `self: true` matters on one phone: the
+/// presenter's own bot sends the mechanic's positions from the same app that
+/// draws the client's map, and with `self: false` the server never echoes a
+/// message back to the connection that sent it, so the marker stayed still,
+/// the ETA froze and "Signal lost" showed (found in Phase 7a on a release
+/// build). Echoes of a device's own role are dropped by the role filter in
+/// `_fixes`, so two phones behave as before.
+const realtimeChannelOptions = RealtimeChannelConfig(self: true, ack: false);
+
 class _Open {
   _Open(this.channel);
 
@@ -61,10 +70,7 @@ class SupabaseRealtimeService implements RealtimeService {
   final _open = <String, _Open>{};
 
   _Open _join(String name) => _open.putIfAbsent(name, () {
-    final channel = _client.channel(
-      name,
-      opts: const RealtimeChannelConfig(self: false, ack: false),
-    );
+    final channel = _client.channel(name, opts: realtimeChannelOptions);
     final entry = _Open(channel);
     channel.onBroadcast(
       event: _event,

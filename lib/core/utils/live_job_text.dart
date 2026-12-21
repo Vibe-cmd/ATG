@@ -25,6 +25,22 @@ const staleAfter = Duration(seconds: 12);
 bool isStale(DateTime? at, DateTime now) =>
     at == null || now.difference(at) > staleAfter;
 
+/// Whether the live map should say "Signal lost". Only while the mechanic is
+/// on the way. After a position has arrived it means that position went
+/// quiet; before any has arrived it means [staleAfter] has passed since the
+/// screen first saw the mechanic set off (so a healthy trip never shows it in
+/// its first seconds).
+bool signalLost({
+  required bool onTheWay,
+  required DateTime now,
+  DateTime? fixAt,
+  DateTime? waitingSince,
+}) {
+  if (!onTheWay) return false;
+  if (fixAt != null) return isStale(fixAt, now);
+  return now.difference(waitingSince ?? now) > staleAfter;
+}
+
 /// Where the simulated trip starts. A demo mechanic often sits in the same
 /// place as the client (both phones are at Baner Road), so there would be
 /// nothing to watch. If the two are closer than [minKm], the trip starts

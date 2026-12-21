@@ -268,6 +268,32 @@ void main() {
       await AppHarness.unmount(tester);
     });
 
+    testWidgets('Signal lost is not shown before the first position', (
+      tester,
+    ) async {
+      // Phase 7a: it showed the moment the mechanic set off, before any
+      // position could have arrived, so a healthy trip looked broken.
+      final j = await _acceptedJob(tester, asMechanic: false);
+      j.h.requestRepo.moveTo(j.rid, RequestStatus.enRoute);
+      await _go(tester, '/request/${j.rid}');
+      expect(find.text('Help is on the way'), findsOneWidget);
+      expect(find.text('Signal lost'), findsNothing);
+
+      // A position arrives: still nothing to report, and the marker is live.
+      final fix = LocationFix(
+        role: 'mechanic',
+        point: const LatLng(18.5600, 73.7900),
+        at: DateTime.now().toUtc(),
+        speedKmh: 30,
+        etaMin: 4,
+        leftKm: 2.0,
+      );
+      await j.h.realtime.broadcast('loc:${j.rid}', fix.toPayload());
+      await AppHarness.settle(tester);
+      expect(find.text('Signal lost'), findsNothing);
+      await AppHarness.unmount(tester);
+    });
+
     testWidgets('cancelling asks first', (tester) async {
       final j = await _acceptedJob(tester, asMechanic: false);
       await _go(tester, '/request/${j.rid}');

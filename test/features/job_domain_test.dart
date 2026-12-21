@@ -138,6 +138,41 @@ void main() {
       expect(distanceLabel(1.24), '1.2 km');
     });
 
+    test('Signal lost waits for a position, or 12 seconds of silence', () {
+      final now = DateTime.utc(2026, 12, 21, 12);
+      // Not on the way: never.
+      expect(signalLost(onTheWay: false, now: now), isFalse);
+      // Just set off, nothing yet: not lost (it showed here before Phase 7a).
+      expect(signalLost(onTheWay: true, now: now, waitingSince: now), isFalse);
+      // Still nothing after 13 seconds: lost.
+      expect(
+        signalLost(
+          onTheWay: true,
+          now: now,
+          waitingSince: now.subtract(const Duration(seconds: 13)),
+        ),
+        isTrue,
+      );
+      // A fresh position, then an old one.
+      expect(
+        signalLost(
+          onTheWay: true,
+          now: now,
+          fixAt: now.subtract(const Duration(seconds: 2)),
+        ),
+        isFalse,
+      );
+      expect(
+        signalLost(
+          onTheWay: true,
+          now: now,
+          fixAt: now.subtract(const Duration(seconds: 13)),
+          waitingSince: now,
+        ),
+        isTrue,
+      );
+    });
+
     test('a fix older than 12 seconds is stale', () {
       final now = DateTime.utc(2026, 12, 16, 10);
       expect(isStale(null, now), isTrue);

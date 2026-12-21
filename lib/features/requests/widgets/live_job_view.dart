@@ -37,6 +37,11 @@ class LiveJobView extends ConsumerStatefulWidget {
 class _LiveJobViewState extends ConsumerState<LiveJobView> {
   Timer? _clock;
   LatLng? _routeFrom;
+
+  /// When this screen first saw the mechanic on the way with no position yet.
+  /// "Signal lost" needs a position that went quiet, or a silence that has
+  /// lasted [staleAfter] from the moment they set off; not the first second.
+  DateTime? _waitingSince;
   bool _cancelling = false;
   String? _error;
 
@@ -125,6 +130,18 @@ class _LiveJobViewState extends ConsumerState<LiveJobView> {
         r.status == RequestStatus.arrived ||
         r.status == RequestStatus.inService;
     final onTheWay = r.status == RequestStatus.enRoute;
+    final now = DateTime.now().toUtc();
+    if (!onTheWay) {
+      _waitingSince = null;
+    } else if (fix == null) {
+      _waitingSince ??= now;
+    }
+    final lost = signalLost(
+      onTheWay: onTheWay,
+      now: now,
+      fixAt: fix?.at,
+      waitingSince: _waitingSince,
+    );
 
     final saved = details.value?.mechanicPoint;
     final mechanic = fix?.point ?? saved;
@@ -174,7 +191,7 @@ class _LiveJobViewState extends ConsumerState<LiveJobView> {
           etaMin: eta,
           leftKm: leftKm,
           arrived: arrived,
-          stale: onTheWay && isStale(fix?.at, DateTime.now().toUtc()),
+          stale: lost,
         ),
         const SizedBox(height: 14),
         details.when(
