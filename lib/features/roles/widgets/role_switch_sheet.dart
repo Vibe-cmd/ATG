@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/app_role.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/mechanic_providers.dart';
 import '../../../core/services/session_providers.dart';
 import '../../../core/theme/atg_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/result.dart';
 import '../../../core/widgets/glass/glass.dart';
 
 /// Bottom sheet that lists the roles this account holds and switches between
@@ -49,6 +53,12 @@ class _RoleSheetState extends ConsumerState<_RoleSheet> {
     });
     final result = await ref.read(profileProvider.notifier).switchRole(role);
     if (!mounted) return;
+    // The mechanic status is cached. On one phone the same person can approve
+    // their own application as an admin and then come back, so re-read it
+    // (quietly, no spinner) when entering Mechanic mode.
+    if (role == AppRole.mechanic && result is Ok) {
+      unawaited(ref.read(mechanicProvider.notifier).refresh());
+    }
     result.when(
       // The router sends the user to that role's home.
       ok: (_) => Navigator.of(context).pop(),

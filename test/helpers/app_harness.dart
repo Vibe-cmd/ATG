@@ -20,6 +20,7 @@ import 'package:atg/features/chatbot/providers/chatbot_providers.dart';
 
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -125,11 +126,16 @@ class AppHarness {
     ),
     // Read the file directly: the asset bundle needs real time that the
     // widget tests do not give it. A separate test checks the bundle itself.
-    chatbotFlowsProvider.overrideWith(
-      (ref) async => ChatbotFlows.parse(
-        File('assets/chatbot/flows.json').readAsStringSync(),
-      ),
-    ),
+    // On a device (integration tests) there is no such file, so the bundle,
+    // which has real time there, is the fallback.
+    chatbotFlowsProvider.overrideWith((ref) async {
+      final file = File('assets/chatbot/flows.json');
+      return ChatbotFlows.parse(
+        file.existsSync()
+            ? file.readAsStringSync()
+            : await rootBundle.loadString('assets/chatbot/flows.json'),
+      );
+    }),
     ...extraOverrides,
   ];
 

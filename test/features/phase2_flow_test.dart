@@ -4,6 +4,7 @@ import 'package:atg/core/models/mechanic.dart';
 import 'package:atg/core/models/vehicle.dart';
 import 'package:atg/core/services/location_service.dart';
 import 'package:atg/core/services/providers.dart';
+import 'package:atg/core/widgets/glass/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -407,6 +408,44 @@ void mechanicTests() {
       expect(h.backend.mechanics.values.single.isOnline, isFalse);
       await AppHarness.unmount(tester);
     });
+
+    testWidgets(
+      'switching back to Mechanic shows an approval made while away',
+      (tester) async {
+        // Phase 7a: on one phone the presenter approves themselves as admin,
+        // then switches to Mechanic. The screen must not keep "Pending".
+        final h = _mechanicHarness(
+          verification: Verification.pending,
+          docStatuses: const [
+            ReviewStatus.pending,
+            ReviewStatus.pending,
+            ReviewStatus.pending,
+          ],
+        );
+        await h.pump(tester);
+        expect(find.textContaining('reviewing your application'), findsOne);
+
+        await tapText(tester, 'Switch role');
+        await tester.tap(find.text('Client'));
+        await AppHarness.settle(tester);
+        expect(find.byType(SosButton), findsOneWidget);
+
+        // The admin approval happens on the server meanwhile.
+        final id = h.backend.mechanics.keys.single;
+        h.backend.mechanics[id] = h.backend.mechanics[id]!.copyWith(
+          verification: Verification.approved,
+        );
+
+        await tester.tap(find.text('R').first); // avatar → profile
+        await AppHarness.settle(tester);
+        await tapText(tester, 'Switch');
+        await tester.tap(find.text('Mechanic').last);
+        await AppHarness.settle(tester);
+        expect(find.text('Go online'), findsOneWidget);
+        expect(find.textContaining('reviewing your application'), findsNothing);
+        await AppHarness.unmount(tester);
+      },
+    );
 
     testWidgets('a suspended mechanic is told and cannot go online', (
       tester,
