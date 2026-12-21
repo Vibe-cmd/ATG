@@ -2,7 +2,7 @@
 
 For the presenter. Five scenes, about three minutes each. Everything is simulated (location, SMS, payment, fuel delivery). In the Demo profile the app never dials a real number, including 112 and 108.
 
-Status: the scenes are tested with in-memory fakes (widget tests) and with a local SQL engine. They have **not yet been run on the hosted project or on a phone**. Do the rehearsal in section 2 before the real demo and note what differs.
+Status: the scenes are tested with in-memory fakes (widget tests) and with a local SQL engine. The database side has been checked on the hosted project (two complete jobs with a reset between, reset in milliseconds). The scenes have **not yet been run on a phone**. Do the rehearsal in section 2 before the real demo and note what differs.
 
 ## 1. One-time setup (about 10 minutes)
 
@@ -28,7 +28,7 @@ Demo accounts (all fictional):
 
 Open **Presenter checklist** (Director, top). The items with a lock tick themselves. Tick the rest by hand: mechanics set up, data reset just now, brightness up, Do Not Disturb on, battery saver off. Then tap **Check connection**.
 
-Then **Prepare** the scene you start with. Prepare resets the demo data (the target is under 10 seconds; on the local SQL engine it takes a few milliseconds, and it has not yet been timed on the hosted project), sets the position, the time warp, the search-widening timer and the bot, all in one tap. You can prepare the same scene as often as you like: it always starts from the same state.
+Then **Prepare** the scene you start with. Prepare resets the demo data (the target is under 10 seconds; on the local SQL engine it takes a few milliseconds, and on the hosted project the database part took 2 to 7 milliseconds; the whole tap on a phone is not yet timed), sets the position, the time warp, the search-widening timer and the bot, all in one tap. You can prepare the same scene as often as you like: it always starts from the same state.
 
 ## 3. The scenes
 

@@ -76,10 +76,11 @@ D-067 pure state machine; D-068 presets and ranges; D-069 a hit needs stillness;
 | TC-P6-009 to 011 | Bot engine, scenes (each twice in a row), Director UI, bot mode through two complete jobs | Run (local), 53 tests pass |
 | TC-P6-012 | Refusal and failure messages | Run (local) |
 | TC-P6-013 | Real accelerometer on the phone | **Not run** |
-| TC-P6-014 | Five scenes on the hosted project, one phone and two | **Not run** |
+| TC-P6-014 | Five scenes on the hosted project, one phone and two | **Not run** (needs the phone and the demo accounts) |
+| TC-P6-015 | `0012` and `0013` applied to the hosted project; `0012` SQL test as written; smoke test of seed, two jobs and two resets | Run on the hosted project 2026-12-21: pass (reset 0.007 s and 0.002 s; baseline restored both times) |
 Summary: 580 Dart tests (421 at the end of Phase 5, so 159 new), all passing; 7 and 13 new SQL sections on the local engine. `flutter analyze` and `dart format` clean.
 
-"Run every scene twice in a row to prove reset works" is proved here at two levels: in SQL (`0013_demo.test.sql` runs each of the five scenes twice with a reset between, plus a final back-to-back check) and in Dart (`scenes_test.dart` prepares each scene twice, and `director_ui_test.dart` runs the bot through two complete jobs in a row). It has **not** been run on the hosted project or on a phone.
+"Run every scene twice in a row to prove reset works" is proved here at two levels: in SQL (`0013_demo.test.sql` runs each of the five scenes twice with a reset between, plus a final back-to-back check) and in Dart (`scenes_test.dart` prepares each scene twice, and `director_ui_test.dart` runs the bot through two complete jobs in a row). On the hosted project a smaller version was run (TC-P6-015: two complete jobs with a reset between, baseline restored exactly both times); the five scenes themselves have **not** been run on the hosted project through the app or on a phone.
 
 ## 8. Issues and fixes
 | Symptom | Cause | Fix |
@@ -95,7 +96,7 @@ Summary: 580 Dart tests (421 at the end of Phase 5, so 159 new), all passing; 7 
 R-030 sensors_plus, R-031 fl_chart.
 
 ## 10. Simulated parts and limitations
-L-040 foreground heuristic; L-041 a drop followed by stillness; L-042 real sensor not tested; L-043 bots only in the demo; L-044 demo accounts and the manual seed step; L-045 storage files stay after a reset; L-046 migrations not applied to the hosted project.
+L-040 foreground heuristic; L-041 a drop followed by stillness; L-042 real sensor not tested; L-043 bots only in the demo; L-044 demo accounts and the manual seed step; L-045 storage files stay after a reset; L-046 hosted checks are database-only (the migrations are applied; the scenes are not run on a phone).
 
 ## 11. Code excerpts worth quoting
 | File and lines | Why it is worth showing |
@@ -105,8 +106,7 @@ L-040 foreground heuristic; L-041 a drop followed by stillness; L-042 real senso
 | `lib/features/demo/domain/bot_engine.dart` (`drive`) | The bot as an ordinary client of the real rules |
 
 ## 12. Open items for the human
-- Apply `0012_crash.sql`, `0013_demo.sql` to the hosted project (SQL editor, in order) and, after the demo accounts have signed in once from the Director, `supabase/seed/demo_accounts.sql`. I did not apply anything.
-- Set `DEMO_PASSWORD` in `env/dev.json`.
+- `0012_crash.sql` and `0013_demo.sql` are applied to the hosted project (2026-12-21, TC-P6-015) and `DEMO_PASSWORD` is set. Still to do: sign in once as each demo account from the Director, then run `supabase/seed/demo_accounts.sql`.
 - Hand tests: TC-P6-013 (real shake on the phone) and TC-P6-014 (five scenes on one phone, then two phones), using `docs/DEMO_SCRIPT.md`.
 - Capture S-P6-01 to S-P6-06.
 - Decide whether to build item 6 (`admin_stats`) now or leave it.
