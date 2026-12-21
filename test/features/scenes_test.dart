@@ -17,6 +17,7 @@ class RecordingEnv implements DirectorEnvironment {
   BotSpeed? speed;
   bool? drive;
   int crashSaves = 0;
+  int dataResets = 0;
   String? crashProblem;
   final order = <String>[];
 
@@ -60,6 +61,12 @@ class RecordingEnv implements DirectorEnvironment {
   void setDriveMode(bool on) {
     drive = on;
     order.add('drive');
+  }
+
+  @override
+  void dataWasReset() {
+    dataResets++;
+    order.add('dataReset');
   }
 
   @override
@@ -169,6 +176,29 @@ void main() {
       );
     }
 
+    test('the app is told the server data is gone, right after the reset', () async {
+      // The server deleted the requests; the app must drop the open request it
+      // still holds, or the next SOS opens a request that no longer exists.
+      final env = RecordingEnv();
+      await SceneRunner(
+        repo: FakeDemoRepository(),
+        env: env,
+      ).prepare(demoScenes.first);
+      expect(env.dataResets, 1);
+      expect(env.order.first, 'dataReset');
+    });
+
+    test('a refused reset does not claim the data is gone', () async {
+      final repo = FakeDemoRepository()
+        ..resetFailure = const Failure(
+          FailureKind.permission,
+          'Only an admin can reset the demo.',
+        );
+      final env = RecordingEnv();
+      await SceneRunner(repo: repo, env: env).prepare(demoScenes.first);
+      expect(env.dataResets, 0);
+    });
+
     test('the data is reset before the environment is set', () async {
       final repo = FakeDemoRepository();
       final env = RecordingEnv();
@@ -181,7 +211,7 @@ void main() {
       await done;
       expect(resetBefore, isTrue);
       expect(repo.status, 'searching', reason: 'reset put the job back');
-      expect(env.order.first, 'position');
+      expect(env.order.take(2), ['dataReset', 'position']);
     });
 
     test(

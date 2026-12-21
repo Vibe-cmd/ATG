@@ -408,6 +408,7 @@ class _DirectorDataState extends ConsumerState<DirectorData> {
     });
     final t0 = DateTime.now();
     final result = await ref.read(demoRepositoryProvider).reset();
+    if (result.failureOrNull == null) forgetResetData(ref.invalidate, ref.read);
     final secs = (DateTime.now().difference(t0).inMilliseconds / 1000)
         .toStringAsFixed(1);
     if (!mounted) return;

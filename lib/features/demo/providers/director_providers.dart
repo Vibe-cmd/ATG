@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show ProviderListenable, ProviderOrFamily;
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/config/app_config.dart';
@@ -11,6 +13,7 @@ import '../../../core/services/crash_providers.dart';
 import '../../../core/services/demo_providers.dart';
 import '../../../core/services/job_providers.dart';
 import '../../../core/services/location_providers.dart';
+import '../../../core/services/mechanic_providers.dart';
 import '../../../core/services/providers.dart';
 import '../../../core/services/request_providers.dart';
 import '../../../core/services/session_providers.dart';
@@ -99,6 +102,27 @@ final activeSceneProvider = NotifierProvider<ActiveScene, SceneKey?>(
 // The environment a scene sets --------------------------------------------------
 
 /// [DirectorEnvironment] over the real providers.
+/// After a reset the server has deleted the requests and taken the presenter's
+/// mechanic role away, but the app's streams and cached profile may not hear
+/// about it. Make them read again, so Home and the SOS button see no open
+/// request and Profile offers "Become a mechanic" again.
+///
+/// Pass `ref.invalidate` and `ref.read` (a `Ref` and a `WidgetRef` both have
+/// them).
+void forgetResetData(
+  void Function(ProviderOrFamily) invalidate,
+  T Function<T>(ProviderListenable<T>) read,
+) {
+  invalidate(activeRequestProvider);
+  invalidate(requestByIdProvider);
+  invalidate(incomingCardsProvider);
+  invalidate(mechanicProvider);
+  invalidate(myDocumentsProvider);
+  // refresh() keeps the old profile on screen while it reads, so the router
+  // does not bounce through the splash screen.
+  unawaited(read(profileProvider.notifier).refresh());
+}
+
 class ProviderDirectorEnvironment implements DirectorEnvironment {
   const ProviderDirectorEnvironment(this._ref);
 
@@ -128,6 +152,9 @@ class ProviderDirectorEnvironment implements DirectorEnvironment {
 
   @override
   void setDriveMode(bool on) => _ref.read(driveModeProvider.notifier).set(on);
+
+  @override
+  void dataWasReset() => forgetResetData(_ref.invalidate, _ref.read);
 
   @override
   Future<String?> enableCrashDemo() => _ref

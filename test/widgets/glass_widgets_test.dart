@@ -198,6 +198,27 @@ void main() {
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     });
 
+    testWidgets(
+      'the pill fills a loose column and dragging its width accepts',
+      (tester) async {
+        var accepted = 0;
+        await tester.pumpWidget(
+          host(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [SwipeToAccept(onAccepted: () => accepted++)],
+            ),
+          ),
+        );
+        final pill = tester.getRect(find.byType(SwipeToAccept));
+        expect(pill.width, 340);
+        final knob = tester.getCenter(find.byIcon(Icons.arrow_forward_rounded));
+        await tester.dragFrom(knob, Offset(pill.width - 70, 0));
+        await tester.pumpAndSettle();
+        expect(accepted, 1);
+      },
+    );
+
     testWidgets('a short swipe springs back without accepting', (tester) async {
       var accepted = 0;
       await tester.pumpWidget(

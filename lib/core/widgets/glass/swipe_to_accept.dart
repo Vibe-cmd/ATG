@@ -102,6 +102,9 @@ class _SwipeToAcceptState extends State<SwipeToAccept>
                       }
                     : null,
                 child: Container(
+                  // Fill the row even in a loose column; the drag distance is
+                  // worked out from the full width, so the pill must be that wide.
+                  width: double.infinity,
                   height: _height,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AtgRadii.pill),

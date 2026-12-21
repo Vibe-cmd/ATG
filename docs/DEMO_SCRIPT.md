@@ -109,8 +109,8 @@ Use this when you want a real second device (a person plays the mechanic or the 
 1. Phone A: sign in as **Demo Client** (or Demo Presenter). Phone B: sign in as **Demo Mechanic**. Both on Wi-Fi.
 2. On Phone A open the Director and turn **Bot mode off**, so the bot does not accept first.
 3. Phone B: Profile → switch role to Mechanic → go **Online** (Demo Mechanic is already approved and sits in Baner).
-4. Phone A: prepare a scene (Prepare resets the data; do it first), then send the SOS. Phone B receives the offer: swipe to accept, then **En route**, **Arrived**, enter the start code Phone A reads out, send a quote, **Complete**.
-5. Phone A answers the quote, pays and rates.
+4. Phone A: prepare a scene (Prepare resets the data; do it first), then send the SOS. Phone B receives the offer: drag the knob across the whole pill to accept, then **Start driving**, **I've arrived**, enter the start code Phone A reads out (**Start job**), **Send a quote**, **Mark job done**.
+5. Phone A answers the quote (**Accept quote**), pays and rates. Rehearsed with two emulators on 2026-12-21; the vehicle and registration read "—" when the client has no vehicle in the garage.
 
 The bot and the human mechanic do not conflict: the bot only acts on simulated mechanics.
 

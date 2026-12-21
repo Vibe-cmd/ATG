@@ -91,6 +91,9 @@ Summary: 580 Dart tests (421 at the end of Phase 5, so 159 new), all passing; 7 
 | Test: the bot stopped when the job finished | The completed request leaves the active slot, which looked like a cancel | A one-second grace before stopping on a missing request |
 | SQL mutation: the caller's identity was not checked after a refused bot step | The test only checked after the first, un-impersonated step | Test now checks after en route and after a refused start; 19 of 19 caught |
 | SQL mutation: the "no user" guards in the crash RPCs were not tested | Anon was refused by the grant before the guard ran | A test calls both as a signed-in role with no user behind the token |
+| After Prepare, holding SOS said "We cannot find that request" (emulator, hosted) | Reset deleted the open request on the server but the app's streams kept it | `forgetResetData` invalidates the request providers after every successful reset; `DirectorEnvironment.dataWasReset` for Prepare; 2 tests |
+| After Reset, Become a mechanic did not return (emulator) | The cached profile, mechanic and documents were not re-read | `forgetResetData` also refreshes them |
+| Swipe to accept never accepted on a real screen (two-device test) | The pill shrank to its label in a loose column; the drag distance assumed the full width | The pill fills its row; widget test written first |
 
 ## 9. References used
 R-030 sensors_plus, R-031 fl_chart.
@@ -107,6 +110,6 @@ L-040 foreground heuristic; L-041 a drop followed by stillness; L-042 real senso
 
 ## 12. Open items for the human
 - `0012_crash.sql` and `0013_demo.sql` are applied to the hosted project (2026-12-21, TC-P6-015), `DEMO_PASSWORD` is set, the four demo accounts exist and `demo_accounts.sql` is run. Screenshots S-P6-01 to 06 are captured.
-- Hand tests: TC-P6-013 (real shake on the phone) and TC-P6-014 (five scenes on one phone, then two phones), using `docs/DEMO_SCRIPT.md`.
+- Hand tests: the rehearsal ran on two emulators on 2026-12-21 (scenes 1 to 5 twice each, the two-device test, the sensor-injected shake). Still open and optional: a physical shake and a two-physical-phone run (TC-P6-013 and TC-P6-014 are Partial).
 - S-P6-01 to S-P6-06 are captured (2026-12-21). Retake them without the music chip in the status bar if the figures need it.
 - Decide whether to build item 6 (`admin_stats`) now or leave it.

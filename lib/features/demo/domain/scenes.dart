@@ -184,6 +184,11 @@ abstract interface class DirectorEnvironment {
   void setBotSpeed(BotSpeed speed);
   void setDriveMode(bool on);
 
+  /// The server has just deleted the demo accounts' requests. Drop what the app
+  /// still holds about them (the open request), or the next SOS would open a
+  /// request that no longer exists.
+  void dataWasReset();
+
   /// Saves crash detection as on with the Demo preset. Returns an error text.
   Future<String?> enableCrashDemo();
 }
@@ -230,6 +235,7 @@ class SceneRunner {
     switch (result) {
       case Ok(:final value):
         reset = value;
+        env.dataWasReset();
       case Err(:final failure):
         warning = 'Data was not reset: ${failure.message}';
     }
