@@ -1,6 +1,6 @@
 # ATG — Blackbook Plan
 
-The blackbook is written from notes captured **while the app is built**, not reconstructed afterwards. Every build chat leaves facts behind in fixed files. In Phase 7b a final chat assembles those facts into the report. This keeps the report accurate, because nothing is remembered, guessed or invented.
+The blackbook is written from notes captured **while the app is built**, not reconstructed afterwards. Every build chat leaves facts behind in fixed files. In Phase 9 a final chat assembles those facts into the report. This keeps the report accurate, because nothing is remembered, guessed or invented.
 
 ## 1. What is recorded, where, and when
 | What | File | Written | Format |
@@ -13,7 +13,7 @@ The blackbook is written from notes captured **while the app is built**, not rec
 | Simulated, cut or fragile parts | `limitations.md` | When discovered | Table, ID `L-001` |
 | Diagram sources | `diagrams/*.mmd` | When the design changes | Mermaid text |
 | Screenshot images | `screenshots/` | After each phase (human or `adb`) | PNG named by ID |
-| Chapter status and source map | `_index.md` | Updated in Phase 7b | Checklist |
+| Chapter status and source map | `_index.md` | Updated in Phase 9 | Checklist |
 
 ## 2. Rules for any Claude chat writing notes
 1. **Facts only.** Write what was built, what was run, and what happened. If a test was not run, write "not run". Never invent a result, a number, a reference or a screenshot.
@@ -23,16 +23,16 @@ The blackbook is written from notes captured **while the app is built**, not rec
 5. **Mark simulated parts.** Anything simulated goes in `limitations.md` the moment it is built, with what a real version would need.
 6. **No copying.** Notes are in your own words. Quote only short code excerpts, with their path.
 7. **Cite as you go.** Every external source gets an `R-` entry with URL, access date and licence.
-8. **Do not polish.** Notes should be complete and plain. Final wording happens in Phase 7b.
+8. **Do not polish.** Notes should be complete and plain. Final wording happens in Phase 9.
 
 ## 3. Default blackbook outline
-Replace this with your college's format when you have it (confirm the exact format with your project guide). Chapters map to sources so Phase 7b knows where to look.
+Replace this with your college's format when you have it (confirm the exact format with your project guide). Chapters map to sources so Phase 9 knows where to look.
 
 | Chapter | Content | Built from |
 |---|---|---|
 | Front matter | Title page, certificate, declaration, acknowledgement, abstract, contents, lists of figures and tables | Human provides names, guide, signatures. Abstract from Phase 1 note and `DESIGN.md` section 1 |
 | 1. Introduction | Background, problem statement, objectives, scope, limitations of scope | `DESIGN.md` sections 1 and 3, `limitations.md` |
-| 2. Literature survey | Existing roadside-assistance and mechanic-booking apps, gaps ATG fills | Researched in Phase 7b, flagged TO VERIFY. `references.md` |
+| 2. Literature survey | Existing roadside-assistance and mechanic-booking apps, gaps ATG fills | Researched in Phase 9, flagged TO VERIFY. `references.md` |
 | 3. Requirement analysis | Functional and non-functional requirements, hardware and software requirements, feasibility | `DESIGN.md` sections 3, 5 and 8, Phase 1 note |
 | 4. System design | Architecture, use cases, DFD levels 0 to 2, ER diagram, data dictionary, sequence, activity and state diagrams, UI design | `diagrams/`, `DESIGN.md` section 6, phase notes sections 3 and 4 |
 | 5. Implementation | Technology used, module by module description, key algorithms, simulation approach, code excerpts | Phase notes sections 2, 3 and 11, `decisions.md` |
@@ -44,7 +44,7 @@ Replace this with your college's format when you have it (confirm the exact form
 | Appendices | User manual, setup guide, extra code, glossary | Phase notes, `supabase/README.md` |
 
 ## 4. Diagrams to produce
-Mermaid text is the source. Render to images in Phase 7b (or earlier with `mmdc`). Keep each file small and named as below.
+Mermaid text is the source. Render to images in Phase 9 (or earlier with `mmdc`). Keep each file small and named as below.
 
 | File | Diagram | First produced |
 |---|---|---|
@@ -67,7 +67,7 @@ Mermaid text is the source. Render to images in Phase 7b (or earlier with `mmdc`
 - Every phase lists the shots to take in its `BUILD_PLAN.md` section. The chat adds each to `screenshots-log.md` with a caption and the chapter it belongs to.
 - Use the demo account and the Pune seed data so screenshots look consistent. Avoid real personal data.
 
-## 6. Assembly rules (Phase 7b)
+## 6. Assembly rules (Phase 9)
 1. Start by asking for your college format and the human-only items below.
 2. Build one chapter at a time, in order, and show each before moving on.
 3. Write only from `phase-notes/`, the registers, diagrams, `DESIGN.md`, the code, and test results. Anything else is marked `TO VERIFY`.

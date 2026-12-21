@@ -42,7 +42,7 @@ test/  integration_test/  tools/
 ```
 
 ## How to work
-1. Build phases in order (Phase 1 to 7). Finish and verify one phase before starting the next.
+1. Build phases in order (Phase 1 to 9). Finish and verify one phase before starting the next.
 2. Work in small vertical steps. After each step run `flutter analyze` and `flutter test`, and run the app on a device or emulator when UI changed.
 3. A phase is done only when its acceptance checks in `BUILD_PLAN.md` pass and analyze and tests are green.
 4. Add or update tests with every feature: pure logic gets unit tests, each RPC gets a SQL test, each key screen gets a widget test with fake services.

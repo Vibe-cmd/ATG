@@ -19,7 +19,7 @@
   - The mockup's Mechanic screen mixes the incoming-request and active-job states. The app splits them: before accept the card hides the client's registration number, exact pin, phone and photo. After accept they unlock.
   - Team size and submission date are unknown. Phases are sized for roughly one chat each.
 - **Open:**
-  - College blackbook format and template. Default: generic diploma report outline in `docs/blackbook/BLACKBOOK_PLAN.md`, adapted in Phase 7b.
+  - College blackbook format and template. Default: generic diploma report outline in `docs/blackbook/BLACKBOOK_PLAN.md`, adapted in Phase 9.
   - Whether a second physical device is available for demos. Default: bot mode.
 
 ## 3. Feature scope
@@ -352,7 +352,9 @@ Phases are vertical slices. Each ends runnable and demoable on a device. The bui
 | 4 | Live job, chat and billing | Tracking, ETA, start OTP, chat, quote, payment, PDF invoice, history |
 | 5 | Chatbot, emergency, fuel and media | Triage handoff, safe dial tiles, OSM fuel stations, fuel delivery, photo and voice note |
 | 6 | Crash detection and Demo Director | Detector with settings, five demo scenes, optional admin analytics |
-| 7 | Testing, release and blackbook | Release APK, three rehearsals, blackbook draft |
+| 7 | Testing and release | Integration tests, QA checklist, failure drills, a release APK that launches (tag `phase-7a-done`) |
+| 8 | Typed-text chatbot and a separate demo console | A chatbot that understands typed text (still no LLM), the demo tools moved out of the app into an HTML console, three rehearsals and backup recordings. Plan: `docs/PHASE_8_PLAN.md` |
+| 9 | Blackbook assembly | Final report from the notes, registers, diagrams and results (was 7b) |
 
 ## 8. Quality
 - **Testing strategy:** Unit tests for pure logic (ranking, haversine, price estimator, triage rules, crash state machine, `SimMover`, escalation timing). Widget tests for glass widgets and key screens using fake services through Riverpod overrides. `integration_test` for the happy path and the escalation path. SQL tests in `supabase/tests/` for RPC rules (accept is atomic, privacy unlock, state transitions, RLS). Manual QA checklist in Phase 7a.

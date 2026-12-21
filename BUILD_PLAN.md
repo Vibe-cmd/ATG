@@ -1,6 +1,6 @@
 # ATG — Build Plan
 
-The app is built in 7 phases, one chat per phase (a long phase may need a second chat, and each phase names a split point). A fresh chat has no memory of the last one, so everything it needs is in the repo: `CLAUDE.md` (rules), `PROGRESS.md` (state), `DESIGN.md` (what and why), and this file (tasks and prompts).
+The app is built in 9 phases, one chat per phase (a long phase may need a second chat, and each phase names a split point). A fresh chat has no memory of the last one, so everything it needs is in the repo: `CLAUDE.md` (rules), `PROGRESS.md` (state), `DESIGN.md` (what and why), and this file (tasks and prompts).
 
 ## How to run a phase
 1. Open a new chat in the project folder (Claude Code) or a new project chat with the kit files attached.
@@ -193,30 +193,67 @@ Read CLAUDE.md, PROGRESS.md and DESIGN.md. We are starting Phase 6 — Crash det
 
 ---
 
-## Phase 7 — Testing, release and blackbook
-**Goal:** A tested release build, three clean rehearsals, and a blackbook draft.
+## Phase 7 — Testing and release
+**Goal:** A tested build: integration tests, a QA checklist, failure drills and a release APK that launches. (Tag `phase-7a-done`; the old 7b is now Phase 9.)
 
 **7a — Testing and release (one chat)**
 1. Run `flutter analyze`, `dart format .`, `flutter test`, and the integration tests (happy path, escalation).
-2. Write and run `docs/QA_CHECKLIST.md` covering every Must and Should feature, role switch, two devices, permissions, and low or no internet.
+2. Write and run `docs/QA_CHECKLIST.md` covering every Must and Should feature, role switch, two devices, permissions, and low or no internet. Rows that need the Director or the rehearsals are marked "deferred to 8.final" with that reason.
 3. Failure drills: network off, OSRM blocked, Supabase slow, permission denied, app killed mid-job. Fix whatever breaks the demo.
-4. Build the release APK, install it, run all five scenes three times, and record a backup screen recording (`adb shell screenrecord`).
-5. Finalise `test-cases.md` with real results and `limitations.md`.
+4. Build the release APK once and check that it installs and launches. The three rehearsal laps, the backup screen recordings and the rehearsal APK **moved to 8.final** (decision D6, `docs/PHASE_8_PLAN.md`): they drive the in-app Director, which Phase 8 removes.
+5. Finalise `test-cases.md` with real results and `limitations.md`. Save the adb driver script in `tools/` with a short README. Record the JDK 17 `lintVital` workaround as an open decision (D8).
 
-**Done when:** no failing tests, QA ticked or deferred with a reason, three clean rehearsals logged, backup recording saved outside the repo.
+**Done when:** no failing tests, QA ticked or deferred with a reason, the release APK launches, tag `phase-7a-done` set.
 
 ```
 Read CLAUDE.md, PROGRESS.md and DESIGN.md. We are starting Phase 7a — Testing and release (BUILD_PLAN.md). Do not add features. Report every failure honestly in test-cases.md, fix what blocks the demo, and list what you left. Finish with the Close-out checklist.
 ```
 
-**7b — Blackbook assembly (separate chat, after 7a)**
+---
+
+## Phase 8 — Typed-text chatbot and a separate demo console
+**Goal:** A chatbot that understands typed text (still no LLM), and the demo tools moved out of the app into a separate HTML console, so the app looks like a product and the demo stays repeatable. Full plan, reasoning, targets and approved decisions: `docs/PHASE_8_PLAN.md`.
+
+> **Order (D7):** Part A (chatbot) first, then Part B (separation), then 8.final. Part A needs no approvals. Part B's schema change (`demo_control`, migration `0014`) was approved at kickoff (D1).
+
+**Part A — a chatbot that understands typed text**
+1. **8.1 Core, lexicon and evaluation harness (tests first).** Pure-Dart pipeline in `lib/features/chatbot/domain/`: normalise, tokenise, small own stemmer, typo tolerance by edit distance (own code, no package), phrase and synonym lexicon in JSON, negation, weighted keyword scoring with three bands (act, confirm with chips, fall back with one clarifying question), slot extraction. A small Hinglish keyword set (D3). Data in `assets/chatbot/` (lexicon, intents). Labelled corpus of 300+ utterances and `tools/chatbot_eval.dart` (accuracy and confusion matrix). **Pause: show the lexicon and intents to the human before 8.2.**
+2. **8.2 Dialogue, FAQ, safety and context.** Safety layer runs first (injury, fire, engine smoke, accident, "can't breathe", alone at night) and opens Emergency; 100% recall on its phrase set. Dialogue manager (context, only missing slots, corrections, back, start over, yes/no/maybe). Small talk and honesty ("are you human?" says it is a rule-based assistant). FAQ of about 40 entries, each with a chip that opens the right screen. App awareness (name, default vehicle, area, active request, last job). Actions (prefilled request, fuel delivery, stations, emergency, garage, history, crash settings, nearby mechanics). Richer triage with new keys only in the same `triage_note` jsonb (no schema change).
+3. **8.3 Chat UI, Home, request handoff and the numbers.** Text composer, context chips under every bot message, typing indicator (off under reduce motion), timestamps, "Was this helpful?", seeded phrasing variants, last conversation kept locally; typing in the Home bubble opens the full chat. About 25 golden transcripts. Corpus tuning. **Pause: show the evaluation numbers to the human before Part B.**
+
+**Targets (the stopping rule):** 90% or better top-1 on in-scope phrases, 100% on safety, 95% of out-of-scope phrases land on fallback, reply under 50 ms.
+
+**Part B — the app and the demo tool separated**
+4. **8.4 App-side removal, wording, About, `DEV_TOOLS`.** Remove `/demo`, `/demo/checklist`, the Profile "Demo menu" row, the logo long-press, `BotHost`, the Director sections, scenes, presenter checklist and demo sign-in; tap-the-map-to-move, "Bot accepts" and the time-warp picker. `/gallery`, `/map/spike` and the frame-stats pill only behind a `DEV_TOOLS` define, absent from release. Neutral wording replaces "Demo mode", "Demo payment", "Demo rates", the "Demo" inbox chip and the "Demo" crash preset label (D2); the inbox reads as Notifications. One "About ATG" screen says plainly that this is a diploma prototype with simulated payment, SMS and calls. A test fails the build if demo wording or demo routes return to user-facing screens. The sandbox never dials.
+5. **8.5 `0014_demo_control.sql` and the app subscription.** Table `demo_control`, one row per user (simulated position, time warp, escalation seconds, force no-accept, impact counter): the owner reads it, only an admin RPC writes it, it joins Realtime; the app watches its own row in sandbox only. SQL test first (control rows, reset twice, refusal for non-admins). Apply to the hosted project only when the human asks.
+6. **8.6 Console shell, pre-flight and live controls.** `tools/demo-console/`: HTML page, plain JS and a Node helper that serves it on localhost and reads the URL and anon key from `env/dev.json`. No service-role key, no library. Pre-flight (project reachable, migrations, accounts, bots online, last reset time against the 10 s target), cast, per-device live controls (Pune area presets or coordinates, time warp, escalation timer, impact, force no-accept, fake text), and a log of every action.
+7. **8.7 Bot port, scenarios and the world seed.** **First prove** that the Realtime Broadcast REST endpoint reaches the public `loc:{request_id}` channel with the app's exact event name and payload, and how it behaves against the client's "Signal lost" timeout. Only then port `BotEngine` to JS inside the Node helper (speed presets fast, slow, decline, silent; manual step buttons). Five scenes as cards with narration and next-step cues, prepare, reset and clean-check buttons. `demo_seed_world`: about 6 clients with vehicles (some with expiring insurance or PUC), 3 to 6 past jobs each with quotes, payments, reviews and chat, 3 approved mechanics, one pending application, one admin; realistic fictional personas replace the four demo accounts (D5); rows backdated and tagged in `demo_registry` so Reset removes and restores them. If the REST broadcast does not work, stop and ask before vendoring any library.
+8. **8.8 Rewrite `docs/DEMO_SCRIPT.md`** around the console, with a one-device fallback.
+9. **8.final Carried over from 7a (D6).** Rebuild and install the release APK; run all five scenes three times driven from the console (alternate Simulate impact and the virtual accelerometer in scene 3); log each lap and reset time (TC-P8-xxx); save backup `adb shell screenrecord` clips outside the repo; tick the QA rows marked "deferred to 8.final"; re-point the adb driver script at the console. Settle D8 (JDK 21 or keep the workaround) before this step.
+
+**Done when:** the Part A targets are met and shown; the app has no demo UI or demo wording in release; the console runs every scene from a clean reset on one device and on two; three clean rehearsal laps are logged; the backup recording exists outside the repo; tests (Dart, Node, SQL), analyze and format are green.
+
+**Blackbook:** chatbot evaluation numbers (confusion matrix); screenshots S-P8-xx for the chat, the About screen and the console (replacing S-P6-05 and S-P6-06); diagrams: NLU pipeline, control-channel sequence, console architecture. Limitations: the console depends on the laptop and venue network; the chatbot is rule-based and understands only what `assets/chatbot/` contains.
+
+**Split points:** after 8.3 (Part A done), after 8.5, then 8.6 to 8.final.
+
+**Initiation prompt**
+```
+Read CLAUDE.md, PROGRESS.md, DESIGN.md, BUILD_PLAN.md and docs/PHASE_8_PLAN.md. We are starting Phase 8 (BUILD_PLAN.md) after phase-7a-done. Build the chunk named in PROGRESS.md "Next action", tests first. Pause for review after 8.1 (lexicon and intents) and after 8.3 (evaluation numbers). In 8.7 prove the REST broadcast against the loc channel before porting the rest of the bot. No LLM, no new dependency without asking. Finish each chunk with the Close-out checklist.
+```
+
+---
+
+## Phase 9 — Blackbook assembly
+**Goal:** The blackbook draft, built from the notes, registers, diagrams, code and test results. (This was 7b.)
+
 1. You provide your college format and the human-only items in `requirements.html`. Without a format, the default outline in `docs/blackbook/BLACKBOOK_PLAN.md` is used.
 2. Render the diagram sources to images.
-3. Build the chapters one at a time from phase notes, registers, diagrams, code and test results. Research the literature survey fresh and mark every claim about other products TO VERIFY.
-4. Place screenshots by ID, list any missing, and produce the final Word or PDF with an open-items list.
+3. Build the chapters one at a time from phase notes, registers, diagrams, code and test results, including the Phase 8 chatbot evaluation numbers and the rehearsal log. Research the literature survey fresh and mark every claim about other products TO VERIFY.
+4. Place screenshots by ID (console screenshots in place of the Director ones), list any missing, and produce the final Word or PDF with an open-items list.
 
 **Done when:** every chapter traces to notes or code, no invented results, references numbered, screenshots placed or listed as missing.
 
 ```
-Read CLAUDE.md, PROGRESS.md and docs/blackbook/BLACKBOOK_PLAN.md. We are starting Phase 7b — Blackbook assembly. My college format is: <paste or attach>. Write only from the notes, registers and code; mark anything you cannot support as TO VERIFY; build one chapter at a time and show me each before the next.
+Read CLAUDE.md, PROGRESS.md and docs/blackbook/BLACKBOOK_PLAN.md. We are starting Phase 9 — Blackbook assembly. My college format is: <paste or attach>. Write only from the notes, registers and code; mark anything you cannot support as TO VERIFY; build one chapter at a time and show me each before the next.
 ```

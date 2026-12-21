@@ -1,6 +1,6 @@
 # Blackbook index
 
-Updated in Phase 7b. Tracks which chapters are drafted and where their facts come from.
+Updated in Phase 9. Tracks which chapters are drafted and where their facts come from.
 
 | Chapter | Status | Source files | Open items |
 |---|---|---|---|
