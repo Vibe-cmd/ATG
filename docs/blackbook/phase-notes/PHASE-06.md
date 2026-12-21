@@ -75,8 +75,8 @@ D-067 pure state machine; D-068 presets and ranges; D-069 a hit needs stillness;
 | TC-P6-008 | `0013_demo.test.sql`: registry privacy, seed, bot chain, refusals, fuel, reset, five scenes twice | Run on the local engine: ALL PASSED; mutations 19 of 19 caught |
 | TC-P6-009 to 011 | Bot engine, scenes (each twice in a row), Director UI, bot mode through two complete jobs | Run (local), 53 tests pass |
 | TC-P6-012 | Refusal and failure messages | Run (local) |
-| TC-P6-013 | Real accelerometer on the phone | **Not run** |
-| TC-P6-014 | Five scenes on the hosted project, one phone and two | **Not run** (needs the phone and the demo accounts) |
+| TC-P6-013 | Real accelerometer on the phone | Partly run on the S25+: reads 1.00 g at rest, simulated impact spikes the graph; no real shake |
+| TC-P6-014 | Five scenes on the hosted project, one phone and two | Partly run: scene 3 once on the S25+ (Prepare 1.3 s, SOS, SMS, Reset 0.3 s); the rest **not run** |
 | TC-P6-015 | `0012` and `0013` applied to the hosted project; `0012` SQL test as written; smoke test of seed, two jobs and two resets | Run on the hosted project 2026-12-21: pass (reset 0.007 s and 0.002 s; baseline restored both times) |
 Summary: 580 Dart tests (421 at the end of Phase 5, so 159 new), all passing; 7 and 13 new SQL sections on the local engine. `flutter analyze` and `dart format` clean.
 
@@ -106,7 +106,7 @@ L-040 foreground heuristic; L-041 a drop followed by stillness; L-042 real senso
 | `lib/features/demo/domain/bot_engine.dart` (`drive`) | The bot as an ordinary client of the real rules |
 
 ## 12. Open items for the human
-- `0012_crash.sql` and `0013_demo.sql` are applied to the hosted project (2026-12-21, TC-P6-015) and `DEMO_PASSWORD` is set. Still to do: sign in once as each demo account from the Director, then run `supabase/seed/demo_accounts.sql`.
+- `0012_crash.sql` and `0013_demo.sql` are applied to the hosted project (2026-12-21, TC-P6-015), `DEMO_PASSWORD` is set, the four demo accounts exist and `demo_accounts.sql` is run. Screenshots S-P6-01 to 06 are captured.
 - Hand tests: TC-P6-013 (real shake on the phone) and TC-P6-014 (five scenes on one phone, then two phones), using `docs/DEMO_SCRIPT.md`.
-- Capture S-P6-01 to S-P6-06.
+- S-P6-01 to S-P6-06 are captured (2026-12-21). Retake them without the music chip in the status bar if the figures need it.
 - Decide whether to build item 6 (`admin_stats`) now or leave it.

@@ -36,9 +36,9 @@ List each screenshot when its screen is built. The human captures it (see `BLACK
 | S-P5-04 | 5 | Fuel stations: filter chips, map with pins and a drawn route, list with distances | Fuel stations | 5 | `screenshots/S-P5-04.png` | To capture |
 | S-P5-05 | 5 | Fuel delivery: the price breakdown with the Demo rates label | Fuel delivery order | 5 | `screenshots/S-P5-05.png` | To capture |
 | S-P5-06 | 5 | The mechanic's job screen after accept with the client's photo and the voice-note button | Photo and voice note | 5 | `screenshots/S-P5-06.png` | To capture |
-| S-P6-01 | 6 | Crash settings: the presets, the sliders and the switches | Crash detection settings | 5 | `screenshots/S-P6-01.png` | To capture |
-| S-P6-02 | 6 | Crash test mode: the live g-force graph with a spike and the "ignored" or "would trigger" line | Live graph and test mode | 5 | `screenshots/S-P6-02.png` | To capture |
-| S-P6-03 | 6 | The crash countdown screen with the big "I'm OK" button | Crash countdown | 5 | `screenshots/S-P6-03.png` | To capture |
-| S-P6-04 | 6 | The simulated SMS inbox showing the contact alert with the map link | Trusted-contact SMS | 5 | `screenshots/S-P6-04.png` | To capture |
-| S-P6-05 | 6 | The Demo Director: Scenes, Bot, Triggers, Data, Demo accounts | Demo Director | 5 | `screenshots/S-P6-05.png` | To capture |
-| S-P6-06 | 6 | A scene card opened (SAY and TAP) with a Prepare result message, or the Presenter checklist | Demo scenes | 5 | `screenshots/S-P6-06.png` | To capture |
+| S-P6-01 | 6 | Crash settings: the presets, the sliders and the switches | Crash detection settings | 5 | `screenshots/S-P6-01.png` | Captured 2026-12-21 on the S25+ over adb (demo profile) |
+| S-P6-02 | 6 | Crash test mode: the live g-force graph with a spike and the "ignored" or "would trigger" line | Live graph and test mode | 5 | `screenshots/S-P6-02.png` | Captured 2026-12-21 on the S25+ over adb: Simulate impact spikes the live graph past the 4 g line while the real accelerometer rests at 1.00 g |
+| S-P6-03 | 6 | The crash countdown screen with the big "I'm OK" button | Crash countdown | 5 | `screenshots/S-P6-03.png` | Captured 2026-12-21 on the S25+ over adb: the real countdown ("Sending an SOS and alerting your contact in 5") with the I'm OK button |
+| S-P6-04 | 6 | The simulated SMS inbox showing the contact alert with the map link | Trusted-contact SMS | 5 | `screenshots/S-P6-04.png` | Captured 2026-12-21 on the S25+ over adb as Demo Presenter: the contact alert with the map link |
+| S-P6-05 | 6 | The Demo Director: Scenes, Bot, Triggers, Data, Demo accounts | Demo Director | 5 | `screenshots/S-P6-05.png` | Captured 2026-12-21 on the S25+ over adb: Bot mode and Triggers (the Scenes list is S-P6-06; Data and Demo accounts are below the fold) |
+| S-P6-06 | 6 | A scene card opened (SAY and TAP) with a Prepare result message, or the Presenter checklist | Demo scenes | 5 | `screenshots/S-P6-06.png` | Captured 2026-12-21 on the S25+ over adb: scene 3 opened with SAY and TAP and its Prepare button |
